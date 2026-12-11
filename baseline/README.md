@@ -49,6 +49,11 @@ Same machine, same 42 operators, identical term by term (`AllOperators`, compati
 | OpTion `TwoHadronOperatorAll` | 783 |
 | DistillIrrep, `"Parallel" -> False` | 114 |
 | DistillIrrep, `"Parallel" -> True` (14 subkernels) | 14 |
+| DistillIrrep, `"Mode" -> "Fast"`, `"Parallel" -> False` | 5.5 |
+| DistillIrrep, `"Mode" -> "Fast"`, `"Parallel" -> True` | 2.7 |
+
+Fast mode gives the same span and the same number of operators per momentum shell
+(checked for all 31 two- and N-hadron baseline cases), but a different basis.
 
 All 28 `...All` baseline cases together take about 40 s with DistillIrrep in parallel.
 

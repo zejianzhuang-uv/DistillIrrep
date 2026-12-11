@@ -114,6 +114,8 @@ AllOperators[ptot_List, irrep_String, row_, maxmom_Integer, hadrons_List,
     Return[$Failed]];
   specs = Table[HadronSpec[h], {h, hadrons}];
   If[MemberQ[specs, $Failed], Return[$Failed]];
+  If[mode === "Fast",
+    Return[fastAllOperators[ptot, irrep, row, maxmom, hadrons, OptionValue["Parallel"]]]];
   seeds = seedList[ptot, maxmom, specs];
   If[seeds === {}, Return[{}]];
   (* check the irrep, cover and row once, on the first seed *)

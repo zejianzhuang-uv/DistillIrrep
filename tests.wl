@@ -561,6 +561,104 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Task 7: fast mode                                                         *)
+(* -------------------------------------------------------------------------- *)
+
+(* rank of a list of term tables *)
+tableRank[tables_List] := Module[{keys},
+  If[tables === {}, Return[0]];
+  keys = Union[Flatten[Table[Keys[t], {t, tables}], 1]];
+  MatrixRank[Table[Lookup[t, Key[key], 0], {t, tables}, {key, keys}],
+    ZeroTest -> Function[x, PossibleZeroQ[x]]]
+];
+
+(* momentum shell of a term table: the squared norms of the hadron momenta *)
+shellOf[table_Association] :=
+  Table[p . p, {p, First[Keys[table]][[All, 1]]}];
+
+(* same span, and the same number of operators in every shell *)
+sameContentQ[fast_List, compatible_List] :=
+  Counts[Table[shellOf[t], {t, fast}]] === Counts[Table[shellOf[t], {t, compatible}]] &&
+    tableRank[fast] === tableRank[compatible] === tableRank[Join[fast, compatible]];
+
+addTest[VerificationTest[
+  Select[
+    Table[
+      Module[{record, fast},
+        record = baselineRecord[case["Name"]];
+        fast = Apply[AllOperators, Join[allOperatorsArgs[record], {"Mode" -> "Fast"}]];
+        {case["Name"], sameContentQ[Table[OperatorTerms[op], {op, fast}],
+          record["Terms"]]}],
+      {case, Select[baselineCases, Function[c, MemberQ[{"TwoHadronOperatorAll",
+        "NHadronOperatorAll"}, c["Function"]]]]}],
+    Function[result, ! result[[2]]]],
+  {},
+  TestID -> "fast-vs-compatible"]];
+
+(* Hansen, Romero-Lopez, Sharpe, arXiv:2003.10974, Table 5, I = 3 (trivial  *)
+(* under exchange of the three pions), copied from mhi's pipipi.py          *)
+threePionTrivial = {
+  {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {"A1-"}},
+  {{{0, 0, 1}, {0, 0, -1}, {0, 0, 0}}, {"A1-", "E-"}},
+  {{{0, 1, 1}, {0, -1, -1}, {0, 0, 0}}, {"A1-", "E-", "T2-"}},
+  {{{0, 1, 1}, {0, -1, 0}, {0, 0, -1}}, {"A1-", "E-", "T2-", "T1+", "T2+"}},
+  {{{1, 1, 1}, {-1, -1, -1}, {0, 0, 0}}, {"A1-", "T2-"}},
+  {{{2, 0, 0}, {-1, 0, 0}, {-1, 0, 0}}, {"A1-", "E-", "T1+"}},
+  {{{1, 1, 1}, {-1, -1, 0}, {0, 0, -1}},
+    {"A1-", "E-", "T1-", "T2-", "T2-", "A2+", "E+", "T1+", "T1+", "T2+"}},
+  {{{2, 1, 0}, {-1, -1, -1}, {-1, 0, 1}},
+    {"A1-", "A2-", "E-", "E-", "T1-", "T1-", "T1-", "T2-", "T2-", "T2-",
+     "A1+", "A2+", "E+", "E+", "T1+", "T1+", "T1+", "T2+", "T2+", "T2+"}}};
+
+(* block-diagonal join of the representations of several orbits *)
+joinBlocks[blocks_List] := Module[{sizes, offsets, n},
+  sizes = Table[Length[b], {b, blocks}];
+  offsets = Prepend[Accumulate[sizes], 0];
+  n = Total[sizes];
+  SparseArray[
+    Flatten[Table[
+      Table[(rule[[1]] + offsets[[b]]) -> rule[[2]],
+        {rule, Most[ArrayRules[SparseArray[blocks[[b]]]]]}],
+      {b, Length[blocks]}], 1],
+    {n, n}]
+];
+
+(* cubic irreps of the part symmetric under exchange of the three pions *)
+threePionContent[config_] := Module[{orbits, keys, dLists, dJoined, index, sym, content},
+  orbits = {}; keys = {};
+  Do[
+    If[! MemberQ[keys[[All, 1]], perm],
+      With[{orbit = OrbitRepresentation[{0, 0, 0}, perm, {"P", "P", "P"}]},
+        AppendTo[orbits, orbit]; keys = Join[keys, orbit[[1]]]]],
+    {perm, Permutations[config]}];
+  dLists = Table[orbit[[2]], {orbit, orbits}];
+  dJoined = Table[joinBlocks[Table[dl[[g]], {dl, dLists}]], {g, Length[First[dLists]]}];
+  index = AssociationThread[keys -> Range[Length[keys]]];
+  (* symmetriser: average over the permutations of the hadrons *)
+  sym = Sum[
+    SparseArray[Table[
+      {index[{Permute[keys[[j, 1]], perm], Permute[keys[[j, 2]], perm]}], j} -> 1/6,
+      {j, Length[keys]}], {Length[keys], Length[keys]}],
+    {perm, Permutations[{1, 2, 3}]}];
+  content = {};
+  Do[
+    Module[{t},
+      t = First[TransitionOperators["Oh", irrep, dJoined]];
+      content = Join[content, ConstantArray[irrep, MatrixRank[Normal[sym . t]]]]],
+    {irrep, {"A1+", "A1-", "A2+", "A2-", "E+", "E-", "T1+", "T1-", "T2+", "T2-"}}];
+  Sort[content]
+];
+
+addTest[VerificationTest[
+  Select[
+    Table[{entry[[1]], threePionContent[entry[[1]]] === Sort[entry[[2]]]},
+      {entry, threePionTrivial}],
+    Function[result, ! result[[2]]]],
+  {},
+  TestID -> "fast-three-pion-table"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
 (* -------------------------------------------------------------------------- *)
 
