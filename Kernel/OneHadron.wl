@@ -105,20 +105,32 @@ continuumOperator[J_, M_, JD_, gamma_String, nd_Integer] := Module[{ope, m2, m3,
 (*  Projection (OpTion's ProjectionOperator1)                                 *)
 (* -------------------------------------------------------------------------- *)
 
-(* group, irrep without parity, and the parity sign of the irrep *)
-oneHadronGroup[ptot_, irrep_String] := Module[{group, last},
+(* group, irrep without parity, and the parity sign of the irrep; $Failed with *)
+(* a message for an unknown irrep (also a spinorial one: one-hadron operators *)
+(* here are bosonic, single cover) or a row outside the irrep                 *)
+oneHadronGroup[ptot_, irrep_String, row_] := Module[
+  {group, last, base, parity, dimension},
   group = LittleGroup[ptot, False];
   If[group === $Failed, Return[$Failed]];
-  If[group =!= "Oh", Return[{group, irrep, 1}]];
-  last = StringTake[irrep, -1];
-  If[! MemberQ[{"+", "-"}, last],
+  If[group === "Oh",
+    last = StringTake[irrep, -1];
+    If[! MemberQ[{"+", "-"}, last],
+      Message[DistillIrrep::irrep, irrep, group]; Return[$Failed]];
+    base = StringDrop[irrep, -1];
+    parity = If[last === "+", 1, -1],
+    base = irrep;
+    parity = 1];
+  If[! MemberQ[IrrepNames[group], base],
     Message[DistillIrrep::irrep, irrep, group]; Return[$Failed]];
-  {group, StringDrop[irrep, -1], If[last === "+", 1, -1]}
+  dimension = IrrepDimension[group, base];
+  If[row < 1 || row > dimension,
+    Message[DistillIrrep::row, row, irrep, dimension]; Return[$Failed]];
+  {group, base, parity}
 ];
 
 rawOneHadron[ptot_, irrep_, row_, J_, M_, JD_, gamma_, nd_] := Module[
   {groupData, group, base, parity, elements, intrinsic, sumM, ope},
-  groupData = oneHadronGroup[ptot, irrep];
+  groupData = oneHadronGroup[ptot, irrep, row];
   If[groupData === $Failed, Return[$Failed]];
   {group, base, parity} = groupData;
   elements = LittleGroupElements[group];
@@ -231,6 +243,7 @@ ProjectOneHadron[ptot_List, irrep_String, row_Integer, J_Integer, M_Integer,
   If[nd > 2, Message[DistillIrrep::nd, nd]; Return[$Failed]];
   If[! KeyExistsQ[oneSymbol, gamma],
     Message[DistillIrrep::gamma, gamma]; Return[$Failed]];
+  If[oneHadronGroup[ptot, irrep, row] === $Failed, Return[$Failed]];
   terms = oneHadronTerms[ptot, irrep, row, J, M, JD, gamma, nd];
   If[terms === $Failed, Return[$Failed]];
   Operator[<|"Hadrons" -> {{gamma, J, nd}}, "Irrep" -> {ptot, irrep, row},
@@ -251,7 +264,7 @@ oneHadronSeeds[maxND_] := Module[{seeds, jGamma},
 OneHadronOperators[ptot_List, irrep_String, row_Integer, maxND_Integer,
   opts : OptionsPattern[]] := Module[{seeds, project, candidates, kept},
   If[maxND > 2, Message[DistillIrrep::nd, maxND]; Return[$Failed]];
-  If[oneHadronGroup[ptot, irrep] === $Failed, Return[$Failed]];
+  If[oneHadronGroup[ptot, irrep, row] === $Failed, Return[$Failed]];
   seeds = oneHadronSeeds[maxND];
   project = With[{p = ptot, ir = irrep, r = row},
     Function[seed, oneHadronTerms[p, ir, r, seed[[3]], seed[[5]], seed[[4]], seed[[2]],

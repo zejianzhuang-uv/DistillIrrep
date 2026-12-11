@@ -658,6 +658,30 @@ addTest[VerificationTest[
   TestID -> "fast-three-pion-table"]];
 
 
+(* final review: invalid one-hadron input gives a message and $Failed *)
+addTest[VerificationTest[
+  {OneHadronOperators[{0, 0, 0}, "T1+", 4, 1, "Parallel" -> False],
+    ProjectOneHadron[{0, 0, 0}, "T1+", 4, 1, 1, 0, "V", 0]},
+  {$Failed, $Failed},
+  {DistillIrrep::row, DistillIrrep::row},
+  TestID -> "onehadron-bad-row"]];
+
+addTest[VerificationTest[
+  {OneHadronOperators[{0, 0, 0}, "X+", 1, 1, "Parallel" -> False],
+    OneHadronOperators[{0, 0, 0}, "G1+", 1, 0, "Parallel" -> False]},
+  {$Failed, $Failed},
+  {DistillIrrep::irrep, DistillIrrep::irrep},
+  TestID -> "onehadron-bad-irrep"]];
+
+(* final review: one-hadron operators are not exported (message, no output) *)
+addTest[VerificationTest[
+  JuliaString[{ProjectOneHadron[{0, 0, 0}, "T1-", 1, 1, 1, 0, "V", 0]},
+    "Format" -> "General"],
+  $Failed,
+  {DistillIrrep::format},
+  TestID -> "export-one-hadron-refused"]];
+
+
 (* -------------------------------------------------------------------------- *)
 (*  Task 8: display                                                           *)
 (* -------------------------------------------------------------------------- *)

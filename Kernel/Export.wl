@@ -194,6 +194,12 @@ JuliaString[ops_List, opts : OptionsPattern[]] := Module[{format, names, blocks}
     Message[DistillIrrep::format, format, "\"Compatible\" or \"General\""];
     Return[$Failed]];
   If[ops === {}, Return[""]];
+  (* one-hadron keys {ptot, {gamma, d...}} start with a momentum: not exported *)
+  If[AnyTrue[ops, Function[op,
+      MatchQ[First[Keys[OperatorTerms[op]], {{}}][[1]], {_Integer, _Integer, _Integer}]]],
+    Message[DistillIrrep::format, format, "hadron operators (one-hadron operators " <>
+      "are not exported)"];
+    Return[$Failed]];
   names = OptionValue["HadronNames"];
   If[names === Automatic, names = defaultNames[First[ops], format]];
   blocks = Catch[
