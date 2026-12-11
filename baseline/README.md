@@ -8,7 +8,7 @@ loaded by the package or the tests.
   `baseline/OpTion_ref/` (not committed). It bundles NCAlgebra, whose licence differs.
 - Run: `wolframscript -code 'Get["/path/baseline/make_baseline.wl", CharacterEncoding -> "UTF8"]'`
   (set `onlyFiles = {...}` before `Get` to run a subset).
-- Machine: Apple M4 Pro (14 cores), Wolfram 15.0.1, 14 subkernels, `ParallelMap` with
+- Machine: Apple M4 Max (14 cores), Wolfram 15.0.1, 14 subkernels, `ParallelMap` with
   `Method -> "FinestGrained"`.
 
 ## Data files
