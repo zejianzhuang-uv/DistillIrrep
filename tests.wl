@@ -525,6 +525,42 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Task 6: one-hadron operators                                              *)
+(* -------------------------------------------------------------------------- *)
+
+(* OpTion's raw one-hadron output -> term tables (same reader as the package) *)
+oneHadronBaseline[record_] := Table[
+  DistillIrrep`Private`optionOneTerms[expression, record["Args"][[1]]],
+  {expression, ToExpression[record["Raw"]]}];
+
+addTest[VerificationTest[
+  Select[
+    Table[
+      Module[{args, mine},
+        args = record["Args"];
+        mine = OneHadronOperators[args[[1]], args[[2]], args[[3]], args[[4]]];
+        {record["Name"],
+          Table[OperatorTerms[op], {op, mine}] === oneHadronBaseline[record]}],
+      {record, Get[FileNameJoin[{baselineDir, "data", "one_hadron.wl"}]]}],
+    Function[result, ! result[[2]]]],
+  {},
+  TestID -> "onehadron-vs-baseline"]];
+
+addTest[VerificationTest[
+  OneHadronOperators[{0, 0, 0}, "A1+", 1, 3],
+  $Failed,
+  {DistillIrrep::nd},
+  TestID -> "onehadron-nd3"]];
+
+addTest[VerificationTest[
+  Module[{op},
+    op = ProjectOneHadron[{0, 0, 0}, "T1-", 1, 1, 1, 0, "V", 0];
+    OperatorTerms[op]],
+  <|{{0, 0, 0}, {{"V", "x"}}} -> 1|>,
+  TestID -> "onehadron-single-vector"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
 (* -------------------------------------------------------------------------- *)
 

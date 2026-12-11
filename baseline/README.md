@@ -51,3 +51,9 @@ Same machine, same 42 operators, identical term by term (`AllOperators`, compati
 | DistillIrrep, `"Parallel" -> True` (14 subkernels) | 14 |
 
 All 28 `...All` baseline cases together take about 40 s with DistillIrrep in parallel.
+
+| One hadron, T1+, P = 0, MaxND 2 (8 operators) | Seconds |
+|---|---|
+| OpTion `OneHadronOperatorAll` | 64 |
+| DistillIrrep `OneHadronOperators`, `"Parallel" -> False` | 25 |
+| DistillIrrep `OneHadronOperators`, `"Parallel" -> True` | 3 |
