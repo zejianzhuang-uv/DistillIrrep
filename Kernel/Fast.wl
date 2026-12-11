@@ -57,11 +57,11 @@ spinMatrix[s_, i_, double_] := spinMatrix[s, i, double] = Table[
   Simplify[ComplexExpand[Conjugate[WignerDLattice[s, mp, m, i, double]]]],
   {mp, -s, s}, {m, -s, s}];
 
-orbitRepresentation[group_, moms_, specs_, wignerDouble_] := Module[
-  {spins, etas, orbit, spinTuples, keys, index, n, dList},
+(* orbit: the momentum tuples of one orbit (orbitMomenta), computed once *)
+orbitRepresentation[group_, orbit_, specs_, wignerDouble_] := Module[
+  {spins, etas, spinTuples, keys, index, n, dList},
   spins = specs[[All, 2]];
   etas = specs[[All, 3]];
-  orbit = orbitMomenta[group, moms];
   spinTuples = Tuples[Table[Range[-s, s], {s, spins}]];
   keys = Flatten[Table[{mt, st}, {mt, orbit}, {st, spinTuples}], 1];
   index = AssociationThread[keys -> Range[Length[keys]]];
@@ -96,7 +96,8 @@ OrbitRepresentation[ptot_List, moms_List, hadrons_List] := Module[{specs, double
   double = ! IntegerQ[Total[specs[[All, 2]]]];
   group = LittleGroup[ptot, double];
   If[group === $Failed, Return[$Failed]];
-  orbitRepresentation[group, moms, specs, Length[hadrons] =!= 2 || double]
+  orbitRepresentation[group, orbitMomenta[group, moms], specs,
+    Length[hadrons] =!= 2 || double]
 ];
 
 
@@ -146,9 +147,9 @@ vectorTerms[vector_, keys_, specs_] := Module[{expression, table},
   If[table === <||>, table, Map[Simplify, table / First[table]]]
 ];
 
-orbitOperators[group_, irrep_, row_, moms_, specs_, wignerDouble_] := Module[
+orbitOperators[group_, irrep_, row_, orbit_, specs_, wignerDouble_] := Module[
   {keys, dList, transitions, copies},
-  {keys, dList} = orbitRepresentation[group, moms, specs, wignerDouble];
+  {keys, dList} = orbitRepresentation[group, orbit, specs, wignerDouble];
   transitions = TransitionOperators[group, irrep, dList];
   (* copies: row-reduced basis of the column space of T_1 *)
   copies = Select[
@@ -172,16 +173,17 @@ fastAllOperators[ptot_, irrep_, row_, maxmom_, hadrons_, parallel_] := Module[
   If[check === $Failed, Return[$Failed]];
   group = check["Group"];
   wignerDouble = Length[hadrons] =!= 2 || check["Double"];
-  (* one representative per orbit, in seed order *)
+  (* the orbits, in seed order, each computed once *)
   covered = <||>;
   representatives = {};
   Do[
     If[! KeyExistsQ[covered, seed[[1]]],
-      AppendTo[representatives, seed[[1]]];
-      Do[covered[mt] = True, {mt, orbitMomenta[group, seed[[1]]]}]],
+      With[{orbit = orbitMomenta[group, seed[[1]]]},
+        AppendTo[representatives, orbit];
+        Do[covered[mt] = True, {mt, orbit}]]],
     {seed, seeds}];
   project = With[{g = group, ir = irrep, r = row, s = specs, w = wignerDouble},
-    Function[moms, orbitOperators[g, ir, r, moms, s, w]]];
+    Function[orbit, orbitOperators[g, ir, r, orbit, s, w]]];
   tables = If[TrueQ[parallel],
     prepareSubkernels[];
     ParallelMap[project, representatives, Method -> "FinestGrained"],

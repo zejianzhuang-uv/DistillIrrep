@@ -25,6 +25,8 @@ WriteJulia::usage = "WriteJulia[file, ops] writes JuliaString[ops] to file " <>
 
 DistillIrrep::empty = "No operators to write; no file was written.";
 DistillIrrep::format = "Format `1` needs `2`.";
+DistillIrrep::mixed = "The operators are built from different hadrons `1`; export " <>
+  "each set of hadrons separately.";
 DistillIrrep::exact = "Cannot write `1` as an exact Julia expression; the float value " <>
   "is used.";
 
@@ -200,6 +202,9 @@ JuliaString[ops_List, opts : OptionsPattern[]] := Module[{format, names, blocks}
     Message[DistillIrrep::format, format, "hadron operators (one-hadron operators " <>
       "are not exported)"];
     Return[$Failed]];
+  (* the variable names come from the hadrons, so all operators must share them *)
+  With[{sets = DeleteDuplicates[Table[First[op]["Hadrons"], {op, ops}]]},
+    If[Length[sets] > 1, Message[DistillIrrep::mixed, sets]; Return[$Failed]]];
   names = OptionValue["HadronNames"];
   If[names === Automatic, names = defaultNames[First[ops], format]];
   blocks = Catch[

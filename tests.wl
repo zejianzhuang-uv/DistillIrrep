@@ -682,6 +682,28 @@ addTest[VerificationTest[
   TestID -> "export-one-hadron-refused"]];
 
 
+(* operators of different hadrons in one list: refused, names would be wrong *)
+addTest[VerificationTest[
+  Module[{nPi, piPi},
+    nPi = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
+    piPi = First[AllOperators[{0, 0, 0}, "A1+", 1, 1, {"P", "P"}, "Parallel" -> False]];
+    JuliaString[{nPi, piPi}, "Format" -> "General"]],
+  $Failed,
+  {DistillIrrep::mixed},
+  TestID -> "export-mixed-hadrons"]];
+
+(* fast mode: parallel and serial give the same operators *)
+addTest[VerificationTest[
+  Module[{serial, parallel},
+    serial = AllOperators[{0, 0, 1}, "G1", 1, 2, {"N", "P"}, "Mode" -> "Fast",
+      "Parallel" -> False];
+    parallel = AllOperators[{0, 0, 1}, "G1", 1, 2, {"N", "P"}, "Mode" -> "Fast",
+      "Parallel" -> True];
+    {Length[serial] > 0, serial === parallel}],
+  {True, True},
+  TestID -> "fast-parallel-same"]];
+
+
 (* -------------------------------------------------------------------------- *)
 (*  Task 8: display                                                           *)
 (* -------------------------------------------------------------------------- *)
