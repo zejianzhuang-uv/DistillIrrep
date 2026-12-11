@@ -17,7 +17,8 @@ BeginPackage["DistillIrrep`"];
 AllOperators::usage = "AllOperators[ptot, irrep, row, maxmom, hadrons] gives " <>
   "all " <>
   "linearly independent operators of the hadrons in row `row` of the irrep, with " <>
-  "single-hadron momenta of norm <= maxmom. Options: \"Mode\" -> \"Compatible\" " <>
+  "single-hadron momenta |p|^2 <= maxmom (OpTion's MaxMom m is maxmom = m^2). " <>
+  "Options: \"Mode\" -> \"Compatible\" " <>
   "(OpTion's seeds and order) or \"Fast\"; \"Parallel\" -> True | False.";
 LinearlyIndependentQ::usage = "LinearlyIndependentQ[ops, op] gives True if op " <>
   "(operator or term table) is non-zero and not a linear combination of ops " <>
@@ -34,14 +35,18 @@ Begin["`Private`"];
 (*  Seeds in OpTion's order                                                   *)
 (* -------------------------------------------------------------------------- *)
 
-(* OpTion's GenerateMomVectors: |p| <= n, sorted by |p| (ties: canonical order) *)
-momentaUpTo[n_Integer] := SortBy[
-  Select[Tuples[Range[-n, n], 3], Function[p, Norm[p] <= n]],
-  Function[p, Norm[p]]];
+(* momenta with |p|^2 <= n2, sorted by |p| (ties: canonical order). OpTion's  *)
+(* GenerateMomVectors[m] (|p| <= m) is momentaUpTo[m^2], in the same order.  *)
+momentaUpTo[n2_Integer] := Module[{n},
+  n = Floor[Sqrt[n2]];
+  SortBy[
+    Select[Tuples[Range[-n, n], 3], Function[p, p . p <= n2]],
+    Function[p, Norm[p]]]
+];
 
 (* TwoHadronOperatorAll: momentum of hadron 1, sorted by |p1|^2 + |p2|^2 *)
 twoHadronMomenta[ptot_, maxmom_] := SortBy[
-  Select[momentaUpTo[maxmom], Function[p, Norm[ptot - p] <= maxmom]],
+  Select[momentaUpTo[maxmom], Function[p, (ptot - p) . (ptot - p) <= maxmom]],
   Function[p, Norm[p]^2 + Norm[ptot - p]^2]];
 
 (* GenerateMomVectorsM: tuples adding up to ptot, sorted by distance from ptot/n *)

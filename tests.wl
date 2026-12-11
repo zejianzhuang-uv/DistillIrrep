@@ -361,9 +361,10 @@ addTest[VerificationTest[
 (* OpTion call -> AllOperators arguments *)
 allOperatorsArgs[record_] := Module[{args},
   args = record["Args"];
+  (* OpTion's MaxMom bounds |p|; DistillIrrep's maxmom bounds |p|^2 *)
   If[record["Function"] === "TwoHadronOperatorAll",
-    {args[[1]], args[[2]], args[[3]], args[[4]], {args[[5]], args[[6]]}},
-    {args[[1]], args[[2]], args[[3]], args[[4]], args[[5]]}]
+    {args[[1]], args[[2]], args[[3]], args[[4]]^2, {args[[5]], args[[6]]}},
+    {args[[1]], args[[2]], args[[3]], args[[4]]^2, args[[5]]}]
 ];
 
 (* same number of operators, same order, each operator the same *)
@@ -386,14 +387,14 @@ addTest[VerificationTest[
 
 addTest[VerificationTest[
   Module[{serial, parallel},
-    serial = AllOperators[{0, 0, 1}, "E2", 1, 2, {"P", "P"}, "Parallel" -> False];
-    parallel = AllOperators[{0, 0, 1}, "E2", 1, 2, {"P", "P"}, "Parallel" -> True];
+    serial = AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> False];
+    parallel = AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> True];
     {Length[serial], serial === parallel}],
   {4, True},
   TestID -> "all-parallel-same"]];
 
 addTest[VerificationTest[
-  AllOperators[{1, 2, 3}, "K", 1, 2, {"N", "P"}],
+  AllOperators[{1, 2, 3}, "K", 1, 4, {"N", "P"}],
   {},
   TestID -> "all-empty-channel"]];
 
@@ -695,13 +696,22 @@ addTest[VerificationTest[
 (* fast mode: parallel and serial give the same operators *)
 addTest[VerificationTest[
   Module[{serial, parallel},
-    serial = AllOperators[{0, 0, 1}, "G1", 1, 2, {"N", "P"}, "Mode" -> "Fast",
+    serial = AllOperators[{0, 0, 1}, "G1", 1, 4, {"N", "P"}, "Mode" -> "Fast",
       "Parallel" -> False];
-    parallel = AllOperators[{0, 0, 1}, "G1", 1, 2, {"N", "P"}, "Mode" -> "Fast",
+    parallel = AllOperators[{0, 0, 1}, "G1", 1, 4, {"N", "P"}, "Mode" -> "Fast",
       "Parallel" -> True];
     {Length[serial] > 0, serial === parallel}],
   {True, True},
   TestID -> "fast-parallel-same"]];
+
+
+(* maxmom bounds |p|^2: 2 allows (1,1,0) but not (1,1,1) *)
+addTest[VerificationTest[
+  Module[{ops},
+    ops = AllOperators[{0, 0, 0}, "A1+", 1, 2, {"P", "P"}, "Parallel" -> False];
+    Union[Table[shellOf[OperatorTerms[op]], {op, ops}]]],
+  {{0, 0}, {1, 1}, {2, 2}},
+  TestID -> "all-maxmom-squared"]];
 
 
 (* -------------------------------------------------------------------------- *)
