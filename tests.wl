@@ -659,6 +659,28 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Task 8: display                                                           *)
+(* -------------------------------------------------------------------------- *)
+
+addTest[VerificationTest[
+  Module[{op, before, form},
+    op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
+    before = OperatorTerms[op];
+    form = OperatorForm[op];
+    {Head[form] =!= OperatorForm, ! FreeQ[form, Subscript["e", "x"]],
+      ! FreeQ[form, Subscript["e", "-x"]], OperatorTerms[op] === before}],
+  {True, True, True, True},
+  TestID -> "display-data-unchanged"]];
+
+addTest[VerificationTest[
+  Module[{op},
+    op = ProjectOneHadron[{0, 0, 0}, "T1-", 1, 1, 1, 0, "V", 0];
+    Head[OperatorForm[op]] =!= OperatorForm],
+  True,
+  TestID -> "display-one-hadron"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
 (* -------------------------------------------------------------------------- *)
 
