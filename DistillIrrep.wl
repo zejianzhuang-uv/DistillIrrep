@@ -24,7 +24,8 @@ EndPackage[];
 
 Module[{kernelDir, parts},
   kernelDir = FileNameJoin[{DirectoryName[$InputFileName], "Kernel"}];
-  parts = {"Groups.wl", "Irreps.wl", "Operator.wl", "Project.wl", "Search.wl"};
+  parts = {"Groups.wl", "Irreps.wl", "Operator.wl", "Project.wl", "Search.wl",
+    "Export.wl"};
   Do[
     If[FileExistsQ[FileNameJoin[{kernelDir, part}]],
       Get[FileNameJoin[{kernelDir, part}], CharacterEncoding -> "UTF8"]],

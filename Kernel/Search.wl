@@ -20,7 +20,8 @@ AllOperators::usage = "AllOperators[ptot, irrep, row, maxmom, hadrons] gives " <
   "single-hadron momenta of norm <= maxmom. Options: \"Mode\" -> \"Compatible\" " <>
   "(OpTion's seeds and order) or \"Fast\"; \"Parallel\" -> True | False.";
 LinearlyIndependentQ::usage = "LinearlyIndependentQ[ops, op] gives True if op " <>
-  "(operator or term table) is non-zero and not a linear combination of ops (exact rank).";
+  "(operator or term table) is non-zero and not a linear combination of ops " <>
+  "(exact rank).";
 
 DistillIrrep::mode = "Unknown mode `1`. Use \"Compatible\" or \"Fast\".";
 

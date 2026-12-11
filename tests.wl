@@ -408,6 +408,123 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Task 5: Julia export                                                      *)
+(* -------------------------------------------------------------------------- *)
+
+(* baseline term tables as N pi operators *)
+nPiOperators[name_String, irrep_String] := Table[
+  Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}}, "Irrep" -> {{0, 0, 0}, irrep, 1},
+    "Terms" -> table|>],
+  {table, baselineRecord[name]["Terms"]}];
+
+(* Julia number expression (as written by the export) -> Wolfram number.        *)
+(* Calls f(...) become F[...]; atan(y, x) becomes ArcTan[x, y].                 *)
+juliaAtan[y_, x_] := ArcTan[x, y];
+juliaCalls = <|"complex" -> "Complex", "sqrt" -> "Sqrt", "atan" -> "juliaAtan",
+  "cos" -> "Cos", "sin" -> "Sin", "tan" -> "Tan", "exp" -> "Exp", "log" -> "Log"|>;
+juliaNumberToWolfram[s_String] := Module[{text, out, closers, k, name},
+  text = StringReplace[s, "pi" ~~ (WordBoundary | EndOfString) -> "Pi"];
+  out = ""; closers = {}; k = 1;
+  While[k <= StringLength[text],
+    name = StringCases[StringDrop[text, k - 1],
+      StartOfString ~~ w : (LetterCharacter ..) ~~ "(" :> w];
+    Which[
+      name =!= {} && KeyExistsQ[juliaCalls, First[name]],
+        out = out <> juliaCalls[First[name]] <> "[";
+        AppendTo[closers, "]"]; k = k + StringLength[First[name]] + 1,
+      StringTake[text, {k}] === "(",
+        out = out <> "("; AppendTo[closers, ")"]; k = k + 1,
+      StringTake[text, {k}] === ")",
+        out = out <> Last[closers]; closers = Most[closers]; k = k + 1,
+      True,
+        out = out <> StringTake[text, {k}]; k = k + 1]];
+  N[ToExpression[out]]
+];
+
+(* split "a, f(b, c), d" at the commas outside brackets *)
+splitTopLevel[text_String] := Module[{items, current, depth, ch},
+  items = {}; current = ""; depth = 0;
+  Do[
+    ch = StringTake[text, {k}];
+    Which[
+      ch === "," && depth === 0, AppendTo[items, StringTrim[current]]; current = "",
+      True,
+        If[ch === "(", depth++]; If[ch === ")", depth--]; current = current <> ch],
+    {k, StringLength[text]}];
+  Append[items, StringTrim[current]]
+];
+
+(* the factor<k> values of a Julia string, as numbers *)
+juliaFactors[text_String, k_Integer] := Module[{line, items},
+  line = First[Select[StringSplit[text, "\n"],
+    Function[l, StringStartsQ[l, "factor" <> ToString[k] <> " = ["]]]];
+  items = splitTopLevel[StringTake[line, {StringPosition[line, "["][[1, 1]] + 1, -2}]];
+  Table[juliaNumberToWolfram[item], {item, items}]
+];
+
+addTest[VerificationTest[
+  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 5]],
+  ReadString[FileNameJoin[{mmaDir, "piN_operators.jl"}]],
+  TestID -> "export-compatible-Hplus"]];
+
+addTest[VerificationTest[
+  JuliaString[Take[nPiOperators["two_000_G2+_1_3_N_P", "G2+"], 2]],
+  ReadString[FileNameJoin[{mmaDir, "piN_operators_G2g_000.jl"}]],
+  TestID -> "export-compatible-G2plus"]];
+
+addTest[VerificationTest[
+  Module[{file, result},
+    file = FileNameJoin[{$TemporaryDirectory, "distillirrep_empty_test.jl"}];
+    If[FileExistsQ[file], DeleteFile[file]];
+    result = WriteJulia[file, {}];
+    {result, FileExistsQ[file]}],
+  {$Failed, False},
+  {DistillIrrep::empty},
+  TestID -> "export-empty"]];
+
+addTest[VerificationTest[
+  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 1], "Format" -> "General",
+    "HadronNames" -> {"N", "pi"}],
+  StringJoin[
+    "mom_N_1 = NTuple{3,Int}[(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0)]\n",
+    "spin_N_1 = Int[1, 1, 1, 1]\n",
+    "mom_pi_1 = NTuple{3,Int}[(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)]\n",
+    "spin_pi_1 = Int[0, 0, 0, 0]\n",
+    "factor1 = [complex(1, 0), complex(-1, 0), complex(0, -1), complex(0, 1)]\n",
+    "momtable1 = NTuple{2,NTuple{3,Int}}[((-1, 0, 0), (1, 0, 0)), ",
+    "((1, 0, 0), (-1, 0, 0)), ",
+    "((0, -1, 0), (0, 1, 0)), ((0, 1, 0), (0, -1, 0))]\n",
+    "row1 = Int[1, 2, 3, 4]\n"],
+  TestID -> "export-general-format"]];
+
+(* exported coefficients read back as numbers agree with the exact ones *)
+addTest[VerificationTest[
+  Module[{ops, synthetic, all},
+    ops = Join[
+      Table[Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},
+        "Irrep" -> {{1, 1, 1}, "K1", 1}, "Terms" -> t|>],
+        {t, baselineRecord["two_111_K1_N_P"]["Terms"]}],
+      Table[Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},
+        "Irrep" -> {{1, 1, 2}, "K1", 1}, "Terms" -> t|>],
+        {t, baselineRecord["two_112_K1_N_P"]["Terms"]}]];
+    synthetic = Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},
+      "Irrep" -> {{1, 2, 0}, "K1", 1},
+      "Terms" -> <|{{{1, 2, 0}, 1/2}, {{0, 0, 0}, 0}} -> Cos[ArcTan[1/2]],
+        {{{1, 2, 0}, -1/2}, {{0, 0, 0}, 0}} -> (1 + I) - Sqrt[2] + I Sin[ArcTan[2]]|>|>];
+    all = Append[ops, synthetic];
+    Max[Table[
+      Module[{text, numbers},
+        text = JuliaString[all, "Format" -> format];
+        Max[Table[
+          numbers = juliaFactors[text, k];
+          Max[Abs[numbers - N[Values[OperatorTerms[all[[k]]]]]]],
+          {k, Length[all]}]]],
+      {format, {"Compatible", "General"}}]] < 10^-12],
+  True,
+  TestID -> "export-round-trip"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
 (* -------------------------------------------------------------------------- *)
 
