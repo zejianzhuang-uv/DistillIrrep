@@ -80,7 +80,19 @@ proportionalTermsQ[t1_Association, t2_Association] := Module[{keys, ratios},
 
 tests = {};
 
-AppendTo[tests, VerificationTest[
+(* testFilter: a list of TestID prefixes (set it before Get to run only those, e.g.  *)
+(* testFilter = {"project"}); All runs every test                                    *)
+If[! ValueQ[testFilter], testFilter = All];
+
+SetAttributes[addTest, HoldAll];
+addTest[VerificationTest[args___]] := Module[{id},
+  id = First[Cases[Hold[args], HoldPattern[TestID -> name_String] :> name]];
+  If[testFilter === All ||
+      AnyTrue[testFilter, Function[prefix, StringStartsQ[id, prefix]]],
+    AppendTo[tests, VerificationTest[args]]]
+];
+
+addTest[VerificationTest[
   Module[{files},
     files = DeleteDuplicates[baselineCases[[All, "File"]]];
     Table[
@@ -92,20 +104,20 @@ AppendTo[tests, VerificationTest[
   ConstantArray[True, Length[DeleteDuplicates[baselineCases[[All, "File"]]]]],
   TestID -> "baseline-files-complete"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Module[{terms},
     terms = baselineRecord["two_000_H+_1_4_N_P"]["Terms"];
     {Length[terms], FreeQ[terms, "label" | "momentum" | "coefficient" | "indices"]}],
   {42, True},
   TestID -> "baseline-Hplus-count"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   baselineRecord["two_000_H+_1_4_N_P"]["Terms"][[1]],
   <|{{{-1, 0, 0}, 1/2}, {{1, 0, 0}, 0}} -> 1, {{{1, 0, 0}, 1/2}, {{-1, 0, 0}, 0}} -> -1,
     {{{0, -1, 0}, 1/2}, {{0, 1, 0}, 0}} -> -I, {{{0, 1, 0}, 1/2}, {{0, -1, 0}, 0}} -> I|>,
   TestID -> "baseline-Hplus-op1"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Module[{production, terms},
     production = readJuliaOperators[FileNameJoin[{mmaDir, "piN_operators_G2g_000.jl"}]];
     terms = baselineRecord["two_000_G2+_1_3_N_P"]["Terms"];
@@ -133,7 +145,7 @@ orthogonalMatrices[name_String] := Module[{elements},
     Table[-RotationOf[name, i], {i, elements["-"]}]]
 ];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Module[{oh},
     oh = CubicGroupElements["Oh"];
     {oh["Axis"] === groupData["Oh"]["n"], oh["Angle"] === groupData["Oh"]["\[Omega]"],
@@ -142,7 +154,7 @@ AppendTo[tests, VerificationTest[
   {True, True, True},
   TestID -> "groups-Oh-elements"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Module[{ohd},
     ohd = CubicGroupElements["OhD"];
     {ohd["Axis"] === groupData["OhD"]["n"],
@@ -150,12 +162,12 @@ AppendTo[tests, VerificationTest[
   {True, True},
   TestID -> "groups-OhD-elements"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Table[LittleGroupElements[name] === groupData["Gele"][name], {name, littleGroupNames}],
   ConstantArray[True, 14],
   TestID -> "groups-little-group-elements"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Table[
     {LittleGroup[rule[[1]], False], LittleGroup[rule[[1]], True]},
     {rule, canonicalMomenta}],
@@ -163,7 +175,7 @@ AppendTo[tests, VerificationTest[
   TestID -> "groups-little-group-names"]];
 
 (* every element of a little group leaves the total momentum unchanged *)
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Table[
     Module[{name, matrices},
       name = rule[[2]];
@@ -174,7 +186,7 @@ AppendTo[tests, VerificationTest[
   TestID -> "groups-little-group-stabilizer"]];
 
 (* closure: the product of two elements is again an element *)
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Table[
     Module[{matrices},
       matrices = orthogonalMatrices[name];
@@ -184,7 +196,7 @@ AppendTo[tests, VerificationTest[
   ConstantArray[True, 7],
   TestID -> "groups-closure"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   LittleGroup[{0, 1, 0}, False],
   $Failed,
   {DistillIrrep::axis},
@@ -199,13 +211,13 @@ AppendTo[tests, VerificationTest[
 mismatchedKeys[table_Association, f_] := Select[Keys[table],
   Function[key, ! AllTrue[Flatten[{f[key] - table[key]}], PossibleZeroQ]]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   mismatchedKeys[groupData["Representation"],
     Function[key, IrrepMatrix[key[[1]], key[[2]], key[[3]], key[[4]]]]],
   {},
   TestID -> "irreps-vs-baseline"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   {mismatchedKeys[groupData["MyD"],
      Function[key, WignerDLattice[key[[1]], key[[2]], key[[3]], key[[4]], False]]],
    mismatchedKeys[groupData["MyDD"],
@@ -213,14 +225,14 @@ AppendTo[tests, VerificationTest[
   {{}, {}},
   TestID -> "wignerD-vs-baseline"]];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Table[SubductionMatrix[key] === groupData["Subduction"][key],
     {key, Keys[groupData["Subduction"]]}],
   ConstantArray[True, Length[groupData["Subduction"]]],
   TestID -> "subduction-vs-baseline"]];
 
 (* a few helicity subduction coefficients, read off OpTion's subductionLittle *)
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   {SubductionLittle["C4v", "A1", 1, 1, 0], SubductionLittle["C4v", "A1", 1, -1, 0],
    SubductionLittle["C4v", "E2", 1, 1, -1], SubductionLittle["C4v", "E2", 2, -1, 1],
    SubductionLittle["C4v", "E2", 2, 1, 3], SubductionLittle["C3v", "E2", 2, 1, -2],
@@ -252,7 +264,7 @@ productElement[name_String, members_List, e1_List, e2_List] := Module[{inv, targ
     e[[1]] === inv && Max[Abs[liftMatrix[name, e[[2]]] - target]] < 10^-10]]]
 ];
 
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Flatten[Table[
     Module[{members, matrices, products},
       members = groupMembers[name];
@@ -270,7 +282,7 @@ AppendTo[tests, VerificationTest[
   TestID -> "irreps-homomorphism"]];
 
 (* great orthogonality of characters: (1/|G|) sum_g conj(chi_a) chi_b = delta_ab *)
-AppendTo[tests, VerificationTest[
+addTest[VerificationTest[
   Table[
     Module[{members, characters, gram},
       members = groupMembers[name];
@@ -282,6 +294,64 @@ AppendTo[tests, VerificationTest[
     {name, littleGroupNames}],
   ConstantArray[True, 14],
   TestID -> "irreps-character-orthogonality"]];
+
+
+(* -------------------------------------------------------------------------- *)
+(*  Task 3: operator data and the general projection                          *)
+(* -------------------------------------------------------------------------- *)
+
+(* the 20 random single projections of the baseline *)
+addTest[VerificationTest[
+  Module[{records},
+    records = Get[FileNameJoin[{dataDir, "single.wl"}]];
+    Table[
+      r["Name"] -> SameOperatorQ[Apply[ProjectOperator, r["Args"]], r["Terms"]],
+      {r, records}]],
+  Table[("single_" <> ToString[k]) -> True, {k, 20}],
+  TestID -> "project-vs-baseline-single"]];
+
+addTest[VerificationTest[
+  OperatorTerms[ProjectOperator[{0, 0, 0}, "H+", 1, {{-1, 0, 0}, {1, 0, 0}}, {"N", "P"},
+    {1/2, 0}]],
+  baselineRecord["two_000_H+_1_4_N_P"]["Terms"][[1]],
+  TestID -> "project-Hplus-first-operator"]];
+
+addTest[VerificationTest[
+  ProjectOperator[{0, 0, 0}, "H", 1, {{-1, 0, 0}, {1, 0, 0}}, {"N", "P"}, {1/2, 0}],
+  $Failed,
+  {DistillIrrep::irrep},
+  TestID -> "project-irrep-without-parity"]];
+
+addTest[VerificationTest[
+  ProjectOperator[{0, 0, 0}, "T1+", 1, {{-1, 0, 0}, {1, 0, 0}}, {"N", "P"}, {1/2, 0}],
+  $Failed,
+  {DistillIrrep::cover},
+  TestID -> "project-cover-mismatch"]];
+
+(* projecting a projected operator again gives the same operator (idempotence of  *)
+(* the projector, up to a factor): Sum over its terms of the raw projection of     *)
+(* each term, with the term's coefficient                                         *)
+reproject[op_Operator, ptot_, irrep_, row_, hadrons_] := Module[{terms, parts},
+  terms = OperatorTerms[op];
+  parts = Table[
+    terms[key] DistillIrrep`Private`rawProjectionTerms[ptot, irrep, row,
+      key[[All, 1]], hadrons, key[[All, 2]]],
+    {key, Keys[terms]}];
+  DeleteCases[Simplify[Merge[parts, Total]], 0]
+];
+
+addTest[VerificationTest[
+  Table[
+    Module[{op},
+      op = Apply[ProjectOperator, args];
+      proportionalTermsQ[reproject[op, args[[1]], args[[2]], args[[3]], args[[5]]],
+        OperatorTerms[op]]],
+    {args, {
+      {{0, 0, 0}, "H+", 1, {{-1, 0, -1}, {1, 0, 1}}, {"N", "P"}, {-1/2, 0}},
+      {{0, 0, 1}, "G1", 2, {{1, 0, 0}, {-1, 0, 1}}, {"N", "P"}, {1/2, 0}},
+      {{1, 1, 1}, "E2", 1, {{1, 0, 0}, {0, 1, 1}}, {"P", "P"}, {0, 0}}}}],
+  {True, True, True},
+  TestID -> "project-idempotent"]];
 
 
 (* -------------------------------------------------------------------------- *)
