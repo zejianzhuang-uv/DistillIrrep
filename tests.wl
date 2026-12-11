@@ -355,6 +355,59 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Task 4: all operators (compatibility mode, parallel)                      *)
+(* -------------------------------------------------------------------------- *)
+
+(* OpTion call -> AllOperators arguments *)
+allOperatorsArgs[record_] := Module[{args},
+  args = record["Args"];
+  If[record["Function"] === "TwoHadronOperatorAll",
+    {args[[1]], args[[2]], args[[3]], args[[4]], {args[[5]], args[[6]]}},
+    {args[[1]], args[[2]], args[[3]], args[[4]], args[[5]]}]
+];
+
+(* same number of operators, same order, each operator the same *)
+sameListQ[ops_List, tables_List] :=
+  Length[ops] === Length[tables] &&
+    Apply[And, MapThread[SameOperatorQ, {ops, tables}]];
+
+addTest[VerificationTest[
+  Module[{records},
+    records = Join[Get[FileNameJoin[{dataDir, "two_rest.wl"}]],
+      Get[FileNameJoin[{dataDir, "two_moving.wl"}]],
+      Get[FileNameJoin[{dataDir, "n_hadron.wl"}]]];
+    Select[
+      Table[
+        r["Name"] -> sameListQ[Apply[AllOperators, allOperatorsArgs[r]], r["Terms"]],
+        {r, records}],
+      Function[rule, rule[[2]] =!= True]]],
+  {},
+  TestID -> "all-vs-baseline"]];
+
+addTest[VerificationTest[
+  Module[{serial, parallel},
+    serial = AllOperators[{0, 0, 1}, "E2", 1, 2, {"P", "P"}, "Parallel" -> False];
+    parallel = AllOperators[{0, 0, 1}, "E2", 1, 2, {"P", "P"}, "Parallel" -> True];
+    {Length[serial], serial === parallel}],
+  {4, True},
+  TestID -> "all-parallel-same"]];
+
+addTest[VerificationTest[
+  AllOperators[{1, 2, 3}, "K", 1, 2, {"N", "P"}],
+  {},
+  TestID -> "all-empty-channel"]];
+
+addTest[VerificationTest[
+  {LinearlyIndependentQ[{}, <|{{{1, 0, 0}, 0}} -> 1|>],
+   LinearlyIndependentQ[{<|{{{1, 0, 0}, 0}} -> 1, {{{0, 1, 0}, 0}} -> I|>},
+     <|{{{1, 0, 0}, 0}} -> 2, {{{0, 1, 0}, 0}} -> 2 I|>],
+   LinearlyIndependentQ[{<|{{{1, 0, 0}, 0}} -> 1|>}, <|{{{0, 1, 0}, 0}} -> Sqrt[2]|>],
+   LinearlyIndependentQ[{<|{{{1, 0, 0}, 0}} -> 1|>}, <||>]},
+  {True, False, True, False},
+  TestID -> "all-linear-independence"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
 (* -------------------------------------------------------------------------- *)
 

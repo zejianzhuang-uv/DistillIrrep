@@ -76,7 +76,12 @@ splitIrrep[group_String, irrep_String] := Module[{last},
 ];
 
 (* everything ProjectOperator needs, or $Failed (with a message) *)
-projectionSetup[ptot_, irrep_, row_, moms_, hadrons_, spins_] := Module[
+projectionSetup[ptot_, irrep_, row_, moms_, hadrons_, spins_] :=
+  projectionSetup[ptot, irrep, row, moms, hadrons, spins, True];
+
+(* wignerDouble: use OpTion's MyDD (True, as ProjectionOperatorN) or MyD (False, as *)
+(* the two-hadron functions of OpTion for single covers)                          *)
+projectionSetup[ptot_, irrep_, row_, moms_, hadrons_, spins_, wignerDouble_] := Module[
   {specs, double, group, base, etaIrrep, dimension},
   If[! (Length[moms] === Length[hadrons] === Length[spins]),
     Message[DistillIrrep::length]; Return[$Failed]];
@@ -99,7 +104,8 @@ projectionSetup[ptot_, irrep_, row_, moms_, hadrons_, spins_] := Module[
   dimension = IrrepDimension[group, base];
   If[! IntegerQ[row] || row < 1 || row > dimension,
     Message[DistillIrrep::row, row, irrep, dimension]; Return[$Failed]];
-  <|"Specs" -> specs, "Group" -> group, "Base" -> base, "EtaIrrep" -> etaIrrep|>
+  <|"Specs" -> specs, "Group" -> group, "Base" -> base, "EtaIrrep" -> etaIrrep,
+    "Double" -> double, "WignerDouble" -> wignerDouble|>
 ];
 
 
@@ -126,7 +132,7 @@ rawProjection[setup_Association, row_, moms_, spins_] := Module[
       singleOpe = 0;
       Do[
         singleOpe += field[k, specs[[k, 1]], s, mp][rotation . moms[[k]]] *
-          Conjugate[WignerDLattice[s, mp, spins[[k]], i, True]],
+          Conjugate[WignerDLattice[s, mp, spins[[k]], i, setup["WignerDouble"]]],
         {mp, -s, s}];
       singleMul = singleMul singleOpe,
       {k, n}];
@@ -141,7 +147,7 @@ rawProjection[setup_Association, row_, moms_, spins_] := Module[
       singleOpe = 0;
       Do[
         singleOpe += specs[[k, 3]] field[k, specs[[k, 1]], s, mp][-rotation . moms[[k]]] *
-          Conjugate[WignerDLattice[s, mp, spins[[k]], i, True]],
+          Conjugate[WignerDLattice[s, mp, spins[[k]], i, setup["WignerDouble"]]],
         {mp, -s, s}];
       singleMul = singleMul singleOpe,
       {k, n}];

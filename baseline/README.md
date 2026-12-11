@@ -39,3 +39,15 @@ number m for spin 1/2, `"x"`, `"y"`, `"z"` for vectors), or a list of them.
 
 Total wall time 783 s: the single H+ case sets it, the other 65 cases finish in parallel
 beside it.
+
+## DistillIrrep compared with OpTion
+
+Same machine, same 42 operators, identical term by term (`AllOperators`, compatibility mode):
+
+| H+, N P, P = 0, MaxMom 4 | Seconds |
+|---|---|
+| OpTion `TwoHadronOperatorAll` | 783 |
+| DistillIrrep, `"Parallel" -> False` | 114 |
+| DistillIrrep, `"Parallel" -> True` (14 subkernels) | 14 |
+
+All 28 `...All` baseline cases together take about 40 s with DistillIrrep in parallel.

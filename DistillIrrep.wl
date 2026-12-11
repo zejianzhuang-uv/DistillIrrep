@@ -16,12 +16,15 @@ BeginPackage["DistillIrrep`"];
 
 DistillIrrep::usage = "DistillIrrep builds lattice hadron operators in irreducible " <>
   "representations and exports them as term tables.";
+$DistillIrrepFile::usage = "$DistillIrrepFile is the loader file of DistillIrrep " <>
+  "(subkernels load the package from it).";
+$DistillIrrepFile = $InputFileName;
 
 EndPackage[];
 
 Module[{kernelDir, parts},
   kernelDir = FileNameJoin[{DirectoryName[$InputFileName], "Kernel"}];
-  parts = {"Groups.wl", "Irreps.wl", "Operator.wl", "Project.wl"};
+  parts = {"Groups.wl", "Irreps.wl", "Operator.wl", "Project.wl", "Search.wl"};
   Do[
     If[FileExistsQ[FileNameJoin[{kernelDir, part}]],
       Get[FileNameJoin[{kernelDir, part}], CharacterEncoding -> "UTF8"]],
