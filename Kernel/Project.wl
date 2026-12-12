@@ -30,7 +30,7 @@ DistillIrrep::cover = "Irrep `1` does not match the spins `2`: an odd number of 
 DistillIrrep::ptot = "The momenta `1` do not add up to the total momentum `2`.";
 DistillIrrep::length = "moms, hadrons and spins must have the same length.";
 DistillIrrep::hadron = "Unknown hadron `1`. Use \"P\", \"S\", \"V\", \"A\", \"N\", " <>
-  "\"M\" or a pair {s, parity} with s = 0, 1/2, 1.";
+  "\"M\", \"D\", \"E\" or a pair {s, parity} with s = 0, 1/2, 1, 3/2.";
 DistillIrrep::spin = "Spin component `1` is not allowed for spin `2`.";
 DistillIrrep::row = "Row `1` does not exist in the irrep `2` (dimension `3`).";
 
@@ -41,9 +41,11 @@ Begin["`Private`"];
 (*  Hadrons                                                                   *)
 (* -------------------------------------------------------------------------- *)
 
-(* OpTion's ParToSpinParity: letter -> {s, eta} *)
+(* OpTion's ParToSpinParity: letter -> {s, eta}; D and E (spin 3/2) are not in *)
+(* OpTion. A letter stands for J^P only (N for every 1/2+ baryon, D for every    *)
+(* 3/2+ one: Delta, Sigma*, Xi*, Omega); names are given at the export          *)
 hadronTable = <|"P" -> {0, -1}, "S" -> {0, 1}, "V" -> {1, -1}, "A" -> {1, 1},
-  "N" -> {1/2, 1}, "M" -> {1/2, -1}|>;
+  "N" -> {1/2, 1}, "M" -> {1/2, -1}, "D" -> {3/2, 1}, "E" -> {3/2, -1}|>;
 
 parityNumber[p_] := Switch[p, "+", 1, "-", -1, 1, 1, -1, -1, _, None];
 
@@ -156,11 +158,12 @@ rawProjection[setup_Association, row_, moms_, spins_] := Module[
   ope
 ];
 
+(* half-integer spins keep the spherical component m;                         *)
 (* spherical -> Cartesian components for spin 1 (OpTion's waverulesvar):      *)
 (* m = +1 -> (-x + i y)/Sqrt[2], m = -1 -> (x + i y)/Sqrt[2], m = 0 -> z      *)
 toComponents[expr_] := expr /. {
   field[k_, letter_, 0, 0][p_] :> component[k, letter, 0][p],
-  field[k_, letter_, 1/2, m_][p_] :> component[k, letter, m][p],
+  field[k_, letter_, s_ /; ! IntegerQ[s], m_][p_] :> component[k, letter, m][p],
   field[k_, letter_, 1, 1][p_] :>
     (-component[k, letter, "x"][p] + I component[k, letter, "y"][p])/Sqrt[2],
   field[k_, letter_, 1, -1][p_] :>

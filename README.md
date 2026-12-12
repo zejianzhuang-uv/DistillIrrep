@@ -70,7 +70,11 @@ WriteJulia["piN_operators.jl", Take[ops, 5]];
 (1,1,1)). OpTion's `MaxMom` bounds |p| instead: OpTion's `MaxMom` m is `MaxMomSq` = m².
 
 Hadrons: `"P"` (pseudoscalar), `"S"`, `"V"`, `"A"`, `"N"` (spin 1/2, positive parity),
-`"M"` (spin 1/2, negative parity), or `{spin, parity}`.
+`"M"` (spin 1/2, negative parity), `"D"` (spin 3/2, positive parity), `"E"` (spin 3/2,
+negative parity), or `{spin, parity}` such as `{3/2, "+"}`. A letter stands for J^P only:
+`"N"` is any 1/2+ baryon, `"D"` any 3/2+ one (Delta, Sigma*, Xi*, Omega). Give the particle
+names at the export with `"HadronNames"`. Spin 3/2 is not in OpTion (see the tutorial,
+section "Spin 3/2").
 
 Irreps: at rest with parity (`"A1+"`, `"G1-"`, `"H+"`, ...); in moving frames without
 (`"A1"`, `"E2"`, `"G1"`, `"K1"`, ...). Total momenta in a moving frame must point along

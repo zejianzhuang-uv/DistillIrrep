@@ -2,3 +2,21 @@
 *.mx
 .superpowers/
 baseline/OpTion_ref/
+
+# LaTeX build files and PDFs built inside tutorial/ (the published copies are in docs/)
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.blg
+*.bbl
+tutorial/*.pdf
+
+# the author's university beamer theme and logos (not public; the slides fall back to the default theme)
+tutorial/beamerthemeuvtheme.sty
+tutorial/beamercolorthemeuvcolor1.sty
+tutorial/xyplace.sty
+tutorial/uv_logo/

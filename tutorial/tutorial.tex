@@ -61,7 +61,7 @@ projection formula) and changes the engineering:
         transition-operator method of mhi \cite{mhi}) solves one small linear-algebra problem
         per momentum orbit;
   \item no NCAlgebra, no global side effects;
-  \item 56 automatic tests, most of them against OpTion's own output.
+  \item 60 automatic tests, most of them against OpTion's own output.
 \end{itemize}
 The result for the case above: 14\,s instead of 783\,s with the same 42 operators, term by
 term; 2.7\,s in fast mode.
@@ -79,7 +79,10 @@ term; 2.7\,s in fast mode.
   \item fast mode gives the same span and the same number of operators per momentum shell as
         compatibility mode for all 28 two- and $N$-hadron cases, and the three-pion content of
         Hansen, Romero-L\'opez and Sharpe \cite{hansen2020} (Table 5) for all 8 momentum sets;
-  \item parallel and serial runs give identical operators.
+  \item parallel and serial runs give identical operators;
+  \item spin $\tfrac32$ (not in OpTion): the numbers of $\pi\Delta$ operators per irrep and
+        momentum shell agree with the character formula and with mhi \cite{mhi}, at rest and
+        in the moving frame $\vec P=(0,0,1)$ (section~\ref{sec:spin32}).
 \end{itemize}
 
 % ============================================================================
@@ -95,7 +98,7 @@ File & Content \\
 \code{examples/piN\_operators.wl} & the $\pi N$ operators of the $\Delta$ production
   (section~\ref{sec:piN}) \\
 \code{examples/output/*.jl} & exported Julia files \\
-\code{tests.wl}, \code{run\_tests.sh} & 56 automatic tests \\
+\code{tests.wl}, \code{run\_tests.sh} & 60 automatic tests \\
 \code{baseline/} & OpTion's own output for 66 cases, the reference of the tests \\
 \code{README.md}, \code{CLAUDE.md} & short manual; notes for further development \\
 \code{docs/} & this tutorial (PDF) \\
@@ -107,15 +110,22 @@ Load the package with
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}
 Nothing else is needed (Mathematica 13.3 or Wolfram 15.0; OpTion is not loaded). The tests run with
-\code{./run\_tests.sh}; the last line must be \code{56 of 56 tests passed.}
+\code{./run\_tests.sh}; the last line must be \code{60 of 60 tests passed.}
 
 % ============================================================================
 \section{Conventions}
 \subsection{Hadrons}
 A hadron is given by a letter, as in OpTion: \code{"P"} (pseudoscalar, $0^-$), \code{"S"}
 ($0^+$), \code{"V"} ($1^-$), \code{"A"} ($1^+$), \code{"N"} ($\tfrac12^+$), \code{"M"}
-($\tfrac12^-$), or as \code{\{spin, parity\}}. So $\pi N$ is \code{\{"N", "P"\}}: hadron 1 is the
-nucleon, hadron 2 the pion.
+($\tfrac12^-$), and, new in DistillIrrep, \code{"D"} ($\tfrac32^+$) and \code{"E"} ($\tfrac32^-$);
+or as \code{\{spin, parity\}}, e.g.\ \code{\{3/2, "+"\}}. So $\pi N$ is \code{\{"N", "P"\}}: hadron 1
+is the nucleon, hadron 2 the pion.
+
+A letter stands for $J^P$ only, not for a particle: the projection depends on nothing else.
+\code{"N"} serves every $\tfrac12^+$ baryon ($N$, $\Lambda$, $\Sigma$, $\Xi$, \dots), \code{"D"} every
+$\tfrac32^+$ one ($\Delta$, $\Sigma^*$, $\Xi^*$, $\Omega$, \dots), \code{"E"} every $\tfrac32^-$ one
+($N(1520)$, $\Lambda(1520)$, \dots). The name of the particle is given at the export
+(\code{"HadronNames" -> \{"pi", "Omega"\}}).
 
 \subsection{Irreps and frames}
 At rest the irreps carry their parity: \code{"A1+"}, \code{"T1-"}, \code{"G1+"},
@@ -299,6 +309,48 @@ oper000 = [make_operator(MOM_N, "Hg$k", ops.mom_N[k], ops.spin_N[k], ops.factor[
 \end{lstlisting}
 
 % ============================================================================
+\section{Spin $\tfrac32$: $\pi\Delta$}\label{sec:spin32}
+OpTion has no spin-$\tfrac32$ hadrons. In DistillIrrep they need nothing new: the projection
+formula, the lattice Wigner $D$ of spin $\tfrac32$, the double cover, the fast mode and the export
+were already general; only the letters \code{"D"}, \code{"E"} were added. For example
+\begin{lstlisting}[style=wl]
+opsPiDelta = AllOperators[{0, 0, 0}, "H-", 1, 4, {"P", "D"}];       (* pi Delta at rest *)
+WriteJulia["pi_Delta_Hu_000.jl", opsPiDelta, "Format" -> "Vector",
+  "HadronNames" -> {"pi", "Delta"}];                                  (* spin_Delta: 32, 12, ... *)
+\end{lstlisting}
+The vector format writes the $\Delta$ components as \code{32}, \code{12}, \code{-12}, \code{-32}.
+
+Without OpTion as a reference, the operators were checked in three independent ways:
+\begin{enumerate}
+  \item \textbf{Character formula.} The number of operators of irrep $\Gamma$ in a momentum shell is
+        $n_\Gamma = \frac{1}{|G|}\sum_g \chi_\Gamma(g)^*\,\chi(g)$, where $\chi(g)$ counts the momenta
+        left fixed by $g$, times the spin-$\tfrac32$ character
+        $\chi_{3/2}(\omega) = \sin(2\omega)/\sin(\omega/2)$ of the rotation angle $\omega$, times the
+        intrinsic parities for improper elements. It uses neither the projection nor the Wigner $D$
+        of the package. (For $\pi N$ it gives the numbers of OpTion.)
+  \item \textbf{Two algorithms.} Compatibility and fast mode give the same span.
+  \item \textbf{mhi} \cite{mhi}, an independent Python package that builds spin $\tfrac32$ from three
+        spin-$\tfrac12$ factors.
+\end{enumerate}
+All three agree. At rest, $|\vec p\,|^2\le4$ (operators per shell $|\vec p\,|^2 = 0,1,2,3,4$):
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Irrep & 0 & 1 & 2 & 3 & 4 \\
+\midrule
+$G_1^\pm$, $G_2^\pm$ & 0 & 1 & 2 & 1 & 1 \\
+$H^+$ & 0 & 2 & 4 & 3 & 2 \\
+$H^-$ & 1 & 2 & 4 & 3 & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+At $|\vec p\,|^2=0$ only $H^-$ appears, as it must ($0^-\otimes\tfrac32^+ = \tfrac32^-$); at
+$|\vec p\,|^2=1$ the dimensions add up to $24 = 6$ directions $\times$ 4 components. In the moving frame
+$\vec P=(0,0,1)$ both mhi and DistillIrrep give one $G_1$ and one $G_2$ for $\{|\vec p_\pi|^2,|\vec p_\Delta|^2\}
+=\{0,1\}$ and $\{1,0\}$, and four of each for $\{1,2\}$ and $\{2,1\}$. A single $\Delta$ at rest is
+$H^+$, once. These numbers are automatic tests.
+
+% ============================================================================
 \section{Comparison with OpTion}\label{sec:compare}
 \subsection{Speed}
 Same machine (Apple M4 Max, 14 subkernels), same operators:
@@ -355,8 +407,9 @@ Several irreps in one program & variable names clash & one named variable per ir
 Side effects & NCAlgebra: all single lowercase letters non-commutative & none \\
 Parallel & no & yes, identical results \\
 Basis choice & projection, one seed at a time & same, or fast mode (one orbit at a time) \\
+Hadron spins & $0$, $\tfrac12$, $1$ & $0$, $\tfrac12$, $1$, $\tfrac32$ \\
 Momentum cut & $|\vec p\,|\le$ \code{MaxMom} & $|\vec p\,|^2\le$ \code{MaxMomSq} \\
-Tests & notebooks & 56 automatic tests, OpTion's output as reference \\
+Tests & notebooks & 60 automatic tests, OpTion's output as reference \\
 Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{"General"}) \\
 \bottomrule
 \end{tabularx}
@@ -384,8 +437,10 @@ cite the OpTion paper \cite{option}; the fast mode follows mhi \cite{mhi}.
 % ============================================================================
 \section{Limitations and next steps}
 \begin{itemize}
-  \item Hadrons of spin 0, $\tfrac12$ and 1 only, as in OpTion; a $\Delta$ (spin $\tfrac32$) inside a
-        multi-hadron operator such as $\pi\Delta$ is not possible yet.
+  \item Spin $\tfrac32$ components $m$ are those of OpTion's spinor convention (the lattice Wigner
+        $D$ of spin $\tfrac32$). To use a $\pi\Delta$ operator with a contraction code, its $\Delta$
+        components must be related to the interpolator used there (e.g.\ $C\gamma_k$ with a vector
+        index); this relation is not checked by the package.
   \item Moving frames only along OpTion's axes.
   \item Isospin combinations are written by hand; they could be generated with lowering operators.
   \item The partial-wave method of OpTion is not included; the projection method covers the same

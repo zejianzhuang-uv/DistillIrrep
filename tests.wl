@@ -911,6 +911,85 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Spin 3/2 hadrons (D = 3/2+, E = 3/2-): no OpTion reference, so the counts  *)
+(*  are checked with the character formula                                    *)
+(* -------------------------------------------------------------------------- *)
+
+addTest[VerificationTest[
+  {HadronSpec["D"], HadronSpec["E"], HadronSpec[{3/2, "+"}], HadronSpec[{3/2, -1}]},
+  {{"D", 3/2, 1}, {"E", 3/2, -1}, {"D", 3/2, 1}, {"E", 3/2, -1}},
+  TestID -> "spin32-letters"]];
+
+(* a Delta at rest is H+ (once) and nothing else *)
+addTest[VerificationTest[
+  Table[{irrep, Length[AllOperators[{0, 0, 0}, irrep, 1, 0, {"D"}, "Parallel" -> False]]},
+    {irrep, {"G1+", "G2+", "H+", "G1-", "G2-", "H-"}}],
+  {{"G1+", 0}, {"G2+", 0}, {"H+", 1}, {"G1-", 0}, {"G2-", 0}, {"H-", 0}},
+  TestID -> "spin32-single-delta"]];
+
+(* character of spin j for a rotation by omega (double cover: omega in [0, 4 Pi)); *)
+(* at sin(omega/2) = 0 the limit (2j+1) cos((2j+1) omega/2) / cos(omega/2)         *)
+spinCharacter[j_, omega_] := If[PossibleZeroQ[Sin[omega/2]],
+  (2 j + 1) Cos[(2 j + 1) omega/2] / Cos[omega/2],
+  Sin[(2 j + 1) omega/2] / Sin[omega/2]];
+
+(* number of pi Delta operators at P = 0 in irrep with |p|^2 = n, from the        *)
+(* characters: (1/|G|) sum_g conj(chi_irrep(g)) chi(g), with chi(g) = number of   *)
+(* momenta p_Delta of the shell fixed by g, times chi_3/2(g), times              *)
+(* eta_pi eta_Delta = -1 for the elements with parity                            *)
+piDeltaCount[irrep_String, n_Integer] := Module[
+  {group, elements, angles, shell, base, eta, total},
+  group = LittleGroup[{0, 0, 0}, True];
+  elements = LittleGroupElements[group];
+  angles = CubicGroupElements["OhD"]["Angle"];
+  shell = Select[Tuples[Range[-2, 2], 3], Function[p, p . p == n]];
+  base = StringDrop[irrep, -1];
+  eta = If[StringTake[irrep, -1] === "+", 1, -1];
+  total = Sum[
+    Conjugate[Tr[IrrepMatrix[group, base, 0, i]]] *
+      Count[shell, p_ /; RotationOf["OhD", i] . p == p] spinCharacter[3/2, angles[[i]]],
+    {i, elements["+"]}] +
+    Sum[
+      Conjugate[eta Tr[IrrepMatrix[group, base, 1, i]]] *
+        Count[shell, p_ /; -RotationOf["OhD", i] . p == p] *
+        (-1) spinCharacter[3/2, angles[[i]]],
+      {i, elements["-"]}];
+  FullSimplify[total / (Length[elements["+"]] + Length[elements["-"]])]
+];
+
+(* pi Delta at rest, |p|^2 <= 4: operators per shell from the compatible and the *)
+(* fast mode equal the character count; the two modes span the same space        *)
+addTest[VerificationTest[
+  Select[
+    Table[
+      Module[{compatible, fast, expected, counts},
+        compatible = Table[OperatorTerms[op],
+          {op, AllOperators[{0, 0, 0}, irrep, 1, 4, {"P", "D"}]}];
+        fast = Table[OperatorTerms[op],
+          {op, AllOperators[{0, 0, 0}, irrep, 1, 4, {"P", "D"}, "Mode" -> "Fast"]}];
+        expected = Table[piDeltaCount[irrep, n], {n, 0, 4}];
+        counts = Table[Count[Table[shellOf[t][[1]], {t, compatible}], n], {n, 0, 4}];
+        {irrep, expected, counts, sameContentQ[fast, compatible]}],
+      {irrep, {"G1+", "G2+", "H+", "G1-", "G2-", "H-"}}],
+    Function[row, row[[2]] =!= row[[3]] || ! row[[4]]]],
+  {},
+  TestID -> "spin32-pi-delta-counts"]];
+
+(* pi Delta in the moving frame P = (0,0,1), |p|^2 <= 2: operators per shell     *)
+(* {|p_pi|^2, |p_Delta|^2} as given by mhi (W. Detmold et al.; 2026-12-12:       *)
+(* 1 G1 + 1 G2 for {0,1} and {1,0}, 4 G1 + 4 G2 for {1,2} and {2,1}), both modes *)
+addTest[VerificationTest[
+  Table[
+    {irrep, mode,
+      KeySort[Counts[Table[shellOf[OperatorTerms[op]],
+        {op, AllOperators[{0, 0, 1}, irrep, 1, 2, {"P", "D"}, "Mode" -> mode]}]]]},
+    {irrep, {"G1", "G2"}}, {mode, {"Compatible", "Fast"}}],
+  Table[{irrep, mode, <|{0, 1} -> 1, {1, 0} -> 1, {1, 2} -> 4, {2, 1} -> 4|>},
+    {irrep, {"G1", "G2"}}, {mode, {"Compatible", "Fast"}}],
+  TestID -> "spin32-pi-delta-moving-mhi"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
 (* -------------------------------------------------------------------------- *)
 

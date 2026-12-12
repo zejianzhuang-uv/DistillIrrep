@@ -1,0 +1,279 @@
+% DistillIrrep tutorial slides (4:3). Compile with pdflatex, twice.
+% The author's university theme (uvtheme) is used if its files are present; it is not part of
+% the public repository, and without it the slides compile with the default beamer theme.
+\documentclass{beamer}
+\IfFileExists{beamerthemeuvtheme.sty}{%
+  \usetheme{uvtheme}
+  \usecolortheme{uvcolor1}
+}{%
+  \usetheme{default}
+  \newcommand{\event}[1]{}
+  \newcommand{\titleframe}{\begin{frame}\titlepage\end{frame}}
+  \newcommand{\thankyouframe}{\begin{frame}\centering\Large Thank you!\end{frame}}
+}
+\graphicspath{{uv_logo/}}   % uv_logo/: only with the university theme
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\input{dilistings}
+\lstset{basicstyle=\ttfamily\scriptsize}
+
+\title{DistillIrrep}
+\subtitle{Lattice hadron operators in irreps of the cubic group,\\ as data for Julia}
+\event{DistillIrrep tutorial}
+
+\begin{document}
+
+\titleframe
+
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+% ============================================================================
+\section{Motivation}
+\begin{frame}{Why rewrite OpTion?}
+  OpTion (H.~Yan et al., JHEP 10 (2025) 210) projects hadron operators onto cubic irreps.
+  Our $\pi N$ operators for the $\Delta(1232)$ were made with it. Two problems:
+  \begin{itemize}
+    \item \alert{Slow}: 42 $\pi N$ operators in $H^+$ ($|\vec p\,|\le2$): \textbf{13 min}; no parallel mode.
+    \item \alert{Hard to reuse}:
+      \begin{itemize}
+        \item the result is a \emph{display expression} (strings with box codes);
+        \item to reach Julia we wrote a 262-line parser, for $\pi N$ only;
+        \item NCAlgebra makes every single lowercase letter non-commutative\\
+              $\Rightarrow$ clashes with other code (DistillWick's colors $a,b,c$).
+      \end{itemize}
+  \end{itemize}
+  \begin{block}{DistillIrrep}
+    Same physics as OpTion (tables, phases, projection), new engineering:
+    operators are \textbf{data}, exported directly; parallel; fast mode; tests.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Pipeline}
+  \begin{block}{}
+    \centering
+    hadrons, irrep, $\vec P$ $\rightarrow$ \texttt{AllOperators} $\rightarrow$ term tables
+    $\rightarrow$ \texttt{WriteJulia} $\rightarrow$ \texttt{.jl} $\rightarrow$ GPU code
+  \end{block}
+  \begin{itemize}
+    \item Offline, on a laptop; the cluster only reads the \texttt{.jl} file.
+    \item Next to DistillWick: DistillWick writes the contractions,
+          DistillIrrep the operators (momenta, spins, coefficients).
+    \item About 2000 lines of Mathematica, no other packages.
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+\section{Conventions}
+\begin{frame}{Hadrons, irreps, momenta}
+  \centering\small
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Letter & $J^P$ & for & Letter & $J^P$ \\
+    \midrule
+    \texttt{P} & $0^-$ & $\pi$, $K$, $\eta$ & \texttt{N} & $\tfrac12^+$ ($N,\Lambda,\Sigma,\Xi$) \\
+    \texttt{S} & $0^+$ & $\sigma$ & \texttt{M} & $\tfrac12^-$ \\
+    \texttt{V} & $1^-$ & $\rho$ & \texttt{D} & $\tfrac32^+$ ($\Delta,\Sigma^*,\Xi^*,\Omega$) \alert{new} \\
+    \texttt{A} & $1^+$ & $a_1$ & \texttt{E} & $\tfrac32^-$ \alert{new} \\
+    \bottomrule
+  \end{tabular}
+  \begin{itemize}\small
+    \item A letter is $J^P$ only; particle names are given at the export.
+    \item Irreps: \texttt{"H+"}, \texttt{"G1-"}, \dots\ at rest; \texttt{"G1"}, \texttt{"E2"}, \dots\ moving.
+    \item \texttt{MaxMomSq} bounds $|\vec p\,|^2$ of every hadron: \texttt{2} allows $(1,1,0)$, not $(1,1,1)$.\\
+          (OpTion's \texttt{MaxMom} bounds $|\vec p\,|$: \texttt{MaxMom 4} $=$ \texttt{MaxMomSq 16}.)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{An operator is a term table}
+\begin{lstlisting}[style=wl]
+Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},    (* letter, spin, parity *)
+  "Irrep" -> {{0, 0, 0}, "H+", 1},                         (* ptot, irrep, row *)
+  "Terms" -> <|{{{-1, 0, 0}, 1/2}, {{1, 0, 0}, 0}} -> 1,    (* {p_N, m_N}, {p_pi, 0} *)
+               {{{1, 0, 0}, 1/2}, {{-1, 0, 0}, 0}} -> -1, ...|>|>]
+\end{lstlisting}
+  \begin{itemize}\small
+    \item Key: momentum and spin component $m$ of every hadron; value: exact coefficient.
+    \item \texttt{OperatorTerms[op]}: the table. \texttt{OperatorForm[op]}: a formula (display only),
+          $N_1^{+1/2}(\vec e_{-x})\,P_2(\vec e_x) - N_1^{+1/2}(\vec e_x)\,P_2(\vec e_{-x}) - \dots$
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+\section{Building and exporting}
+\begin{frame}[fragile]{\texttt{AllOperators}: two modes}
+\begin{lstlisting}[style=wl]
+ops = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];   (* ptot, irrep, row, MaxMomSq *)
+Length[ops]                                                (* 42, as OpTion *)
+\end{lstlisting}
+  \begin{itemize}\small
+    \item \textbf{Compatible} (default): OpTion's seeds, order, normalisation
+          $\Rightarrow$ \alert{same operators, term by term}.\\
+          Projections in parallel, then a serial filter in seed order.
+    \item \textbf{Fast}: one exact linear-algebra problem per momentum orbit (mhi's method),
+          \[T_\mu = \tfrac{d_\Gamma}{|G|}\textstyle\sum_g \Gamma_{\mu1}(g)\,D(g)\]
+          rank $=$ number of operators; the columns are the operators.
+          Same span and counts, different basis.
+    \item \texttt{OneHadronOperators}: one hadron with up to 2 derivatives.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Export: \texttt{WriteJulia}}
+  \footnotesize \texttt{"Compatible"}: byte for byte the production files ($\pi N$ only)
+\begin{lstlisting}[style=jl]
+mom_pi1 = NTuple{3,Int}[(1, 0, 0), (-1, 0, 0), ...]
+spin_N1 = Int[12, 12, 12, 12]
+factor1 = [complex(1, 0), complex(-1, 0), ...]
+\end{lstlisting}
+  \footnotesize \texttt{"Vector"}: one variable per irrep, any hadrons
+\begin{lstlisting}[style=jl]
+N_pi_Hg_000 = (
+    mom_N  = [NTuple{3,Int}[(-1, 0, 0), ...], ...],
+    spin_N = [Int[12, 12, 12, 12], ...],   # 12 = +1/2, 32 = +3/2
+    mom_pi = [...],
+    factor = [Complex{Int}[1, -1, -1im, 1im], ...],
+)
+\end{lstlisting}
+  \footnotesize \texttt{"General"}: also the momentum row $y$/$z$ of DistillWick.\\
+  Every file starts with \texttt{\# Generated by DistillIrrep on <date>. Do not edit.}
+\end{frame}
+
+\begin{frame}[fragile]{Example: the $\pi N$ operators of the $\Delta$ production}
+\begin{lstlisting}[style=wl]
+opsH  = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];    (* 42 *)
+opsG2 = AllOperators[{0, 0, 0}, "G2+", 1, 9, {"N", "P"}];    (* 9 *)
+WriteJulia["piN_operators.jl", Take[opsH, 5]];               (* |p|^2 = 1,2,2,3,4 *)
+WriteJulia["N_pi_Hg_000.jl", Take[opsH, 5], "Format" -> "Vector",
+  "HadronNames" -> {"N", "pi"}];
+\end{lstlisting}
+  \begin{itemize}\small
+    \item \texttt{examples/piN\_operators.wl}, 30\,s: both production files \alert{identical}.
+    \item In Julia:
+  \end{itemize}
+\begin{lstlisting}[style=jl]
+include("N_pi_Hg_000.jl"); include("N_pi_G2g_000.jl")      # no clash
+ops = N_pi_Hg_000
+ops.mom_N[2], ops.spin_N[2], ops.factor[2]                 # operator 2
+\end{lstlisting}
+\end{frame}
+
+% ============================================================================
+\section{Spin 3/2}
+\begin{frame}{Spin $\tfrac32$: $\pi\Delta$ (not in OpTion)}
+  \small Only the letters \texttt{D}, \texttt{E} were added; everything else was already general.
+  \vspace{4pt}
+
+  \centering\small
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    $\pi\Delta$ at rest, $|\vec p\,|^2 =$ & 0 & 1 & 2 & 3 & 4 \\
+    \midrule
+    $G_1^\pm$, $G_2^\pm$ & 0 & 1 & 2 & 1 & 1 \\
+    $H^+$ & 0 & 2 & 4 & 3 & 2 \\
+    $H^-$ & 1 & 2 & 4 & 3 & 2 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{4pt}
+  \begin{itemize}\small
+    \item Three independent checks, all agree:
+      \begin{enumerate}
+        \item character formula, $\chi_{3/2}(\omega)=\sin 2\omega/\sin\tfrac\omega2$ (gives OpTion's
+              numbers for $\pi N$);
+        \item compatible vs.\ fast mode: same span;
+        \item mhi (Detmold et al., Python): at rest and at $\vec P=(0,0,1)$.
+      \end{enumerate}
+    \item $|\vec p\,|^2=0$: only $H^-$ ($0^-\otimes\tfrac32^+=\tfrac32^-$). Single $\Delta$: $H^+$ once.
+    \item Still to do: relate the $\Delta$ components $m$ to our $C\gamma_k$ interpolator.
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+\section{Comparison with OpTion}
+\begin{frame}{Speed}
+  \centering\small
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    $\pi N$, $H^+$, $\vec P=0$, 42 operators & Seconds & Speed-up \\
+    \midrule
+    OpTion & 783 & 1 \\
+    DistillIrrep, compatible, serial & 114 & 7 \\
+    DistillIrrep, compatible, parallel & 14 & \alert{56} \\
+    DistillIrrep, fast, serial & 5.5 & 140 \\
+    DistillIrrep, fast, parallel & 2.7 & \alert{290} \\
+    \midrule
+    one hadron $T_1^+$: OpTion / DistillIrrep parallel & 64 / 3 & 21 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{6pt}
+  \begin{itemize}\small
+    \item Same machine (M4 Max, 14 subkernels); compatible results identical to OpTion.
+    \item Serial already 7$\times$: coefficients added in a table and simplified once,
+          instead of symbolic expressions of display objects.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Reuse: what the output looks like}
+  \small OpTion (\texttt{InputForm}):
+\begin{lstlisting}[style=wl]
+"\!\(\*SubscriptBox[\(P\), \(2\)]\)"[Subscript["e", "x"]]*
+  Subscript["\!\(\*SubscriptBox[\(N\), \(1\)]\)", 1/2][-Subscript["e", "x"]] - ...
+\end{lstlisting}
+  \small DistillIrrep:
+\begin{lstlisting}[style=wl]
+<|{{{-1, 0, 0}, 1/2}, {{1, 0, 0}, 0}} -> 1, {{{1, 0, 0}, 1/2}, {{-1, 0, 0}, 0}} -> -1, ...|>
+\end{lstlisting}
+  \centering\scriptsize
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+     & OpTion & DistillIrrep \\
+    \midrule
+    Result & display expression & term table \\
+    To Julia & own parser (262 lines, $\pi N$) & \texttt{WriteJulia}, 3 formats \\
+    Several irreps & variable names clash & one variable per irrep \\
+    Side effects & NCAlgebra (all $a$--$z$ non-commutative) & none \\
+    Parallel & no & yes, identical results \\
+    Spins & $0,\tfrac12,1$ & $0,\tfrac12,1,\tfrac32$ \\
+    Tests & notebooks & 60 automatic \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Validation}
+  \begin{itemize}\small
+    \item Compatible mode $=$ OpTion, term by term and in order: \textbf{66 cases}
+          (two hadrons at rest and in 6 frames, $N$ hadrons, 20 random projections, 18 one-hadron).
+    \item Group data $=$ OpTion's; homomorphism and character orthogonality for all 14 groups.
+    \item Exported $\pi N$ files $=$ production files.
+    \item Fast mode: same span and counts in all 28 multi-hadron cases;
+          three pions $=$ Hansen, Romero-L\'opez, Sharpe (Table 5), 8 momentum sets.
+    \item Spin $\tfrac32$: characters and mhi.
+    \item Parallel $=$ serial; subkernels reload a changed package.
+  \end{itemize}
+  \vspace{4pt}
+  \centering\small 60 automatic tests, \texttt{./run\_tests.sh}: all passed.
+\end{frame}
+
+% ============================================================================
+\section{Pitfalls and outlook}
+\begin{frame}{Pitfalls and next steps}
+  \textbf{Pitfalls}
+  \begin{itemize}\small
+    \item \texttt{MaxMomSq} is squared: OpTion's \texttt{MaxMom 4} is \texttt{16}.
+    \item Fast mode changes the basis: use compatible mode to keep operator numbers.
+    \item Spin codes: compatible/vector \texttt{12}, \texttt{-12}; general $2m$.
+  \end{itemize}
+  \textbf{Next}
+  \begin{itemize}\small
+    \item $\Delta$ components $\leftrightarrow$ the $C\gamma_k$ interpolator of the contraction code.
+    \item Isospin combinations from lowering operators.
+    \item Operator pairs linked to DistillWick blocks (one table for the correlator matrix).
+  \end{itemize}
+  \vspace{4pt}
+  \small Please cite OpTion (JHEP 10 (2025) 210); fast mode after mhi (Detmold et al.).
+\end{frame}
+
+\thankyouframe
+
+\end{document}
