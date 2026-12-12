@@ -1,40 +1,52 @@
 # DistillIrrep
 
-Lattice QCD interpolating operators projected onto irreducible representations of the
-cubic group and its little groups, written as **data**: every operator is a table of
-terms (coefficient, and the momentum and spin component of each hadron). The tables are
-exported to Julia and to the momentum indices used by
-[DistillWick](https://github.com/zejianzhuang-uv/DistillWick).
+Lattice QCD interpolating operators projected onto irreducible representations (irreps) of
+the cubic group and its little groups, in Mathematica, exported to Julia.
+
+You give the total momentum, the irrep and its row, a momentum cut and the hadrons.
+DistillIrrep
+
+1. builds all linearly independent one-, two- or N-hadron operators of that irrep
+   (hadron spins 0, 1/2, 1 and 3/2; at rest and in moving frames);
+2. stores every operator as **data**: a table of terms, each term the momentum and spin
+   component of every hadron and an exact coefficient;
+3. writes the tables as Julia files that a contraction code can `include` directly, in the
+   format of our production code or in a general one that matches the momentum indices of
+   [DistillWick](https://github.com/zejianzhuang-uv/DistillWick).
 
 DistillIrrep is a rewrite of **OpTion** by Haobo Yan
 ([github.com/wittscien/OpTion](https://github.com/wittscien/OpTion), MIT license). The
 group-theory tables, the phase conventions and the construction of the operators are
-OpTion's. In compatibility mode (the default), DistillIrrep gives OpTion's operators term
-by term, in the same order. If you use it, please cite the OpTion paper:
+OpTion's; in the default mode the operators are OpTion's, term by term and in the same
+order. If you use DistillIrrep, please cite the OpTion paper:
 
-> Haobo Yan, Chuan Liu, Liuming Liu, and Yu Meng, JHEP 10 (2025) 210
-> [arXiv:2507.16070](https://arxiv.org/abs/2507.16070)
+> Haobo Yan, Chuan Liu, Liuming Liu, and Yu Meng, JHEP 10 (2025) 210,
+> [arXiv:2507.16070](https://arxiv.org/abs/2507.16070).
 
-(citation as given in OpTion's README).
+The fast mode uses the transition-operator method of **mhi** (W. Detmold et al.,
+[github.com/LatticeQCDTools/mhi](https://github.com/LatticeQCDTools/mhi), MIT license).
 
-The fast mode uses the transition-operator method of **mhi** (Multi-Hadron Interpolators,
-W. Detmold et al., [github.com/LatticeQCDTools/mhi](https://github.com/LatticeQCDTools/mhi),
-MIT license).
+**Why a rewrite.** OpTion returns display expressions; turning them into input for a
+contraction code needed a separate 262-line conversion script. It loads NCAlgebra, which
+makes every single lowercase letter non-commutative, and it runs serially. DistillIrrep
+keeps OpTion's physics and changes the rest:
 
-What is different from OpTion:
-- Operators are term tables, not display expressions, so they can be exported directly.
-- No NCAlgebra: derivatives are ordered pairs. OpTion and NCAlgebra are never loaded, so
-  the package can be used together with other packages (NCAlgebra makes every
-  single lowercase letter non-commutative).
-- Parallel subkernels where the work is independent; a fast mode.
-- Automatic tests against OpTion's own output.
+| | OpTion | DistillIrrep |
+|---|---|---|
+| Output | display expressions | term tables (data) |
+| Export to Julia | separate script | `WriteJulia`, three formats |
+| Side effects | NCAlgebra (`a`, `b`, … non-commutative) | none |
+| N π, H+, P = 0, 42 operators | 783 s | 14 s (same operators), 2.7 s (fast mode) |
+| Hadron spins | 0, 1/2, 1 | 0, 1/2, 1, 3/2 |
+| Tests | — | 64 automatic tests |
 
-A tutorial with a comparison to OpTion (speed, form of the output) is in
-`docs/tutorial.pdf`.
+The tutorial `docs/tutorial.pdf` explains everything below in detail, with the comparison
+to OpTion; `docs/slides.pdf` is a short talk.
 
 ## Requirements
 
-Mathematica / Wolfram (tested with 13.3 and 15.0) or `wolframscript`. No other packages.
+Mathematica / Wolfram or `wolframscript`; no other packages. Tested with Wolfram 15.0
+(earlier versions also with Mathematica 13.3).
 
 ## Quick start
 
@@ -43,14 +55,20 @@ Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 
 (* all N pi operators in H+ (row 1) at P = 0, hadron momenta with |p|^2 <= 16 *)
 ops = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];
-Length[ops]                     (* 42, as OpTion's TwoHadronOperatorAll with MaxMom 4 *)
-OperatorTerms[ops[[1]]]
-(* <|{{{-1,0,0}, 1/2}, {{1,0,0}, 0}} -> 1, {{{1,0,0}, 1/2}, {{-1,0,0}, 0}} -> -1, ...|> *)
-OperatorForm[ops[[1]]]          (* the same operator as a formula (display only) *)
+Length[ops]                    (* 42, as OpTion's TwoHadronOperatorAll with MaxMom 4 *)
 
-(* the Julia file the production code reads *)
-WriteJulia["piN_operators.jl", Take[ops, 5]];
+OperatorTerms[ops[[1]]]        (* the data: {{p_N, m_N}, {p_pi, 0}} -> coefficient *)
+(* <|{{{-1,0,0}, 1/2}, {{1,0,0}, 0}} -> 1, {{{1,0,0}, 1/2}, {{-1,0,0}, 0}} -> -1, ...|> *)
+
+OperatorForm[ops[[1]]]         (* the same operator as a formula, for reading *)
+
+(* the first 5 operators, as one Julia variable N_pi_Hg_000 *)
+WriteJulia["N_pi_Hg_000.jl", Take[ops, 5], "Format" -> "Vector",
+  "HadronNames" -> {"N", "pi"}];
 ```
+
+`examples/piN_operators.wl` is a complete example: the π N operators of our Δ(1232)
+production run, written in two formats and compared with the production files.
 
 ## Functions
 
@@ -60,61 +78,53 @@ WriteJulia["piN_operators.jl", Take[ops, 5]];
 | `ProjectOperator[ptot, irrep, row, moms, hadrons, spins]` | one projection from one seed (OpTion's `ProjectionOperatorN`) |
 | `OneHadronOperators[ptot, irrep, row, maxND]` | one-hadron operators with up to two derivatives (`OneHadronOperatorAll`) |
 | `ProjectOneHadron[ptot, irrep, row, J, M, JD, gamma, ND]` | one one-hadron projection (`ProjectionOperator1`) |
-| `JuliaString[ops]`, `WriteJulia[file, ops]` | export (formats below) |
+| `WriteJulia[file, ops]`, `JuliaString[ops]` | Julia export, as a file or as a string |
 | `OperatorTerms`, `OperatorPlus`, `OperatorScale`, `SameOperatorQ`, `LinearlyIndependentQ` | work with operators |
-| `OperatorForm[op]` | display only (native TraditionalForm); the operator is not changed |
+| `OperatorForm[op]` | the operator as a formula (display only) |
 | `OrbitRepresentation`, `TransitionOperators` | the matrices of the fast mode |
-| `LittleGroup`, `LittleGroupElements`, `IrrepMatrix`, `IrrepNames`, `WignerDLattice`, `SubductionMatrix`, ... | group-theory data |
+| `LittleGroup`, `LittleGroupElements`, `IrrepMatrix`, `IrrepNames`, `WignerDLattice`, `SubductionMatrix`, … | group-theory data |
 
-`MaxMomSq` bounds the squared momentum |p|² of every hadron (so `2` allows (1,1,0) but not
-(1,1,1)). OpTion's `MaxMom` bounds |p| instead: OpTion's `MaxMom` m is `MaxMomSq` = m².
+**Momentum cut.** `MaxMomSq` bounds |p|² of every hadron: `2` allows (1,1,0) but not
+(1,1,1). OpTion's `MaxMom` bounds |p| instead; OpTion's `MaxMom` m is `MaxMomSq` m².
 
-Hadrons: `"P"` (pseudoscalar), `"S"`, `"V"`, `"A"`, `"N"` (spin 1/2, positive parity),
-`"M"` (spin 1/2, negative parity), `"D"` (spin 3/2, positive parity), `"E"` (spin 3/2,
-negative parity), or `{spin, parity}` such as `{3/2, "+"}`. A letter stands for J^P only:
-`"N"` is any 1/2+ baryon, `"D"` any 3/2+ one (Delta, Sigma*, Xi*, Omega). Give the particle
-names at the export with `"HadronNames"`. Spin 3/2 is not in OpTion (see the tutorial,
+**Hadrons.** A letter stands for J^P only; give the particle names at the export with
+`"HadronNames"`.
+
+| Letter | J^P | Examples |
+|---|---|---|
+| `"P"`, `"S"` | 0−, 0+ | π, σ |
+| `"V"`, `"A"` | 1−, 1+ | ρ, a1 |
+| `"N"`, `"M"` | 1/2+, 1/2− | N, Λ, Σ; N(1535) |
+| `"D"`, `"E"` | 3/2+, 3/2− | Δ, Σ*, Ξ*, Ω; N(1520) |
+
+`{spin, parity}`, e.g. `{3/2, "+"}`, works as well. Spin 3/2 is not in OpTion (tutorial,
 section "Spin 3/2").
 
-Irreps: at rest with parity (`"A1+"`, `"G1-"`, `"H+"`, ...); in moving frames without
-(`"A1"`, `"E2"`, `"G1"`, `"K1"`, ...). Total momenta in a moving frame must point along
-OpTion's axes, e.g. `{0,0,1}`, `{0,1,1}`, `{1,1,1}`, `{1,2,0}`, `{1,1,2}`, `{1,2,3}`
-(other directions give the message `DistillIrrep::axis`).
+**Irreps.** At rest with parity (`"A1+"`, `"G1-"`, `"H+"`, …), in moving frames without
+(`"A1"`, `"E2"`, `"G1"`, `"K1"`, …). A moving frame must point along OpTion's axes:
+`{0,0,1}`, `{0,1,1}`, `{1,1,1}`, `{1,2,0}`, `{1,1,2}`, `{1,2,3}`
+(otherwise the message `DistillIrrep::axis`).
 
 ## Modes
 
-- `"Mode" -> "Compatible"` (default): OpTion's seeds, order and normalisation. The operator
-  list is identical to OpTion's, so existing operator numbers stay valid.
-- `"Mode" -> "Fast"`: one exact linear-algebra problem per momentum orbit. Same span and
-  the same number of operators per momentum shell, but a different basis.
+- `"Mode" -> "Compatible"` (default): OpTion's seeds, order and normalisation. The list is
+  identical to OpTion's, so operator numbers in existing analyses stay valid.
+- `"Mode" -> "Fast"`: one exact linear-algebra problem per momentum orbit. The same space
+  and the same number of operators per momentum shell, in a different basis.
 - `"Parallel" -> True` (default) uses subkernels; the result is identical to the serial one.
 
-Timing (Apple M4 Max, 14 subkernels), N pi, H+, P = 0, MaxMomSq 16, 42 operators:
-OpTion 783 s; compatible 114 s serial, 14 s parallel; fast 5.5 s serial, 2.7 s parallel.
-Details in `baseline/README.md`.
+Timing on an Apple M4 Max with 14 subkernels (N π, H+, P = 0, `MaxMomSq` 16, 42 operators):
+OpTion 783 s; compatible mode 114 s serial, 14 s parallel; fast mode 5.5 s serial, 2.7 s
+parallel. Details in `baseline/README.md`.
 
 ## Export formats
 
-`"Format" -> "Compatible"` (N pi only) writes exactly the files the production code
-reads now, e.g.
+**`"Format" -> "Vector"`**: one named tuple per irrep, one vector per field (entry k for
+operator k). Files of different irreps can be loaded together.
 
 ```julia
-mom_pi1 = NTuple{3,Int}[(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)]
-mom_N1 = NTuple{3,Int}[(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0)]
-spin_N1 = Int[12, 12, 12, 12]
-factor1 = [complex(1, 0), complex(-1, 0), complex(0, -1), complex(0, 1)]
-```
+# Generated by DistillIrrep on 2026-12-12. Do not edit.
 
-(`12` means m = +1/2, `-12` means m = -1/2.) `"Format" -> "General"` works for any hadrons:
-`mom_<name>_<k>` and `spin_<name>_<k>` per hadron (spin as 2m, or `:x`, `:y`, `:z` for
-vectors), `factor<k>`, the table of momentum combinations `momtable<k>` and the row
-`row<k>` of each term in it (DistillWick's momentum index). Coefficients are exact
-(`sqrt(2)`, ...) unless `"Exact" -> False`.
-
-`"Format" -> "Vector"` gives one named tuple per irrep with one vector per field (entry k
-for operator k), so files of different irreps can be loaded together:
-
-```julia
 N_pi_Hg_000 = (
     mom_N = [
         NTuple{3,Int}[(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0)],
@@ -125,34 +135,67 @@ N_pi_Hg_000 = (
         ...
     ],
     mom_pi = [...],
-    factor = [...],
+    factor = [
+        Complex{Int}[1, -1, -1im, 1im],
+        ...
+    ],
 )
 ```
 
-Use it as `N_pi_Hg_000.mom_N[2]`. It has the momenta of every hadron, the spins of every
-hadron with spin, coded as in the production files (`12` = +1/2, `-12` = -1/2, `32` = +3/2;
-never confused with an integer m), and the factors as Julia literals
-(`Complex{Int}[1, -1im, 1 - 1im]`, or `ComplexF64[...]` when a coefficient is not a Gaussian
-integer); no `momtable` and `row`. The name is made of the hadron names, the irrep (`+` →
-`g`, `-` → `u`), the total momentum (`-` → `m`, e.g. `00m1`) and `_row<r>` when the row is
-not 1; `"Name" -> "piN_Hg_000"` sets it by hand. All operators of one call must have the
-same irrep, momentum and row.
+Use it as `N_pi_Hg_000.mom_N[2]`. Spins are coded as in the production files: `12` = +1/2,
+`-12` = −1/2, `32` = +3/2, so they are never confused with an integer m. Hadrons with spin
+0 have no `spin_` vector. Coefficients are Julia literals: `Complex{Int}[...]` if all are
+Gaussian integers, else `ComplexF64[...]` (`sqrt(2)`, … exact unless `"Exact" -> False`).
+The name is built from the hadron names, the irrep (`+` → `g`, `-` → `u`), the total
+momentum (`-` → `m`) and `_row<r>` for rows other than 1; `"Name" -> "..."` sets it by
+hand. All operators of one call must have the same irrep, momentum and row.
 
-`WriteJulia` starts every file with `# Generated by DistillIrrep on <date>. Do not edit.`
-and an empty line; `JuliaString` gives the code alone.
+**`"Format" -> "Compatible"`** (N π only): exactly the files our production code reads now
+(`mom_pi1`, `mom_N1`, `spin_N1`, `factor1`, …).
+
+**`"Format" -> "General"`**: any hadrons; per operator k the vectors `mom_<name>_<k>`,
+`spin_<name>_<k>` (2m, or `:x`, `:y`, `:z` for vectors) and `factor<k>`, plus the table of
+momentum combinations `momtable<k>` and the row `row<k>` of each term in it (DistillWick's
+momentum index).
+
+`WriteJulia` starts every file with `# Generated by DistillIrrep on <date>. Do not edit.`;
+`JuliaString` gives the code alone.
+
+## Validation
+
+| Check | Result |
+|---|---|
+| Compatibility mode vs OpTion's own output (two hadrons at rest and in 6 moving frames, N hadrons, 20 single projections, 18 one-hadron) | 66/66 cases identical, term by term |
+| Group data (irrep matrices, Wigner D, subduction) vs OpTion | identical; homomorphism and character orthogonality for all 14 groups |
+| Exported π N files vs production files | byte for byte |
+| Fast mode vs compatibility mode | same space and counts, 28/28 cases |
+| Three pions vs Hansen, Romero-López, Sharpe (arXiv:2003.10974, Table 5) | 8/8 momentum sets |
+| π N in the 6 moving frames vs mhi (independent program) | same operator space for every irrep |
+| π Δ (spin 3/2) vs character formula and mhi | same counts at rest and at P = (0,0,1); same operator space at rest, \|p\|² = 1, 2 |
 
 ## Tests
 
 ```sh
-./run_tests.sh            # all tests
+./run_tests.sh            # all tests (about 6 minutes; starts parallel subkernels)
 ./run_tests.sh export     # only TestIDs starting with "export"
 ```
 
-The last line must be `N of N tests passed.` (set `WOLFRAMSCRIPT` if `wolframscript` is
-not on the path). The tests compare with OpTion's own output stored in `baseline/data/`
-(66 cases, made from OpTion commit `ee3fb7f`; see `baseline/README.md`), with the
-production files `../MMA_Delta1232/piN_operators*.jl`, and with the three-pion table of
-Hansen, Romero-López and Sharpe (arXiv:2003.10974, Table 5).
+The last line must be `N of N tests passed.` Set `WOLFRAMSCRIPT` if `wolframscript` is not
+on the path. The reference data are in `baseline/`: OpTion's output (`baseline/data/`, made
+from OpTion commit `ee3fb7f`, see `baseline/README.md`), mhi's operators
+(`baseline/mhi_*.wl`) and copies of the production files (`baseline/production/`).
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `DistillIrrep.wl`, `Kernel/` | the package (loader and one file per part) |
+| `tests.wl`, `run_tests.sh` | automatic tests |
+| `baseline/` | reference data for the tests and the script that made OpTion's |
+| `examples/` | the π N production example and its Julia output |
+| `docs/` | `tutorial.pdf`, `slides.pdf` |
+| `tutorial/` | LaTeX sources of the tutorial and the slides |
+| `CLAUDE.md` | notes for further development |
 
 ## License
 

@@ -13,7 +13,8 @@ testDir     = If[$InputFileName =!= "", DirectoryName[$InputFileName],
   NotebookDirectory[]];
 baselineDir = FileNameJoin[{testDir, "baseline"}];
 dataDir     = FileNameJoin[{baselineDir, "data"}];
-mmaDir      = FileNameJoin[{ParentDirectory[testDir], "MMA_Delta1232"}];
+(* copies of the production files ../MMA_Delta1232/piN_operators*.jl *)
+mmaDir      = FileNameJoin[{baselineDir, "production"}];
 
 Get[FileNameJoin[{baselineDir, "inputs.wl"}], CharacterEncoding -> "UTF8"];
 Get[FileNameJoin[{testDir, "DistillIrrep.wl"}], CharacterEncoding -> "UTF8"];

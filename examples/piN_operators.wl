@@ -9,7 +9,7 @@
 (*                                                                            *)
 (*  Writes into examples/output/                                              *)
 (*    piN_operators.jl, piN_operators_G2g_000.jl: the production format       *)
-(*      (H+ 5 operators, G2+ 2 operators), compared with ../MMA_Delta1232/    *)
+(*      (H+ 5 operators, G2+ 2 operators), compared with baseline/production/ *)
 (*    N_pi_Hg_000.jl, N_pi_G2g_000.jl: the same operators in the Vector       *)
 (*      format (one variable per irrep, can be included together)             *)
 (* ========================================================================== *)
@@ -26,7 +26,7 @@ Do[
   If[FileExistsQ[FileNameJoin[{outDir, name}]], DeleteFile[FileNameJoin[{outDir, name}]]],
   {name, {"piN_operators.jl", "piN_operators_G2g_000.jl", "piN_operators_vector.jl",
     "N_pi_Hg_000.jl", "N_pi_G2g_000.jl"}}];
-productionDir = FileNameJoin[{ParentDirectory[root], "MMA_Delta1232"}];
+productionDir = FileNameJoin[{root, "baseline", "production"}];
 
 
 (* -------------------------------------------------------------------------- *)
