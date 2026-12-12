@@ -65,3 +65,9 @@ All 28 `...All` baseline cases together take about 40 s with DistillIrrep in par
 | OpTion `OneHadronOperatorAll` | 64 |
 | DistillIrrep `OneHadronOperators`, `"Parallel" -> False` | 25 |
 | DistillIrrep `OneHadronOperators`, `"Parallel" -> True` | 3 |
+
+## mhi data
+
+`mhi_pidelta_p1.wl` and `mhi_piN_moving.wl` are not OpTion output: they hold operators
+made once with mhi (Detmold et al.) for the independent checks, changed to our spin basis.
+How they were made is in `../CLAUDE.md` ("Independent checks with mhi"). Do not edit them.
