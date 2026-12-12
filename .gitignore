@@ -18,5 +18,6 @@ tutorial/*.pdf
 # the author's university beamer theme and logos (not public; the slides fall back to the default theme)
 tutorial/beamerthemeuvtheme.sty
 tutorial/beamercolorthemeuvcolor1.sty
+tutorial/beamercolorthemeuvcolor2.sty
 tutorial/xyplace.sty
 tutorial/uv_logo/
