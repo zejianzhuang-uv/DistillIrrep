@@ -63,7 +63,7 @@ projection formula) and changes the engineering:
         transition-operator method of mhi \cite{mhi}) solves one small linear-algebra problem
         per momentum orbit;
   \item no NCAlgebra, no global side effects;
-  \item 61 automatic tests, most of them against OpTion's own output.
+  \item 63 automatic tests, most of them against OpTion's own output.
 \end{itemize}
 The result for the case above: 14\,s instead of 783\,s with the same 42 operators, term by
 term; 2.7\,s in fast mode.
@@ -100,7 +100,7 @@ File & Content \\
 \code{examples/piN\_operators.wl} & the $\pi N$ operators of the $\Delta$ production
   (section~\ref{sec:piN}) \\
 \code{examples/output/*.jl} & exported Julia files \\
-\code{tests.wl}, \code{run\_tests.sh} & 61 automatic tests \\
+\code{tests.wl}, \code{run\_tests.sh} & 63 automatic tests \\
 \code{baseline/} & OpTion's own output for 66 cases, the reference of the tests \\
 \code{README.md}, \code{CLAUDE.md} & short manual; notes for further development \\
 \code{docs/} & this tutorial (PDF) \\
@@ -112,7 +112,7 @@ Load the package with
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}
 Nothing else is needed (Mathematica 13.3 or Wolfram 15.0; OpTion is not loaded). The tests run with
-\code{./run\_tests.sh}; the last line must be \code{61 of 61 tests passed.}
+\code{./run\_tests.sh}; the last line must be \code{63 of 63 tests passed.}
 
 % ============================================================================
 \section{Conventions}
@@ -355,6 +355,22 @@ $\vec P=(0,0,1)$ both mhi and DistillIrrep give one $G_1$ and one $G_2$ for $\{|
 =\{0,1\}$ and $\{1,0\}$, and four of each for $\{1,2\}$ and $\{2,1\}$. A single $\Delta$ at rest is
 $H^+$, once. These numbers are automatic tests.
 
+\paragraph{Operator by operator against mhi.} Counts can agree by chance; operators cannot. mhi
+also gives its operators, so they were compared one by one. The 96 group elements of the two
+programs were matched one to one (same $3\times3$ rotation, same SU(2) matrix), and a
+$4\times4$ unitary matrix $U$ (up to a scale) was found with
+$D^{\rm mhi}_{H^+}(g)\,U = U\,D^{3/2}(g)^*$ for all $g$: the two spin-$\tfrac32$ conventions differ only
+by this change of basis. In the common basis, at rest with $|\vec p\,|^2 = 1$ and $2$, our operators
+and mhi's span the same space for all six irreps and all rows ($G_1^\pm$, $G_2^\pm$: 2 and 4
+dimensions; $H^\pm$: 8 and 16), without complex conjugation or a change of rows. The same span,
+not the same basis: each program may choose any basis inside it. As a control, irreps paired
+wrongly on purpose are found different. The test \code{spin32-pi-delta-mhi-span} keeps mhi's
+basis for $|\vec p\,|^2 = 1$ (file \code{baseline/mhi\_pidelta\_p1.wl}) and repeats the comparison
+without mhi. The first operators (row 1, $P$ = pion, $D$ = $\Delta$, \code{OperatorForm}):
+\begin{center}
+\includegraphics[width=\textwidth]{pidelta_operators}
+\end{center}
+
 \paragraph{The $\Delta$ components and the contraction code.} The spin components $m$ of the
 package follow OpTion's convention. To combine a $\pi\Delta$ operator with correlators, the
 $\Delta$ interpolator of the contraction code must have the same components. This was checked
@@ -452,7 +468,7 @@ Parallel & no & yes, identical results \\
 Basis choice & projection, one seed at a time & same, or fast mode (one orbit at a time) \\
 Hadron spins & $0$, $\tfrac12$, $1$ & $0$, $\tfrac12$, $1$, $\tfrac32$ \\
 Momentum cut & $|\vec p\,|\le$ \code{MaxMom} & $|\vec p\,|^2\le$ \code{MaxMomSq} \\
-Tests & notebooks & 61 automatic tests, OpTion's output as reference \\
+Tests & notebooks & 63 automatic tests, OpTion's output as reference \\
 Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{"General"}) \\
 \bottomrule
 \end{tabularx}

@@ -59,7 +59,8 @@ termOrder[key_] := If[MatchQ[key[[1]], {_Integer, _Integer, _Integer}], {},
 OperatorForm[op_Operator] := Module[{terms, inert, plus, times},
   terms = SortBy[Normal[OperatorTerms[op]], Function[term, termOrder[term[[1]]]]];
   If[terms === {}, Return[0, Module]];
-  inert = Apply[plus, Table[
+  (* one term: no sum around it (Plus with one argument would show as "+(...)") *)
+  inert = Apply[If[Length[terms] == 1, Identity, plus], Table[
     Apply[times, If[term[[2]] === 1, termFactors[op, term[[1]]],
       Prepend[termFactors[op, term[[1]]], term[[2]]]]],
     {term, terms}]];

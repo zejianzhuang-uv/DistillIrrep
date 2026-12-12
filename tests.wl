@@ -759,6 +759,14 @@ addTest[VerificationTest[
   {Plus, 4, True},
   TestID -> "display-grouped"]];
 
+(* an operator with one term shows that term alone, without a sum around it *)
+addTest[VerificationTest[
+  Module[{op},
+    op = First[AllOperators[{0, 0, 0}, "H-", 1, 1, {"P", "D"}, "Parallel" -> False]];
+    {Length[OperatorTerms[op]], FreeQ[First[OperatorForm[op]], Plus]}],
+  {1, True},
+  TestID -> "display-one-term"]];
+
 
 addTest[VerificationTest[
   Module[{op},
@@ -996,6 +1004,45 @@ addTest[VerificationTest[
   Table[{irrep, mode, <|{0, 1} -> 1, {1, 0} -> 1, {1, 2} -> 4, {2, 1} -> 4|>},
     {irrep, {"G1", "G2"}}, {mode, {"Compatible", "Fast"}}],
   TestID -> "spin32-pi-delta-moving-mhi"]];
+
+(* operator by operator against mhi: at rest, |p|^2 = 1, every irrep, all rows, our
+   operators span the same space as mhi's (data in baseline/mhi_pidelta_p1.wl, in our
+   spin basis). The same span, not the same basis: both programs may choose any basis. *)
+mhiPiDelta = Get[FileNameJoin[{baselineDir, "mhi_pidelta_p1.wl"}]];
+
+(* our pi Delta operators at rest with |p_pi|^2 = 1, all rows of one irrep, as
+   associations {p_pi, p_Delta, m} -> coefficient *)
+ourPiDeltaShell1[irrep_] := Module[{group, rows, ops},
+  group = LittleGroup[{0, 0, 0}, True];
+  rows = IrrepDimension[group, StringDrop[irrep, -1]];
+  ops = Flatten[Table[
+    AllOperators[{0, 0, 0}, irrep, row, 1, {"P", "D"}, "Parallel" -> False],
+    {row, rows}]];
+  ops = Select[ops, Function[op,
+    Module[{p = First[Keys[OperatorTerms[op]]][[1, 1]]}, p . p == 1]]];
+  Table[
+    Association[Table[
+      {term[[1, 1, 1]], term[[1, 2, 1]], term[[1, 2, 2]]} -> term[[2]],
+      {term, Normal[OperatorTerms[op]]}]],
+    {op, ops}]
+];
+
+(* matrix rank of a list of associations over the given keys *)
+spanRank[vectors_, keys_] := If[vectors === {}, 0,
+  MatrixRank[N[Table[Lookup[vector, keys, 0], {vector, vectors}]],
+    Tolerance -> 10^-8]];
+
+addTest[VerificationTest[
+  Table[
+    Module[{ours, theirs, keys},
+      ours = ourPiDeltaShell1[irrep];
+      theirs = Lookup[mhiPiDelta, irrep];
+      keys = Union[Flatten[Map[Keys, Join[ours, theirs]], 1]];
+      {spanRank[ours, keys], spanRank[theirs, keys],
+        spanRank[Join[ours, theirs], keys]}],
+    {irrep, {"G1+", "G2+", "H+", "G1-", "G2-", "H-"}}],
+  {{2, 2, 2}, {2, 2, 2}, {8, 8, 8}, {2, 2, 2}, {2, 2, 2}, {8, 8, 8}},
+  TestID -> "spin32-pi-delta-mhi-span"]];
 
 
 (* -------------------------------------------------------------------------- *)
