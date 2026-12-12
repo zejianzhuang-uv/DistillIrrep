@@ -195,7 +195,7 @@ from OpTion commit `ee3fb7f`, see `baseline/README.md`), mhi's operators
 | `tests.wl`, `run_tests.sh` | automatic tests |
 | `baseline/` | reference data for the tests and the script that made OpTion's |
 | `examples/` | the π N production example and its Julia output; `partial_waves.wl` |
-| `docs/` | `tutorial.pdf`, `slides.pdf`, `partial_waves.pdf` (the `PartialWaves` output explained), `partial_waves_slides.pdf` (how to use it) |
+| `docs/` | `tutorial.pdf`, `slides.pdf` |
 | `tutorial/` | LaTeX sources of the tutorial and the slides |
 | `CLAUDE.md` | notes for further development |
 
