@@ -1044,6 +1044,45 @@ addTest[VerificationTest[
   {{2, 2, 2}, {2, 2, 2}, {8, 8, 8}, {2, 2, 2}, {2, 2, 2}, {8, 8, 8}},
   TestID -> "spin32-pi-delta-mhi-span"]];
 
+(* pi N in moving frames against mhi, operator by operator: our operators (all rows) span
+   the same space as mhi's, for every frame and irrep of the OpTion baseline with
+   operators (data in baseline/mhi_piN_moving.wl, in our spin basis). *)
+mhiPiNMoving = Get[FileNameJoin[{baselineDir, "mhi_piN_moving.wl"}]];
+
+(* our pi N operators, all rows of one irrep, as {p_N, p_pi, m} -> coefficient *)
+ourPiNVectors[ptot_, irrep_] := Module[{group, ops},
+  group = LittleGroup[ptot, True];
+  ops = Flatten[Table[AllOperators[ptot, irrep, row, 4, {"N", "P"}],
+    {row, IrrepDimension[group, irrep]}]];
+  Table[
+    Association[Table[
+      {term[[1, 1, 1]], term[[1, 2, 1]], term[[1, 1, 2]]} -> term[[2]],
+      {term, Normal[OperatorTerms[op]]}]],
+    {op, ops}]
+];
+
+(* rank of unit-normalised vectors (mhi's coefficients can be small) *)
+unitRank[vectors_, keys_] := If[vectors === {}, 0,
+  MatrixRank[Table[Normalize[N[Lookup[vector, keys, 0]]], {vector, vectors}],
+    Tolerance -> 10^-8]];
+
+addTest[VerificationTest[
+  Flatten[Table[
+    Table[
+      Module[{ours, theirs, keys},
+        ours = ourPiNVectors[ptot, irrep];
+        theirs = mhiPiNMoving[ptot][irrep];
+        keys = Union[Flatten[Map[Keys, Join[ours, theirs]], 1]];
+        {ptot, irrep, unitRank[ours, keys], unitRank[theirs, keys],
+          unitRank[Join[ours, theirs], keys]}],
+      {irrep, Keys[mhiPiNMoving[ptot]]}],
+    {ptot, Keys[mhiPiNMoving]}], 1],
+  {{{0, 0, 1}, "G1", 24, 24, 24}, {{0, 0, 1}, "G2", 16, 16, 16},
+    {{0, 1, 1}, "G1", 32, 32, 32}, {{1, 1, 1}, "G1", 20, 20, 20},
+    {{1, 1, 1}, "K1", 4, 4, 4}, {{1, 2, 0}, "K1", 8, 8, 8},
+    {{1, 1, 2}, "K1", 6, 6, 6}},
+  TestID -> "piN-moving-mhi-span"]];
+
 
 (* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
