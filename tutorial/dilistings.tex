@@ -1,0 +1,26 @@
+% Listings setup shared by tutorial.tex and slides.tex (pdflatex).
+% The Mathematica code uses Greek letters; literate maps them to math symbols.
+\usepackage{listings}
+\usepackage{xcolor}
+\definecolor{dicomment}{RGB}{110,110,110}
+\definecolor{dikey}{RGB}{0,17,88}
+\definecolor{distring}{RGB}{158,27,50}
+\lstdefinestyle{wl}{
+  basicstyle=\ttfamily\footnotesize,
+  commentstyle=\color{dicomment}\itshape,
+  keywordstyle=\color{dikey}\bfseries,
+  stringstyle=\color{distring},
+  morecomment=[s]{(*}{*)},
+  morestring=[b]",
+  morekeywords={AllOperators,ProjectOperator,OneHadronOperators,ProjectOneHadron,
+                OperatorTerms,OperatorForm,JuliaString,WriteJulia,Operator},
+  columns=fullflexible, keepspaces=true, upquote=true,
+  showstringspaces=false, breaklines=true,
+  frame=single, rulecolor=\color{black!25}, backgroundcolor=\color{black!3},
+  xleftmargin=2pt, xrightmargin=2pt, aboveskip=6pt, belowskip=6pt,
+  literate={α}{{$\alpha$}}1 {β}{{$\beta$}}1 {γ}{{$\gamma$}}1 {δ}{{$\delta$}}1
+           {ϵ}{{$\epsilon$}}1 {ε}{{$\varepsilon$}}1 {ζ}{{$\zeta$}}1 {η}{{$\eta$}}1
+           {θ}{{$\theta$}}1 {ι}{{$\iota$}}1 {κ}{{$\kappa$}}1 {λ}{{$\lambda$}}1
+           {μ}{{$\mu$}}1 {π}{{$\pi$}}1 {←}{{$\leftarrow$}}1 {→}{{$\rightarrow$}}1
+}
+\lstdefinestyle{jl}{style=wl, morekeywords={const,include}, morecomment=[l]{\#}}
