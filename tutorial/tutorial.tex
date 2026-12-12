@@ -350,6 +350,33 @@ $\vec P=(0,0,1)$ both mhi and DistillIrrep give one $G_1$ and one $G_2$ for $\{|
 =\{0,1\}$ and $\{1,0\}$, and four of each for $\{1,2\}$ and $\{2,1\}$. A single $\Delta$ at rest is
 $H^+$, once. These numbers are automatic tests.
 
+\paragraph{The $\Delta$ components and the contraction code.} The spin components $m$ of the
+package follow OpTion's convention. To combine a $\pi\Delta$ operator with correlators, the
+$\Delta$ interpolator of the contraction code must have the same components. This was checked
+for our code (Dirac--Pauli basis, Euclidean $\gamma_\mu$, $C=-\gamma_2\gamma_4$): the quark field was
+transformed under all 48 elements of $O^D$ and the result compared with the lattice Wigner
+$D$ of the package. As a control, the nucleon's Dirac indices 1 and 2 are exactly $m=+\tfrac12$
+and $-\tfrac12$, as used for $\pi N$. For $\Delta_{k\alpha}=\epsilon_{abc}\,(u_a^TC\gamma_ku_b)\,u_{c\alpha}$,
+with $\gamma_\pm=(\gamma_1\mp i\gamma_2)/2$ and the Dirac index $\alpha$ in brackets, the components are
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$m$ & interpolator \\
+\midrule
+$+\tfrac32$ & $C\gamma_+\,(1)$ \\
+$+\tfrac12$ & $\bigl[C\gamma_+\,(2) - C\gamma_3\,(1)\bigr]/\sqrt3$ \\
+$-\tfrac12$ & $-\bigl[C\gamma_-\,(1) + C\gamma_3\,(2)\bigr]/\sqrt3$ \\
+$-\tfrac32$ & $-C\gamma_-\,(2)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+(here $\gamma_+=(\gamma_1-i\gamma_2)/2$, the combination \code{Cgp} of the code, and
+$\gamma_-=(\gamma_1+i\gamma_2)/2$; $C\gamma_\pm$ has half the norm of $C\gamma_3$, so these are the
+Clebsch--Gordan coefficients $\sqrt{1/3}$, $\sqrt{2/3}$). The $\Delta$ of the production, \code{Cgp} with Dirac index 1, is
+exactly $m=+\tfrac32$, with the same phase; so the $\Delta$ two-point function and
+$\pi N\to\Delta$ ($H^+$, row 1) agree with the package. A $\pi\Delta$ operator needs all four
+components, built as in the table, which the contraction code does not compute yet.
+
 % ============================================================================
 \section{Comparison with OpTion}\label{sec:compare}
 \subsection{Speed}
@@ -437,10 +464,10 @@ cite the OpTion paper \cite{option}; the fast mode follows mhi \cite{mhi}.
 % ============================================================================
 \section{Limitations and next steps}
 \begin{itemize}
-  \item Spin $\tfrac32$ components $m$ are those of OpTion's spinor convention (the lattice Wigner
-        $D$ of spin $\tfrac32$). To use a $\pi\Delta$ operator with a contraction code, its $\Delta$
-        components must be related to the interpolator used there (e.g.\ $C\gamma_k$ with a vector
-        index); this relation is not checked by the package.
+  \item Spin $\tfrac32$ components $m$ are those of OpTion's spinor convention. The relation to
+        a $C\gamma_k$ interpolator was checked once for our contraction code
+        (section~\ref{sec:spin32}); for another code (other $\gamma$ basis or $C$) it must be
+        checked again. It is not an automatic test.
   \item Moving frames only along OpTion's axes.
   \item Isospin combinations are written by hand; they could be generated with lowering operators.
   \item The partial-wave method of OpTion is not included; the projection method covers the same
