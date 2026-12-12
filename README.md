@@ -53,7 +53,7 @@ WriteJulia["piN_operators.jl", Take[ops, 5]];
 
 | Function | What it does |
 |---|---|
-| `AllOperators[ptot, irrep, row, maxmom, hadrons]` | all independent operators (OpTion's `TwoHadronOperatorAll`, `NHadronOperatorAll`) |
+| `AllOperators[ptot, irrep, row, MaxMomSq, hadrons]` | all independent operators (OpTion's `TwoHadronOperatorAll`, `NHadronOperatorAll`) |
 | `ProjectOperator[ptot, irrep, row, moms, hadrons, spins]` | one projection from one seed (OpTion's `ProjectionOperatorN`) |
 | `OneHadronOperators[ptot, irrep, row, maxND]` | one-hadron operators with up to two derivatives (`OneHadronOperatorAll`) |
 | `ProjectOneHadron[ptot, irrep, row, J, M, JD, gamma, ND]` | one one-hadron projection (`ProjectionOperator1`) |
@@ -63,8 +63,8 @@ WriteJulia["piN_operators.jl", Take[ops, 5]];
 | `OrbitRepresentation`, `TransitionOperators` | the matrices of the fast mode |
 | `LittleGroup`, `LittleGroupElements`, `IrrepMatrix`, `IrrepNames`, `WignerDLattice`, `SubductionMatrix`, ... | group-theory data |
 
-`maxmom` bounds the squared momentum |p|² of every hadron (so `2` allows (1,1,0) but not
-(1,1,1)). OpTion's `MaxMom` bounds |p| instead: OpTion's `MaxMom` m is `maxmom` = m².
+`MaxMomSq` bounds the squared momentum |p|² of every hadron (so `2` allows (1,1,0) but not
+(1,1,1)). OpTion's `MaxMom` bounds |p| instead: OpTion's `MaxMom` m is `MaxMomSq` = m².
 
 Hadrons: `"P"` (pseudoscalar), `"S"`, `"V"`, `"A"`, `"N"` (spin 1/2, positive parity),
 `"M"` (spin 1/2, negative parity), or `{spin, parity}`.
@@ -82,7 +82,7 @@ OpTion's axes, e.g. `{0,0,1}`, `{0,1,1}`, `{1,1,1}`, `{1,2,0}`, `{1,1,2}`, `{1,2
   the same number of operators per momentum shell, but a different basis.
 - `"Parallel" -> True` (default) uses subkernels; the result is identical to the serial one.
 
-Timing (Apple M4 Max, 14 subkernels), N pi, H+, P = 0, maxmom 16, 42 operators:
+Timing (Apple M4 Max, 14 subkernels), N pi, H+, P = 0, MaxMomSq 16, 42 operators:
 OpTion 783 s; compatible 114 s serial, 14 s parallel; fast 5.5 s serial, 2.7 s parallel.
 Details in `baseline/README.md`.
 

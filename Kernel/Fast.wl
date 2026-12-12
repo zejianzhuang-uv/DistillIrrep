@@ -164,10 +164,10 @@ orbitOperators[group_, irrep_, row_, orbit_, specs_, wignerDouble_] := Module[
 (*  AllOperators, "Mode" -> "Fast"                                            *)
 (* -------------------------------------------------------------------------- *)
 
-fastAllOperators[ptot_, irrep_, row_, maxmom_, hadrons_, parallel_] := Module[
+fastAllOperators[ptot_, irrep_, row_, MaxMomSq_, hadrons_, parallel_] := Module[
   {specs, seeds, check, group, wignerDouble, covered, representatives, project, tables},
   specs = Table[HadronSpec[h], {h, hadrons}];
-  seeds = seedList[ptot, maxmom, specs];
+  seeds = seedList[ptot, MaxMomSq, specs];
   If[seeds === {}, Return[{}]];
   check = projectionSetup[ptot, irrep, row, seeds[[1, 1]], hadrons, seeds[[1, 2]]];
   If[check === $Failed, Return[$Failed]];

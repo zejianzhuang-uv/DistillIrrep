@@ -42,7 +42,7 @@ beside it.
 
 ## DistillIrrep compared with OpTion
 
-MaxMom below is OpTion's bound on |p|; in DistillIrrep the same cases use `maxmom` = MaxMom²
+MaxMom below is OpTion's bound on |p|; in DistillIrrep the same cases use `MaxMomSq` = MaxMom²
 (DistillIrrep bounds |p|²).
 
 Same machine, same 42 operators, identical term by term (`AllOperators`, compatibility mode):

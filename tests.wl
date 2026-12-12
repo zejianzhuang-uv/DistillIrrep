@@ -361,7 +361,7 @@ addTest[VerificationTest[
 (* OpTion call -> AllOperators arguments *)
 allOperatorsArgs[record_] := Module[{args},
   args = record["Args"];
-  (* OpTion's MaxMom bounds |p|; DistillIrrep's maxmom bounds |p|^2 *)
+  (* OpTion's MaxMom bounds |p|; DistillIrrep's MaxMomSq bounds |p|^2 *)
   If[record["Function"] === "TwoHadronOperatorAll",
     {args[[1]], args[[2]], args[[3]], args[[4]]^2, {args[[5]], args[[6]]}},
     {args[[1]], args[[2]], args[[3]], args[[4]]^2, args[[5]]}]
@@ -704,14 +704,37 @@ addTest[VerificationTest[
   {True, True},
   TestID -> "fast-parallel-same"]];
 
+(* one hadron: parallel and serial give the same operators *)
+addTest[VerificationTest[
+  Module[{serial, parallel},
+    serial = OneHadronOperators[{0, 0, 0}, "T1+", 1, 1, "Parallel" -> False];
+    parallel = OneHadronOperators[{0, 0, 0}, "T1+", 1, 1, "Parallel" -> True];
+    {Length[serial] > 0, serial === parallel}],
+  {True, True},
+  TestID -> "onehadron-parallel-same"]];
 
-(* maxmom bounds |p|^2: 2 allows (1,1,0) but not (1,1,1) *)
+(* the package is loaded again in the main kernel (after a change): subkernels must    *)
+(* load it again too; here a subkernel definition is spoiled to make old code visible *)
+addTest[VerificationTest[
+  Module[{serial, parallel},
+    AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> True];
+    ParallelEvaluate[ClearAll[DistillIrrep`Private`rawProjection];
+      DistillIrrep`Private`rawProjection[___] := 0];
+    Get[FileNameJoin[{testDir, "DistillIrrep.wl"}], CharacterEncoding -> "UTF8"];
+    serial = AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> False];
+    parallel = AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> True];
+    serial === parallel],
+  True,
+  TestID -> "parallel-reload"]];
+
+
+(* MaxMomSq bounds |p|^2: 2 allows (1,1,0) but not (1,1,1) *)
 addTest[VerificationTest[
   Module[{ops},
     ops = AllOperators[{0, 0, 0}, "A1+", 1, 2, {"P", "P"}, "Parallel" -> False];
     Union[Table[shellOf[OperatorTerms[op]], {op, ops}]]],
   {{0, 0}, {1, 1}, {2, 2}},
-  TestID -> "all-maxmom-squared"]];
+  TestID -> "all-MaxMomSq"]];
 
 
 (* -------------------------------------------------------------------------- *)

@@ -14,10 +14,10 @@
 
 BeginPackage["DistillIrrep`"];
 
-AllOperators::usage = "AllOperators[ptot, irrep, row, maxmom, hadrons] gives " <>
+AllOperators::usage = "AllOperators[ptot, irrep, row, MaxMomSq, hadrons] gives " <>
   "all " <>
   "linearly independent operators of the hadrons in row `row` of the irrep, with " <>
-  "single-hadron momenta |p|^2 <= maxmom (OpTion's MaxMom m is maxmom = m^2). " <>
+  "single-hadron momenta |p|^2 <= MaxMomSq (OpTion's MaxMom m is MaxMomSq = m^2). " <>
   "Options: \"Mode\" -> \"Compatible\" " <>
   "(OpTion's seeds and order) or \"Fast\"; \"Parallel\" -> True | False.";
 LinearlyIndependentQ::usage = "LinearlyIndependentQ[ops, op] gives True if op " <>
@@ -45,27 +45,27 @@ momentaUpTo[n2_Integer] := Module[{n},
 ];
 
 (* TwoHadronOperatorAll: momentum of hadron 1, sorted by |p1|^2 + |p2|^2 *)
-twoHadronMomenta[ptot_, maxmom_] := SortBy[
-  Select[momentaUpTo[maxmom], Function[p, (ptot - p) . (ptot - p) <= maxmom]],
+twoHadronMomenta[ptot_, MaxMomSq_] := SortBy[
+  Select[momentaUpTo[MaxMomSq], Function[p, (ptot - p) . (ptot - p) <= MaxMomSq]],
   Function[p, Norm[p]^2 + Norm[ptot - p]^2]];
 
 (* GenerateMomVectorsM: tuples adding up to ptot, sorted by distance from ptot/n *)
-nHadronMomenta[ptot_, maxmom_, n_Integer] := SortBy[
-  Select[Tuples[momentaUpTo[maxmom], n], Function[tuple, Total[tuple] === ptot]],
+nHadronMomenta[ptot_, MaxMomSq_, n_Integer] := SortBy[
+  Select[Tuples[momentaUpTo[MaxMomSq], n], Function[tuple, Total[tuple] === ptot]],
   Function[tuple, Total[Table[Norm[p - ptot/n]^2, {p, tuple}]]]];
 
 (* list of {moms, spins}; momenta outside, spin components inside *)
-seedList[ptot_, maxmom_, specs_List] := Module[{n, spinRanges},
+seedList[ptot_, MaxMomSq_, specs_List] := Module[{n, spinRanges},
   n = Length[specs];
   spinRanges = Table[Range[-spec[[2]], spec[[2]]], {spec, specs}];
   If[n === 2,
     Flatten[Table[
       {{p, ptot - p}, {m1, m2}},
-      {p, twoHadronMomenta[ptot, maxmom]}, {m1, spinRanges[[1]]},
+      {p, twoHadronMomenta[ptot, MaxMomSq]}, {m1, spinRanges[[1]]},
       {m2, spinRanges[[2]]}], 2],
     Flatten[Table[
       {tuple, spins},
-      {tuple, nHadronMomenta[ptot, maxmom, n]}, {spins, Tuples[spinRanges]}], 1]]
+      {tuple, nHadronMomenta[ptot, MaxMomSq, n]}, {spins, Tuples[spinRanges]}], 1]]
 ];
 
 
@@ -90,14 +90,16 @@ LinearlyIndependentQ[ops_List, op_] := Module[{tables, new, keys, matrix, vector
 (*  Parallel evaluation                                                       *)
 (* -------------------------------------------------------------------------- *)
 
-(* load the package in every subkernel that does not have it yet *)
+(* load the package in every subkernel that does not have the version of the main  *)
+(* kernel: none yet, or an older one (the package was loaded again after a change)  *)
 prepareSubkernels[] := Module[{},
   If[$KernelCount === 0, LaunchKernels[]];
-  (* the file name must be inserted before the expression is sent *)
-  With[{file = $DistillIrrepFile},
+  (* the file name and the load mark must be inserted before the expression is sent *)
+  With[{file = $DistillIrrepFile, id = $loadID},
     ParallelEvaluate[
-      If[Length[DownValues[DistillIrrep`ProjectOperator]] === 0,
-        Get[file, CharacterEncoding -> "UTF8"]]]];
+      If[DistillIrrep`Private`$loadID =!= id,
+        Get[file, CharacterEncoding -> "UTF8"];
+        DistillIrrep`Private`$loadID = id]]];
 ];
 
 (* term table of one seed *)
@@ -111,7 +113,7 @@ seedTerms[ptot_, irrep_, row_, hadrons_, seed_, wignerDouble_] := Module[{setup}
 (*  AllOperators                                                              *)
 (* -------------------------------------------------------------------------- *)
 
-AllOperators[ptot_List, irrep_String, row_, maxmom_Integer, hadrons_List,
+AllOperators[ptot_List, irrep_String, row_, MaxMomSq_Integer, hadrons_List,
   opts : OptionsPattern[]] := Module[
   {mode, specs, seeds, check, wignerDouble, project, candidates, kept},
   mode = OptionValue["Mode"];
@@ -120,8 +122,9 @@ AllOperators[ptot_List, irrep_String, row_, maxmom_Integer, hadrons_List,
   specs = Table[HadronSpec[h], {h, hadrons}];
   If[MemberQ[specs, $Failed], Return[$Failed]];
   If[mode === "Fast",
-    Return[fastAllOperators[ptot, irrep, row, maxmom, hadrons, OptionValue["Parallel"]]]];
-  seeds = seedList[ptot, maxmom, specs];
+    Return[fastAllOperators[ptot, irrep, row, MaxMomSq, hadrons,
+      OptionValue["Parallel"]]]];
+  seeds = seedList[ptot, MaxMomSq, specs];
   If[seeds === {}, Return[{}]];
   (* check the irrep, cover and row once, on the first seed *)
   check = projectionSetup[ptot, irrep, row, seeds[[1, 1]], hadrons, seeds[[1, 2]]];

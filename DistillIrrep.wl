@@ -22,6 +22,9 @@ $DistillIrrepFile = $InputFileName;
 
 EndPackage[];
 
+(* a new mark at every load: subkernels with another mark load the package again *)
+DistillIrrep`Private`$loadID = CreateUUID[];
+
 Module[{kernelDir, parts},
   kernelDir = FileNameJoin[{DirectoryName[$InputFileName], "Kernel"}];
   parts = {"Groups.wl", "Irreps.wl", "Operator.wl", "Project.wl", "Search.wl",
