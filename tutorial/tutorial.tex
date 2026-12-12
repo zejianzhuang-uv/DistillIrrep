@@ -63,7 +63,7 @@ projection formula) and changes the engineering:
         transition-operator method of mhi \cite{mhi}) solves one small linear-algebra problem
         per momentum orbit;
   \item no NCAlgebra, no global side effects;
-  \item 64 automatic tests, most of them against OpTion's own output.
+  \item 68 automatic tests, most of them against OpTion's own output.
 \end{itemize}
 The result for the case above: 14\,s instead of 783\,s with the same 42 operators, term by
 term; 2.7\,s in fast mode.
@@ -108,7 +108,7 @@ File & Content \\
 \code{examples/piN\_operators.wl} & the $\pi N$ operators of the $\Delta$ production
   (section~\ref{sec:piN}) \\
 \code{examples/output/*.jl} & exported Julia files \\
-\code{tests.wl}, \code{run\_tests.sh} & 64 automatic tests \\
+\code{tests.wl}, \code{run\_tests.sh} & 68 automatic tests \\
 \code{baseline/} & OpTion's own output for 66 cases, the reference of the tests \\
 \code{README.md}, \code{CLAUDE.md} & short manual; notes for further development \\
 \code{docs/} & this tutorial (PDF) \\
@@ -120,7 +120,7 @@ Load the package with
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}
 Nothing else is needed (Mathematica 13.3 or Wolfram 15.0; OpTion is not loaded). The tests run with
-\code{./run\_tests.sh}; the last line must be \code{64 of 64 tests passed.}
+\code{./run\_tests.sh}; the last line must be \code{68 of 68 tests passed.}
 
 % ============================================================================
 \section{Conventions}
@@ -418,6 +418,28 @@ symmetry check, not copied; the phase convention of \cite{basak2005cg} may diffe
 sign.
 
 % ============================================================================
+\section{Partial waves in the irreps: \code{PartialWaves}}\label{sec:pw}
+Which two-hadron partial waves $(J,\ell,S)$ occur in which irrep, and how often:
+\begin{lstlisting}[style=wl]
+PartialWaves[{0, 0, 0}, {"N", "P"}, 3]
+(* <|"G1+" -> <|"Dimension" -> 2, "Waves" -> <|{1/2, 1, 1/2} -> 1, {7/2, 3, 1/2} -> 1|>|>,
+    "G1-" -> ..., ..., "H+" -> <|"Dimension" -> 4, "Waves" ->
+      <|{3/2, 1, 1/2} -> 1, {5/2, 3, 1/2} -> 1, {7/2, 3, 1/2} -> 1|>|>, ...|> *)
+\end{lstlisting}
+The hadrons are given as for \code{AllOperators}, so any pair works ($\pi N$, $\pi\Delta$,
+$\rho\pi$, \dots); the irrep names are the package's. The method is character
+orthogonality on the double cover: a wave has character $\chi_J(R)$ on the elements that act as
+$R$ and $\eta_1\eta_2(-1)^\ell\chi_J(R)$ on those that act as $-R$. The symmetry of identical
+hadrons is not imposed.
+
+For $\pi N$ the result reproduces the $\ell\le2$ entries of Bulava et al.\ \cite{bulava2022}
+(Table~1) in all moving frames. At rest it differs in two places: the paper puts $(\tfrac52,2)$
+in $H_g$ and calls its second irrep $G_{2g}$; with $P=(-1)^{\ell+1}$ the wave belongs to $H_u$
+and $G_{2u}$. These two labels are those of the box-matrix irreps, which ignore the intrinsic
+parities and swap g and u for $\eta_1\eta_2=-1$ \cite{morningstar2017}. Up to $\ell=3$ the
+$\Delta$ wave $(\tfrac32,1)$ in $H_g$ mixes only with the F waves $(\tfrac52,3)$, $(\tfrac72,3)$.
+
+% ============================================================================
 \section{Comparison with OpTion}\label{sec:compare}
 \subsection{Speed}
 Same machine (Apple M4 Max, 14 subkernels), same operators:
@@ -476,7 +498,7 @@ Parallel & no & yes, identical results \\
 Basis choice & projection, one seed at a time & same, or fast mode (one orbit at a time) \\
 Hadron spins & $0$, $\tfrac12$, $1$ & $0$, $\tfrac12$, $1$, $\tfrac32$ \\
 Momentum cut & $|\vec p\,|\le$ \code{MaxMom} & $|\vec p\,|^2\le$ \code{MaxMomSq} \\
-Tests & notebooks & 64 automatic tests, OpTion's output as reference \\
+Tests & notebooks & 68 automatic tests, OpTion's output as reference \\
 Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{"General"}) \\
 \bottomrule
 \end{tabularx}
@@ -511,7 +533,7 @@ cite the OpTion paper \cite{option}; the fast mode follows mhi \cite{mhi}.
   \item Moving frames only along OpTion's axes.
   \item Isospin combinations are written by hand; they could be generated with lowering operators.
   \item The partial-wave method of OpTion is not included; the projection method covers the same
-        operators.
+        operators. \code{PartialWaves} only counts which waves occur in an irrep.
   \item One-hadron operators are not exported yet.
 \end{itemize}
 

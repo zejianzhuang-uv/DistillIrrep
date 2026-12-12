@@ -38,7 +38,7 @@ keeps OpTion's physics and changes the rest:
 | Side effects | NCAlgebra (`a`, `b`, … non-commutative) | none |
 | N π, H+, P = 0, 42 operators | 783 s | 14 s (same operators), 2.7 s (fast mode) |
 | Hadron spins | 0, 1/2, 1 | 0, 1/2, 1, 3/2 |
-| Tests | — | 64 automatic tests |
+| Tests | — | 68 automatic tests |
 
 The tutorial `docs/tutorial.pdf` explains everything below in detail, with the comparison
 to OpTion; `docs/slides.pdf` is a short talk.
@@ -81,6 +81,7 @@ production run, written in two formats and compared with the production files.
 | `WriteJulia[file, ops]`, `JuliaString[ops]` | Julia export, as a file or as a string |
 | `OperatorTerms`, `OperatorPlus`, `OperatorScale`, `SameOperatorQ`, `LinearlyIndependentQ` | work with operators |
 | `OperatorForm[op]` | the operator as a formula (display only) |
+| `PartialWaves[ptot, {h1, h2}, lmax]` | which partial waves (J, ℓ, S) occur in each irrep, and how often |
 | `OrbitRepresentation`, `TransitionOperators` | the matrices of the fast mode |
 | `LittleGroup`, `LittleGroupElements`, `IrrepMatrix`, `IrrepNames`, `WignerDLattice`, `SubductionMatrix`, … | group-theory data |
 
@@ -171,6 +172,7 @@ momentum index).
 | Fast mode vs compatibility mode | same space and counts, 28/28 cases |
 | Three pions vs Hansen, Romero-López, Sharpe (arXiv:2003.10974, Table 5) | 8/8 momentum sets |
 | π N in the 6 moving frames vs mhi (independent program) | same operator space for every irrep |
+| `PartialWaves`, π N vs Bulava et al. 2022 (arXiv:2208.03867, Table 1) | moving frames identical (ℓ ≤ 2); at rest the paper's (5/2, 2) in H_g and G_2g are box-matrix labels, correct: H_u, G_2u |
 | π Δ (spin 3/2) vs character formula and mhi | same counts at rest and at P = (0,0,1); same operator space at rest, \|p\|² = 1, 2 |
 
 ## Tests

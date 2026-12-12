@@ -28,7 +28,7 @@ DistillIrrep`Private`$loadID = CreateUUID[];
 Module[{kernelDir, parts},
   kernelDir = FileNameJoin[{DirectoryName[$InputFileName], "Kernel"}];
   parts = {"Groups.wl", "Irreps.wl", "Operator.wl", "Project.wl", "Search.wl",
-    "Export.wl", "OneHadron.wl", "Fast.wl", "Display.wl"};
+    "Export.wl", "OneHadron.wl", "Fast.wl", "Display.wl", "PartialWaves.wl"};
   Do[
     If[FileExistsQ[FileNameJoin[{kernelDir, part}]],
       Get[FileNameJoin[{kernelDir, part}], CharacterEncoding -> "UTF8"]],

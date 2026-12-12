@@ -243,7 +243,7 @@ ops.mom_N[2], ops.spin_N[2], ops.factor[2]                 # operator 2
     Side effects & NCAlgebra (all $a$--$z$ non-commutative) & none \\
     Parallel & no & yes, identical results \\
     Spins & $0,\tfrac12,1$ & $0,\tfrac12,1,\tfrac32$ \\
-    Tests & notebooks & 64 automatic \\
+    Tests & notebooks & 68 automatic \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -261,7 +261,34 @@ ops.mom_N[2], ops.spin_N[2], ops.factor[2]                 # operator 2
     \item Parallel $=$ serial; subkernels reload a changed package.
   \end{itemize}
   \vspace{4pt}
-  \centering\small 64 automatic tests, \texttt{./run\_tests.sh}: all passed.
+  \centering\small 68 automatic tests, \texttt{./run\_tests.sh}: all passed.
+\end{frame}
+
+% ============================================================================
+\section{Partial waves}
+\begin{frame}[fragile]{Which partial waves are in an irrep}
+\begin{lstlisting}[style=wl]
+PartialWaves[{0, 0, 0}, {"N", "P"}, 3]
+\end{lstlisting}
+  \begin{center}\small
+  \begin{tabular}{lll}
+    \toprule
+    $\Lambda$ & dim & $(J,\ell)$, $\ell\le3$ \\
+    \midrule
+    $G_1^+$ & 2 & $(\tfrac12,1)$, $(\tfrac72,3)$ \\
+    $G_1^-$ & 2 & $(\tfrac12,0)$ \\
+    $G_2^+$ & 2 & $(\tfrac52,3)$, $(\tfrac72,3)$ \\
+    $G_2^-$ & 2 & $(\tfrac52,2)$ \\
+    $H^+$ & 4 & $(\tfrac32,1)$, $(\tfrac52,3)$, $(\tfrac72,3)$ \\
+    $H^-$ & 4 & $(\tfrac32,2)$, $(\tfrac52,2)$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}\small
+    \item Characters on the double cover; any two hadrons, any frame.
+    \item Moving frames: equal to Bulava et al.\ 2022, Table 1 ($\ell\le2$).
+    \item At rest the paper has $(\tfrac52,2)$ in $H_g$, $G_{2g}$: box-matrix labels (g $\leftrightarrow$ u).
+  \end{itemize}
 \end{frame}
 
 % ============================================================================

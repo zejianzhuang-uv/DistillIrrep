@@ -1086,6 +1086,76 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Partial waves (J, l, S) in the irreps of the little group                 *)
+(* -------------------------------------------------------------------------- *)
+
+(* the waves of one irrep as a sorted list {{J, l, S}, multiplicity} *)
+wavesOf[pw_, irrep_] := Sort[Normal[pw[irrep]["Waves"]]];
+
+(* pi N at rest, l <= 3: Bulava et al. 2022, Table 1, corrected (H+ has no (5/2, 2), *)
+(* the (5/2, 2) row is G2-), plus the F waves *)
+addTest[VerificationTest[
+  Module[{pw},
+    pw = PartialWaves[{0, 0, 0}, {"N", "P"}, 3];
+    {Keys[pw], Map[Function[k, pw[k]["Dimension"]], Keys[pw]],
+      Map[Function[k, wavesOf[pw, k]], Keys[pw]]}],
+  {{"G1+", "G1-", "G2+", "G2-", "H+", "H-"}, {2, 2, 2, 2, 4, 4},
+    {{{1/2, 1, 1/2} -> 1, {7/2, 3, 1/2} -> 1},
+     {{1/2, 0, 1/2} -> 1},
+     {{5/2, 3, 1/2} -> 1, {7/2, 3, 1/2} -> 1},
+     {{5/2, 2, 1/2} -> 1},
+     {{3/2, 1, 1/2} -> 1, {5/2, 3, 1/2} -> 1, {7/2, 3, 1/2} -> 1},
+     {{3/2, 2, 1/2} -> 1, {5/2, 2, 1/2} -> 1}}},
+  TestID -> "partial-waves-piN-rest"]];
+
+(* pi N in the moving frames of Bulava et al. 2022: their l <= 2 entries, plus F waves *)
+addTest[VerificationTest[
+  Table[
+    Module[{pw},
+      pw = PartialWaves[ptot, {"N", "P"}, 3];
+      Map[Function[k, k -> Map[Function[w, w[[1, 1 ;; 2]] -> w[[2]]], wavesOf[pw, k]]],
+        Keys[pw]]],
+    {ptot, {{0, 0, 1}, {0, 1, 1}, {1, 1, 1}}}],
+  {{"G1" -> {{1/2, 0} -> 1, {1/2, 1} -> 1, {3/2, 1} -> 1, {3/2, 2} -> 1,
+       {5/2, 2} -> 1, {5/2, 3} -> 1, {7/2, 3} -> 2},
+    "G2" -> {{3/2, 1} -> 1, {3/2, 2} -> 1, {5/2, 2} -> 2, {5/2, 3} -> 2,
+       {7/2, 3} -> 2}},
+   {"G1" -> {{1/2, 0} -> 1, {1/2, 1} -> 1, {3/2, 1} -> 2, {3/2, 2} -> 2,
+       {5/2, 2} -> 3, {5/2, 3} -> 3, {7/2, 3} -> 4}},
+   {"G1" -> {{1/2, 0} -> 1, {1/2, 1} -> 1, {3/2, 1} -> 1, {3/2, 2} -> 1,
+       {5/2, 2} -> 2, {5/2, 3} -> 2, {7/2, 3} -> 3},
+    "K1" -> {{3/2, 1} -> 1, {3/2, 2} -> 1, {5/2, 2} -> 1, {5/2, 3} -> 1,
+       {7/2, 3} -> 1},
+    "K2" -> {{3/2, 1} -> 1, {3/2, 2} -> 1, {5/2, 2} -> 1, {5/2, 3} -> 1,
+       {7/2, 3} -> 1}}},
+  TestID -> "partial-waves-piN-moving"]];
+
+(* control: a scalar instead of the pion flips the parity, so S waves move to G1+ *)
+addTest[VerificationTest[
+  Module[{pw},
+    pw = PartialWaves[{0, 0, 0}, {"N", "S"}, 1];
+    {wavesOf[pw, "G1+"], wavesOf[pw, "G1-"]}],
+  {{{1/2, 0, 1/2} -> 1}, {{1/2, 1, 1/2} -> 1}},
+  TestID -> "partial-waves-parity-control"]];
+
+(* every state is counted once: sum over irreps of multiplicity x dimension equals *)
+(* the number of states sum (2J + 1), here for pi Delta (S = 3/2) and rho pi (S = 1) *)
+addTest[VerificationTest[
+  Table[
+    Module[{pw, counted, states},
+      pw = PartialWaves[First[c], Last[c], 2];
+      counted = Total[Map[Function[k,
+        pw[k]["Dimension"] Total[Values[pw[k]["Waves"]]]], Keys[pw]]];
+      states = Total[Map[Function[w, 2 w[[1]] + 1],
+        DeleteDuplicates[Flatten[Map[Function[k, Keys[pw[k]["Waves"]]], Keys[pw]], 1]]]];
+      counted == states],
+    {c, {{{0, 0, 0}, {"D", "P"}}, {{0, 1, 1}, {"D", "P"}}, {{1, 2, 0}, {"D", "P"}},
+      {{0, 0, 1}, {"V", "P"}}, {{1, 1, 1}, {"V", "P"}}}}],
+  {True, True, True, True, True},
+  TestID -> "partial-waves-state-count"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
 (* -------------------------------------------------------------------------- *)
 
