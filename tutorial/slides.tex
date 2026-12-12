@@ -97,16 +97,15 @@ Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},    (* letter, spin, parit
   \begin{itemize}\small
     \item Key: momentum and spin component $m$ of every hadron; value: exact coefficient.
     \item \texttt{OperatorTerms[op]}: the table (data).
-    \item \texttt{OperatorForm}, \texttt{OperatorTable}, \texttt{OperatorPlot}: pictures (next slide).
+    \item \texttt{OperatorForm[op]}: the same operator as a formula (next slide).
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Looking at an operator in a notebook}
   \centering
-  \includegraphics[width=\textwidth]{display_form}\\[4pt]
-  \includegraphics[width=0.5\textwidth]{display_plot}\\[2pt]
-  \scriptsize $H^+$, $|\vec p\,|^2=9$, 40 terms. Native output: \texttt{OperatorForm}
-  (TraditionalForm), \texttt{OperatorPlot} (colour = phase, size = $|c|$), \texttt{OperatorTable}.
+  \vspace{20pt}
+  \includegraphics[width=\textwidth]{display_form}\\[8pt]
+  \scriptsize \texttt{OperatorForm}: $H^+$, $|\vec p\,|^2=9$, 40 terms, native TraditionalForm.
 \end{frame}
 
 % ============================================================================
@@ -244,7 +243,7 @@ ops.mom_N[2], ops.spin_N[2], ops.factor[2]                 # operator 2
     Side effects & NCAlgebra (all $a$--$z$ non-commutative) & none \\
     Parallel & no & yes, identical results \\
     Spins & $0,\tfrac12,1$ & $0,\tfrac12,1,\tfrac32$ \\
-    Tests & notebooks & 63 automatic \\
+    Tests & notebooks & 61 automatic \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -261,7 +260,7 @@ ops.mom_N[2], ops.spin_N[2], ops.factor[2]                 # operator 2
     \item Parallel $=$ serial; subkernels reload a changed package.
   \end{itemize}
   \vspace{4pt}
-  \centering\small 63 automatic tests, \texttt{./run\_tests.sh}: all passed.
+  \centering\small 61 automatic tests, \texttt{./run\_tests.sh}: all passed.
 \end{frame}
 
 % ============================================================================

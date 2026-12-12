@@ -759,28 +759,6 @@ addTest[VerificationTest[
   {Plus, 4, True},
   TestID -> "display-grouped"]];
 
-(* the table: a header row and one row per term, in the order of the term table *)
-addTest[VerificationTest[
-  Module[{op, table, rows},
-    op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
-    table = OperatorTable[op];
-    rows = First[Cases[table, TableForm[r_List, ___] :> r, {0, Infinity}]];
-    {Length[rows], rows[[1, 1]], Length[OperatorTerms[op]]}],
-  {4, 1, 4},
-  TestID -> "display-table"]];
-
-(* the picture: one 3D panel per group of spin components, one ball per term; *)
-(* only for two-hadron operators                                             *)
-addTest[VerificationTest[
-  Module[{op, plot},
-    op = Last[AllOperators[{0, 0, 0}, "H+", 1, 9, {"N", "P"}, "Parallel" -> False]];
-    plot = OperatorPlot[op];
-    {Length[Cases[plot, _Graphics3D, Infinity]], Length[Cases[plot, _Sphere, Infinity]],
-      Length[OperatorTerms[op]],
-      OperatorPlot[ProjectOneHadron[{0, 0, 0}, "T1-", 1, 1, 1, 0, "V", 0]]}],
-  {2, 40, 40, $Failed},
-  {DistillIrrep::plot},
-  TestID -> "display-plot"]];
 
 addTest[VerificationTest[
   Module[{op},

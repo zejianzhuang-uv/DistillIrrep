@@ -47,8 +47,6 @@ Length[ops]                     (* 42, as OpTion's TwoHadronOperatorAll with Max
 OperatorTerms[ops[[1]]]
 (* <|{{{-1,0,0}, 1/2}, {{1,0,0}, 0}} -> 1, {{{1,0,0}, 1/2}, {{-1,0,0}, 0}} -> -1, ...|> *)
 OperatorForm[ops[[1]]]          (* the same operator as a formula (display only) *)
-OperatorTable[ops[[1]]]         (* one row per term, in export order *)
-OperatorPlot[ops[[1]]]          (* momentum space, colour = phase *)
 
 (* the Julia file the production code reads *)
 WriteJulia["piN_operators.jl", Take[ops, 5]];
@@ -64,7 +62,7 @@ WriteJulia["piN_operators.jl", Take[ops, 5]];
 | `ProjectOneHadron[ptot, irrep, row, J, M, JD, gamma, ND]` | one one-hadron projection (`ProjectionOperator1`) |
 | `JuliaString[ops]`, `WriteJulia[file, ops]` | export (formats below) |
 | `OperatorTerms`, `OperatorPlus`, `OperatorScale`, `SameOperatorQ`, `LinearlyIndependentQ` | work with operators |
-| `OperatorForm[op]`, `OperatorTable[op]`, `OperatorPlot[op]` | display only (formula, table, 3D picture; native Mathematica output); the operator is not changed |
+| `OperatorForm[op]` | display only (native TraditionalForm); the operator is not changed |
 | `OrbitRepresentation`, `TransitionOperators` | the matrices of the fast mode |
 | `LittleGroup`, `LittleGroupElements`, `IrrepMatrix`, `IrrepNames`, `WignerDLattice`, `SubductionMatrix`, ... | group-theory data |
 
