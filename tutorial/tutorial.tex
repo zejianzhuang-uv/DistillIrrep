@@ -1,6 +1,8 @@
 % DistillIrrep tutorial. Compile with
 %   pdflatex tutorial; bibtex tutorial; pdflatex tutorial; pdflatex tutorial
 \documentclass[a4paper,11pt]{article}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -61,7 +63,7 @@ projection formula) and changes the engineering:
         transition-operator method of mhi \cite{mhi}) solves one small linear-algebra problem
         per momentum orbit;
   \item no NCAlgebra, no global side effects;
-  \item 60 automatic tests, most of them against OpTion's own output.
+  \item 63 automatic tests, most of them against OpTion's own output.
 \end{itemize}
 The result for the case above: 14\,s instead of 783\,s with the same 42 operators, term by
 term; 2.7\,s in fast mode.
@@ -98,7 +100,7 @@ File & Content \\
 \code{examples/piN\_operators.wl} & the $\pi N$ operators of the $\Delta$ production
   (section~\ref{sec:piN}) \\
 \code{examples/output/*.jl} & exported Julia files \\
-\code{tests.wl}, \code{run\_tests.sh} & 60 automatic tests \\
+\code{tests.wl}, \code{run\_tests.sh} & 63 automatic tests \\
 \code{baseline/} & OpTion's own output for 66 cases, the reference of the tests \\
 \code{README.md}, \code{CLAUDE.md} & short manual; notes for further development \\
 \code{docs/} & this tutorial (PDF) \\
@@ -110,7 +112,7 @@ Load the package with
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}
 Nothing else is needed (Mathematica 13.3 or Wolfram 15.0; OpTion is not loaded). The tests run with
-\code{./run\_tests.sh}; the last line must be \code{60 of 60 tests passed.}
+\code{./run\_tests.sh}; the last line must be \code{63 of 63 tests passed.}
 
 % ============================================================================
 \section{Conventions}
@@ -213,11 +215,26 @@ The example script (section~\ref{sec:piN}) shows every operator on its own:
 Echo[OperatorForm[opsH[[1]]], "opsH[[1]] = "];
 Echo[OperatorTerms[opsH[[1]]], "OperatorTerms[opsH[[1]]] = "];
 \end{lstlisting}
-In a notebook \code{OperatorForm} gives
-$N_1^{+1/2}(\vec e_{-x})\,P_2(\vec e_x) - N_1^{+1/2}(\vec e_x)\,P_2(\vec e_{-x})
- - i\,N_1^{+1/2}(\vec e_{-y})\,P_2(\vec e_y) + \dots$,
-and \code{OperatorTerms} the table of section 3.4. Both describe the same data; the display is never
-used for computing.
+In a notebook three pictures are available; none of them changes the operator or is used for
+computing.
+\begin{itemize}
+  \item \code{OperatorForm[op]}: a card. The terms are grouped by spin components; each group
+        has one header, e.g.\ $N_1^{+1/2}(\vec p\,)\,P_2(-\vec p\,)$, followed by the coefficients
+        and the momenta of all hadrons but the last one (the last one follows from $\vec P$).
+        Momenta in crystallographic notation, $(2,1,-2)\to(2\,1\,\bar2)$.
+  \item \code{OperatorTable[op]}: one row per term, in the order of the Julia export, to compare
+        with the \code{.jl} file line by line.
+  \item \code{OperatorPlot[op]} (two hadrons): the momentum of hadron 1 as a ball in 3D, one panel
+        per spin component; colour = phase, size = modulus of the coefficient. It shows the symmetry
+        of the operator at a glance; in a notebook it can be rotated.
+\end{itemize}
+For the $H^+$ operator with $|\vec p\,|^2=9$ (40 terms, OpTion writes 40 field products):
+\begin{center}
+\includegraphics[width=\textwidth]{display_form}\\[6pt]
+\includegraphics[width=0.8\textwidth]{display_plot}\\[6pt]
+\includegraphics[width=0.42\textwidth]{display_table}
+\end{center}
+\code{OperatorTerms} gives the data itself (section 3.4).
 
 % ============================================================================
 \section{Export to Julia}
@@ -436,7 +453,7 @@ Parallel & no & yes, identical results \\
 Basis choice & projection, one seed at a time & same, or fast mode (one orbit at a time) \\
 Hadron spins & $0$, $\tfrac12$, $1$ & $0$, $\tfrac12$, $1$, $\tfrac32$ \\
 Momentum cut & $|\vec p\,|\le$ \code{MaxMom} & $|\vec p\,|^2\le$ \code{MaxMomSq} \\
-Tests & notebooks & 60 automatic tests, OpTion's output as reference \\
+Tests & notebooks & 63 automatic tests, OpTion's output as reference \\
 Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{"General"}) \\
 \bottomrule
 \end{tabularx}

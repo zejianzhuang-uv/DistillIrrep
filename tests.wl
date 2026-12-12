@@ -746,10 +746,43 @@ addTest[VerificationTest[
     op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
     before = OperatorTerms[op];
     form = OperatorForm[op];
-    {Head[form] =!= OperatorForm, ! FreeQ[form, Subscript["e", "x"]],
-      ! FreeQ[form, Subscript["e", "-x"]], OperatorTerms[op] === before}],
+    {Head[form] =!= OperatorForm, ! FreeQ[form, OverBar["1"]],
+      FreeQ[form, Subscript["e", __]], OperatorTerms[op] === before}],
   {True, True, True, True},
   TestID -> "display-data-unchanged"]];
+
+(* one header per group of spin components: the H+ operator at |p|^2 = 1 has only *)
+(* m_N = +1/2, so one group; written momenta are those of hadron 1 only          *)
+addTest[VerificationTest[
+  Module[{op, form},
+    op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
+    form = OperatorForm[op];
+    {Count[form, "+1/2", Infinity], Count[form, OverBar["1"], Infinity]}],
+  {1, 2},
+  TestID -> "display-grouped"]];
+
+(* the table: a header row and one row per term, in the order of the term table *)
+addTest[VerificationTest[
+  Module[{op, table, rows},
+    op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
+    table = OperatorTable[op];
+    rows = First[Cases[table, Grid[r_List, ___] :> r, Infinity]];
+    {Length[rows], rows[[2, 1]], Length[OperatorTerms[op]] + 1}],
+  {5, 1, 5},
+  TestID -> "display-table"]];
+
+(* the picture: one 3D panel per group of spin components, one ball per term; *)
+(* only for two-hadron operators                                             *)
+addTest[VerificationTest[
+  Module[{op, plot},
+    op = Last[AllOperators[{0, 0, 0}, "H+", 1, 9, {"N", "P"}, "Parallel" -> False]];
+    plot = OperatorPlot[op];
+    {Length[Cases[plot, _Graphics3D, Infinity]], Length[Cases[plot, _Sphere, Infinity]],
+      Length[OperatorTerms[op]],
+      OperatorPlot[ProjectOneHadron[{0, 0, 0}, "T1-", 1, 1, 1, 0, "V", 0]]}],
+  {2, 40, 40, $Failed},
+  {DistillIrrep::plot},
+  TestID -> "display-plot"]];
 
 addTest[VerificationTest[
   Module[{op},

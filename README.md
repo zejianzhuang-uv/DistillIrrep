@@ -46,7 +46,9 @@ ops = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];
 Length[ops]                     (* 42, as OpTion's TwoHadronOperatorAll with MaxMom 4 *)
 OperatorTerms[ops[[1]]]
 (* <|{{{-1,0,0}, 1/2}, {{1,0,0}, 0}} -> 1, {{{1,0,0}, 1/2}, {{-1,0,0}, 0}} -> -1, ...|> *)
-OperatorForm[ops[[1]]]          (* the same operator as a formula *)
+OperatorForm[ops[[1]]]          (* the same operator as a card (display only) *)
+OperatorTable[ops[[1]]]         (* one row per term, in export order *)
+OperatorPlot[ops[[1]]]          (* momentum space, colour = phase *)
 
 (* the Julia file the production code reads *)
 WriteJulia["piN_operators.jl", Take[ops, 5]];
@@ -62,7 +64,7 @@ WriteJulia["piN_operators.jl", Take[ops, 5]];
 | `ProjectOneHadron[ptot, irrep, row, J, M, JD, gamma, ND]` | one one-hadron projection (`ProjectionOperator1`) |
 | `JuliaString[ops]`, `WriteJulia[file, ops]` | export (formats below) |
 | `OperatorTerms`, `OperatorPlus`, `OperatorScale`, `SameOperatorQ`, `LinearlyIndependentQ` | work with operators |
-| `OperatorForm[op]` | display only; the operator is not changed |
+| `OperatorForm[op]`, `OperatorTable[op]`, `OperatorPlot[op]` | display only (card, table, 3D picture); the operator is not changed |
 | `OrbitRepresentation`, `TransitionOperators` | the matrices of the fast mode |
 | `LittleGroup`, `LittleGroupElements`, `IrrepMatrix`, `IrrepNames`, `WignerDLattice`, `SubductionMatrix`, ... | group-theory data |
 
