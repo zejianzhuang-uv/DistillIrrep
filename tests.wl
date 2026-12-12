@@ -746,19 +746,17 @@ addTest[VerificationTest[
     op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
     before = OperatorTerms[op];
     form = OperatorForm[op];
-    {Head[form] =!= OperatorForm, ! FreeQ[form, OverBar["1"]],
-      FreeQ[form, Subscript["e", __]], OperatorTerms[op] === before}],
-  {True, True, True, True},
+    {Head[form], FreeQ[form, Subscript["e", __]], OperatorTerms[op] === before}],
+  {TraditionalForm, True, True},
   TestID -> "display-data-unchanged"]];
 
-(* one header per group of spin components: the H+ operator at |p|^2 = 1 has only *)
-(* m_N = +1/2, so one group; written momenta are those of hadron 1 only          *)
+(* native output: a sum with one product of fields per term, momenta as arguments *)
 addTest[VerificationTest[
-  Module[{op, form},
+  Module[{op, expression},
     op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
-    form = OperatorForm[op];
-    {Count[form, "+1/2", Infinity], Count[form, OverBar["1"], Infinity]}],
-  {1, 2},
+    expression = ReleaseHold[First[OperatorForm[op]]];
+    {Head[expression], Length[expression], ! FreeQ[expression, -1]}],
+  {Plus, 4, True},
   TestID -> "display-grouped"]];
 
 (* the table: a header row and one row per term, in the order of the term table *)
@@ -766,9 +764,9 @@ addTest[VerificationTest[
   Module[{op, table, rows},
     op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
     table = OperatorTable[op];
-    rows = First[Cases[table, Grid[r_List, ___] :> r, Infinity]];
-    {Length[rows], rows[[2, 1]], Length[OperatorTerms[op]] + 1}],
-  {5, 1, 5},
+    rows = First[Cases[table, TableForm[r_List, ___] :> r, {0, Infinity}]];
+    {Length[rows], rows[[1, 1]], Length[OperatorTerms[op]]}],
+  {4, 1, 4},
   TestID -> "display-table"]];
 
 (* the picture: one 3D panel per group of spin components, one ball per term; *)
