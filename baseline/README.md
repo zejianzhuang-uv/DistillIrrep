@@ -19,6 +19,7 @@ loaded by the package or the tests.
 | `two_moving.wl` | `TwoHadronOperatorAll` in moving frames (0,0,1), (0,1,1), (1,1,1), (1,2,0), (1,1,2), (1,2,3), MaxMom 2 |
 | `n_hadron.wl` | `NHadronOperatorAll` for P P P and N P P |
 | `single.wl` | 20 random `NHadronOperator` calls (`SeedRandom[2026]`) |
+| `partial_wave.wl` | `PartialWaveOperatorProjected` at P = 0 (N P, P P, V P; 11 cases) |
 | `one_hadron.wl` | `OneHadronOperatorAll`, raw OpTion output only (converted in Task 6) |
 | `groupdata.wl` | `Oh`, `OhD`, `Gele`, every `Representation` matrix, `MyD` and `MyDD` for j <= 4, `subduction` |
 

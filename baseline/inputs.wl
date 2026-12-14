@@ -159,4 +159,32 @@ casesOneHadron = Join[
 ];
 
 
-baselineCases = Join[casesRestTwo, casesMovingTwo, casesNHadron, casesSingle, casesOneHadron];
+(* -------------------------------------------------------------------------- *)
+(*  Partial-wave method, total momentum zero                                  *)
+(* -------------------------------------------------------------------------- *)
+
+(* OpTion's arguments {rep, row, p, J, L, S, s1, parity1, s2, parity2}; rep has *)
+(* no parity sign (the parity is eta1 eta2 (-1)^L)                            *)
+partialWaveArgs = <|
+  "pw_N_P_H_011_J32_L1" -> {"H", 1, {0, 1, 1}, 3/2, 1, 1/2, 1/2, "+", 0, "-"},
+  "pw_N_P_H_011_J52_L3" -> {"H", 1, {0, 1, 1}, 5/2, 3, 1/2, 1/2, "+", 0, "-"},
+  "pw_N_P_H_001_J32_L1_row2" -> {"H", 2, {0, 0, 1}, 3/2, 1, 1/2, 1/2, "+", 0, "-"},
+  "pw_N_P_G1_001_J12_L0" -> {"G1", 1, {0, 0, 1}, 1/2, 0, 1/2, 1/2, "+", 0, "-"},
+  "pw_N_P_G1_110_J12_L1" -> {"G1", 1, {1, 1, 0}, 1/2, 1, 1/2, 1/2, "+", 0, "-"},
+  "pw_N_P_G2_111_J52_L3" -> {"G2", 1, {1, 1, 1}, 5/2, 3, 1/2, 1/2, "+", 0, "-"},
+  "pw_P_P_A1_000_J0_L0" -> {"A1", 1, {0, 0, 0}, 0, 0, 0, 0, "-", 0, "-"},
+  "pw_P_P_T1_110_J1_L1" -> {"T1", 1, {1, 1, 0}, 1, 1, 0, 0, "-", 0, "-"},
+  "pw_P_P_E_110_J2_L2_row2" -> {"E", 2, {1, 1, 0}, 2, 2, 0, 0, "-", 0, "-"},
+  "pw_P_P_A1_120_J4_L4" -> {"A1", 1, {1, 2, 0}, 4, 4, 0, 0, "-", 0, "-"},
+  "pw_V_P_T1_001_J1_L0" -> {"T1", 1, {0, 0, 1}, 1, 0, 1, 1, "-", 0, "-"}
+|>;
+
+casesPartialWave = KeyValueMap[
+  Function[{name, args},
+    <|"Name" -> name, "File" -> "partial_wave",
+      "Function" -> "PartialWaveOperatorProjected", "Args" -> args|>],
+  partialWaveArgs];
+
+
+baselineCases = Join[casesRestTwo, casesMovingTwo, casesNHadron, casesSingle,
+  casesOneHadron, casesPartialWave];

@@ -24,6 +24,12 @@ LinearlyIndependentQ::usage = "LinearlyIndependentQ[ops, op] gives True if op " 
   "(operator or term table) is non-zero and not a linear combination of ops " <>
   "(exact rank).";
 
+ExpandInBasis::usage = "ExpandInBasis[op, basis] gives the exact coefficients c " <>
+  "with op = Sum_k c[[k]] basis[[k]] (basis: a list of operators of the same " <>
+  "hadrons, linearly independent), or $Failed if op is not in their span.";
+
+DistillIrrep::span = "The operator is not a linear combination of the basis.";
+DistillIrrep::basis = "The operator and the basis must have the same hadrons.";
 DistillIrrep::mode = "Unknown mode `1`. Use \"Compatible\" or \"Fast\".";
 
 Options[AllOperators] = {"Mode" -> "Compatible", "Parallel" -> True};
@@ -147,6 +153,28 @@ AllOperators[ptot_List, irrep_String, row_, MaxMomSq_Integer, hadrons_List,
     Operator[<|"Hadrons" -> check["Specs"], "Irrep" -> {ptot, irrep, row},
       "Terms" -> terms|>],
     {terms, kept}]
+];
+
+
+(* -------------------------------------------------------------------------- *)
+(*  Coefficients of an operator in a basis                                    *)
+(* -------------------------------------------------------------------------- *)
+
+ExpandInBasis[op_Operator, basis : {__Operator}] := Module[
+  {keys, matrix, target, solution},
+  If[! AllTrue[basis, Function[b, First[b]["Hadrons"] === First[op]["Hadrons"]]],
+    Message[DistillIrrep::basis]; Return[$Failed]];
+  (* one row per term key, one column per basis operator *)
+  keys = Union[Flatten[
+    Table[Keys[dropZeros[OperatorTerms[b]]], {b, Append[basis, op]}], 1]];
+  matrix = Transpose[Table[Lookup[OperatorTerms[b], keys, 0], {b, basis}]];
+  target = Lookup[OperatorTerms[op], keys, 0];
+  (* LinearSolve stays unevaluated (with a message) if there is no solution *)
+  solution = Quiet[LinearSolve[matrix, target]];
+  If[! VectorQ[solution] ||
+      ! AllTrue[matrix . solution - target, Function[x, PossibleZeroQ[Simplify[x]]]],
+    Message[DistillIrrep::span]; Return[$Failed]];
+  Simplify[solution]
 ];
 
 

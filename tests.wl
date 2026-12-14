@@ -1156,6 +1156,100 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Partial-wave method at rest (OpTion's PartialWaveOperatorProjected)       *)
+(* -------------------------------------------------------------------------- *)
+
+(* OpTion's arguments {rep, row, p, J, L, S, s1, parity1, s2, parity2} -> ours; *)
+(* the irrep gets the parity eta1 eta2 (-1)^L                                   *)
+partialWaveCall[args_List] := Module[{eta},
+  eta = If[args[[8]] === "+", 1, -1] If[args[[10]] === "+", 1, -1] (-1)^args[[5]];
+  PartialWaveOperator[args[[1]] <> If[eta === 1, "+", "-"], args[[2]], args[[3]],
+    {args[[4]], args[[5]], args[[6]]}, {{args[[7]], args[[8]]}, {args[[9]], args[[10]]}}]
+];
+
+addTest[VerificationTest[
+  Table[
+    Module[{record},
+      record = baselineRecord[case["Name"]];
+      SameOperatorQ[partialWaveCall[record["Args"]], record["Terms"]]],
+    {case, casesPartialWave}],
+  ConstantArray[True, Length[casesPartialWave]],
+  TestID -> "pw-method-option"]];
+
+(* control: a wrong J must not match OpTion's P wave *)
+addTest[VerificationTest[
+  SameOperatorQ[
+    PartialWaveOperator["H+", 1, {0, 1, 1}, {5/2, 3, 1/2}, {"N", "P"}],
+    baselineRecord["pw_N_P_H_011_J32_L1"]["Terms"]],
+  False,
+  TestID -> "pw-method-control"]];
+
+(* the parity eta1 eta2 (-1)^L differs from the irrep's: no operator *)
+addTest[VerificationTest[
+  OperatorTerms[PartialWaveOperator["H-", 1, {0, 1, 1}, {3/2, 1, 1/2}, {"N", "P"}]],
+  <||>,
+  TestID -> "pw-method-parity"]];
+
+addTest[VerificationTest[
+  {PartialWaveOperator["H+", 1, {0, 1, 1}, {7/2, 3, 1/2}, {"N", "P"}],
+    PartialWaveOperator["H+", 1, {0, 1, 1}, {3/2, 3, 1/2}, {"N", "P"}]},
+  {$Failed, $Failed},
+  {DistillIrrep::pwsub, DistillIrrep::pwave},
+  TestID -> "pw-method-errors"]];
+
+(* the P and F waves on the shell |p|^2 = 2 are combinations of the projection *)
+(* operators (F-wave note, 2026-11-22: O1 = -B + C, O3 = 5A + 4B + C)           *)
+addTest[VerificationTest[
+  Module[{basis, waves, coefficients, rebuilt},
+    basis = AllOperators[{0, 0, 0}, "H+", 1, 2, {"N", "P"}];
+    waves = {PartialWaveOperator["H+", 1, {0, 1, 1}, {3/2, 1, 1/2}, {"N", "P"}],
+      PartialWaveOperator["H+", 1, {0, 1, 1}, {5/2, 3, 1/2}, {"N", "P"}]};
+    coefficients = Table[ExpandInBasis[wave, basis], {wave, waves}];
+    rebuilt = Table[
+      Fold[OperatorPlus,
+        Table[OperatorScale[basis[[k]], c[[k]]], {k, Length[basis]}]],
+      {c, coefficients}];
+    {Table[SameOperatorQ[rebuilt[[k]], waves[[k]]], {k, 2}], MatrixRank[coefficients]}],
+  {{True, True}, 2},
+  TestID -> "expand-in-basis-waves"]];
+
+(* control: a P wave on the shell |p|^2 = 3 is not in the span of |p|^2 <= 2 *)
+addTest[VerificationTest[
+  ExpandInBasis[
+    PartialWaveOperator["H+", 1, {1, 1, 1}, {3/2, 1, 1/2}, {"N", "P"}],
+    AllOperators[{0, 0, 0}, "H+", 1, 2, {"N", "P"}]],
+  $Failed,
+  {DistillIrrep::span},
+  TestID -> "expand-in-basis-outside"]];
+
+
+(* -------------------------------------------------------------------------- *)
+(*  Loader                                                                    *)
+(* -------------------------------------------------------------------------- *)
+
+(* a copy of the package without Kernel/PartialWaves.wl: the loader reports the  *)
+(* missing part and loads nothing. Last test: afterwards the package is loaded   *)
+(* again from the repository.                                                    *)
+addTest[VerificationTest[
+  Module[{dir, kernelFiles, result},
+    dir = CreateDirectory[];
+    CopyFile[FileNameJoin[{testDir, "DistillIrrep.wl"}],
+      FileNameJoin[{dir, "DistillIrrep.wl"}]];
+    CreateDirectory[FileNameJoin[{dir, "Kernel"}]];
+    kernelFiles = Select[FileNames["*.wl", FileNameJoin[{testDir, "Kernel"}]],
+      Function[file, FileNameTake[file] =!= "PartialWaves.wl"]];
+    Do[CopyFile[file, FileNameJoin[{dir, "Kernel", FileNameTake[file]}]],
+      {file, kernelFiles}];
+    result = Get[FileNameJoin[{dir, "DistillIrrep.wl"}], CharacterEncoding -> "UTF8"];
+    DeleteDirectory[dir, DeleteContents -> True];
+    Quiet[Get[FileNameJoin[{testDir, "DistillIrrep.wl"}], CharacterEncoding -> "UTF8"]];
+    result],
+  $Failed,
+  {DistillIrrep::missing},
+  TestID -> "loader-missing-part"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)
 (* -------------------------------------------------------------------------- *)
 

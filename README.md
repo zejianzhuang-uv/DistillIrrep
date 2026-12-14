@@ -38,7 +38,7 @@ keeps OpTion's physics and changes the rest:
 | Side effects | NCAlgebra (`a`, `b`, … non-commutative) | none |
 | N π, H+, P = 0, 42 operators | 783 s | 14 s (same operators), 2.7 s (fast mode) |
 | Hadron spins | 0, 1/2, 1 | 0, 1/2, 1, 3/2 |
-| Tests | — | 68 automatic tests |
+| Tests | — | 75 automatic tests |
 
 The tutorial `docs/tutorial.pdf` explains everything below in detail, with the comparison
 to OpTion; `docs/slides.pdf` is a short talk.
@@ -82,6 +82,8 @@ production run, written in two formats and compared with the production files.
 | `OperatorTerms`, `OperatorPlus`, `OperatorScale`, `SameOperatorQ`, `LinearlyIndependentQ` | work with operators |
 | `OperatorForm[op]` | the operator as a formula (display only) |
 | `PartialWaves[ptot, {h1, h2}, lmax]` | which partial waves (J, ℓ, S) occur in each irrep, and how often |
+| `PartialWaveOperator[irrep, row, p, {J, ℓ, S}, {h1, h2}]` | the operator of one partial wave at rest (OpTion's `PartialWaveOperatorProjected`) |
+| `ExpandInBasis[op, basis]` | exact coefficients of an operator in a basis, e.g. a partial wave in the operators of `AllOperators` |
 | `OrbitRepresentation`, `TransitionOperators` | the matrices of the fast mode |
 | `LittleGroup`, `LittleGroupElements`, `IrrepMatrix`, `IrrepNames`, `WignerDLattice`, `SubductionMatrix`, … | group-theory data |
 
@@ -167,6 +169,7 @@ momentum index).
 | Check | Result |
 |---|---|
 | Compatibility mode vs OpTion's own output (two hadrons at rest and in 6 moving frames, N hadrons, 20 single projections, 18 one-hadron) | 66/66 cases identical, term by term |
+| `PartialWaveOperator` vs OpTion's `PartialWaveOperatorProjected` (N π, π π, ρ π; ℓ ≤ 4) | 11/11 cases identical, term by term |
 | Group data (irrep matrices, Wigner D, subduction) vs OpTion | identical; homomorphism and character orthogonality for all 14 groups |
 | Exported π N files vs production files | byte for byte |
 | Fast mode vs compatibility mode | same space and counts, 28/28 cases |

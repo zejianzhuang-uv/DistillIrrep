@@ -63,7 +63,7 @@ projection formula) and changes the engineering:
         transition-operator method of mhi \cite{mhi}) solves one small linear-algebra problem
         per momentum orbit;
   \item no NCAlgebra, no global side effects;
-  \item 68 automatic tests, most of them against OpTion's own output.
+  \item 75 automatic tests, most of them against OpTion's own output.
 \end{itemize}
 The result for the case above: 14\,s instead of 783\,s with the same 42 operators, term by
 term; 2.7\,s in fast mode.
@@ -108,7 +108,7 @@ File & Content \\
 \code{examples/piN\_operators.wl} & the $\pi N$ operators of the $\Delta$ production
   (section~\ref{sec:piN}) \\
 \code{examples/output/*.jl} & exported Julia files \\
-\code{tests.wl}, \code{run\_tests.sh} & 68 automatic tests \\
+\code{tests.wl}, \code{run\_tests.sh} & 75 automatic tests \\
 \code{baseline/} & OpTion's own output for 66 cases, the reference of the tests \\
 \code{README.md}, \code{CLAUDE.md} & short manual; notes for further development \\
 \code{docs/} & this tutorial (PDF) \\
@@ -120,7 +120,7 @@ Load the package with
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}
 Nothing else is needed (Mathematica 13.3 or Wolfram 15.0; OpTion is not loaded). The tests run with
-\code{./run\_tests.sh}; the last line must be \code{68 of 68 tests passed.}
+\code{./run\_tests.sh}; the last line must be \code{75 of 75 tests passed.}
 
 % ============================================================================
 \section{Conventions}
@@ -613,6 +613,51 @@ which must swap $+$ and $-$; the sum rule for $\pi\Delta$ and $\rho\pi$.
   \item Moving frames only along the package's axes.
 \end{itemize}
 
+\subsection{The operator of one partial wave: \code{PartialWaveOperator}}\label{sec:pwop}
+\code{PartialWaves} counts the waves; \code{PartialWaveOperator} builds the operator of one
+wave $(J,\ell,S)$ at rest, as OpTion's \code{PartialWaveOperatorProjected} (same terms, same
+normalisation):
+\begin{multline*}
+O^{J m_J}_{\ell S}=\sum_{m_\ell m_S m_1 m_2}
+\langle \ell m_\ell S m_S|J m_J\rangle\langle s_1 m_1 s_2 m_2|S m_S\rangle
+\sum_{R\in O} Y^{*}_{\ell m_\ell}(R\vec p\,)\\
+\times\tfrac12\bigl[h_1(R\vec p\,)h_2(-R\vec p\,)+(-1)^\ell h_1(-R\vec p\,)h_2(R\vec p\,)\bigr],
+\end{multline*}
+\[
+O^{\Lambda r}=\sum_{m_J} S^{J\Lambda}_{r m_J}\,O^{J m_J}_{\ell S}
+\]
+with the subduction coefficients $S^{J\Lambda}$ of \code{SubductionMatrix}.
+\begin{lstlisting}[style=wl]
+(* P and F wave of N pi in H+ on the shell (0,1,1) *)
+pWave = PartialWaveOperator["H+", 1, {0, 1, 1}, {3/2, 1, 1/2}, {"N", "P"}];
+fWave = PartialWaveOperator["H+", 1, {0, 1, 1}, {5/2, 3, 1/2}, {"N", "P"}];
+
+(* their coefficients in the two operators of AllOperators on that shell *)
+basis = Select[AllOperators[{0, 0, 0}, "H+", 1, 2, {"N", "P"}],
+  Function[op, AllTrue[Keys[OperatorTerms[op]],
+    Function[k, k[[1, 1]] . k[[1, 1]] === 2]]]];
+ExpandInBasis[pWave, basis]    (* {2/3, -1/3} *)
+ExpandInBasis[fWave, basis]    (* {1, 2}      *)
+\end{lstlisting}
+\code{ExpandInBasis[op, basis]} gives the exact coefficients, or \code{\$Failed} if
+\code{op} is not in the span of \code{basis}. The projection method gives two operators on
+this shell without a partial-wave label; the two waves are a labelled basis of the same
+space. They are not orthogonal: on a lattice shell P$_{3/2}$, F$_{5/2}$ and F$_{7/2}$ fall
+into the same two-dimensional space, and the label says which wave an operator is built
+from, not that the other waves are absent.
+
+An irrep that $J$ does not contain, or a parity other than $\eta_1\eta_2(-1)^\ell$, gives an
+operator without terms. Subduction coefficients exist for $J\le4$ and $J=\tfrac12,\tfrac32,
+\tfrac52$ (as in OpTion); $J=\tfrac72$ gives \code{\$Failed}.
+
+\paragraph{Tests.} 11 cases ($N\pi$, $\pi\pi$, $\rho\pi$, $\ell\le4$, up to $\vec p=(1,2,0)$)
+equal OpTion's output term by term; the expansion above, and a control: a P wave on the
+shell $|\vec p\,|^2=3$ is not in the span of the operators with $|\vec p\,|^2\le2$.
+
+\paragraph{Limitations.} Rest frame only. In a moving frame the partial waves are defined
+in the centre-of-mass frame: the relative momentum depends on the masses and energies, and
+the spins get a Wigner rotation; OpTion has no reference for it either.
+
 % ============================================================================
 \section{Comparison with OpTion}\label{sec:compare}
 \subsection{Speed}
@@ -672,7 +717,7 @@ Parallel & no & yes, identical results \\
 Basis choice & projection, one seed at a time & same, or fast mode (one orbit at a time) \\
 Hadron spins & $0$, $\tfrac12$, $1$ & $0$, $\tfrac12$, $1$, $\tfrac32$ \\
 Momentum cut & $|\vec p\,|\le$ \code{MaxMom} & $|\vec p\,|^2\le$ \code{MaxMomSq} \\
-Tests & notebooks & 68 automatic tests, OpTion's output as reference \\
+Tests & notebooks & 75 automatic tests, OpTion's output as reference \\
 Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{"General"}) \\
 \bottomrule
 \end{tabularx}
@@ -706,8 +751,7 @@ cite the OpTion paper \cite{option}; the fast mode follows mhi \cite{mhi}.
         checked again. It is not an automatic test.
   \item Moving frames only along OpTion's axes.
   \item Isospin combinations are written by hand; they could be generated with lowering operators.
-  \item The partial-wave method of OpTion is not included; the projection method covers the same
-        operators. \code{PartialWaves} only counts which waves occur in an irrep.
+  \item The partial-wave method (section~\ref{sec:pwop}) works at rest only.
   \item One-hadron operators are not exported yet.
 \end{itemize}
 
