@@ -1248,6 +1248,35 @@ addTest[VerificationTest[
   {DistillIrrep::missing},
   TestID -> "loader-missing-part"]];
 
+(* install.m: a new installation replaces the old one completely *)
+addTest[VerificationTest[
+  Module[{dir, src, target, zip, result},
+    dir = CreateDirectory[];
+    (* the package (loader and Kernel/) as a zip archive, as GitHub serves it *)
+    src = FileNameJoin[{dir, "DistillIrrep-main"}];
+    CreateDirectory[FileNameJoin[{src, "Kernel"}]];
+    CopyFile[FileNameJoin[{testDir, "DistillIrrep.wl"}],
+      FileNameJoin[{src, "DistillIrrep.wl"}]];
+    Do[CopyFile[file, FileNameJoin[{src, "Kernel", FileNameTake[file]}]],
+      {file, FileNames["*.wl", FileNameJoin[{testDir, "Kernel"}]]}];
+    zip = CreateArchive[src, FileNameJoin[{dir, "src.zip"}]];
+    (* an old installation with a file that the new one does not have *)
+    target = FileNameJoin[{dir, "DistillIrrep"}];
+    CreateDirectory[target];
+    Put["old", FileNameJoin[{target, "old_file.wl"}]];
+    Get[FileNameJoin[{testDir, "install.m"}]];
+    InstallDistillIrrep["Source" -> zip, "InstallDirectory" -> dir];
+    result = {
+      FileExistsQ[FileNameJoin[{target, "old_file.wl"}]],
+      FileExistsQ[FileNameJoin[{target, "DistillIrrep.wl"}]],
+      FileExistsQ[FileNameJoin[{target, "Kernel", "Groups.wl"}]],
+      FileExistsQ[FileNameJoin[{target, "Kernel", "init.m"}]]
+    };
+    DeleteDirectory[dir, DeleteContents -> True];
+    result],
+  {False, True, True, True},
+  TestID -> "install-replaces-old"]];
+
 
 (* -------------------------------------------------------------------------- *)
 (*  Report                                                                    *)

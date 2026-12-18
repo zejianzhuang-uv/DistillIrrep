@@ -38,7 +38,7 @@ keeps OpTion's physics and changes the rest:
 | Side effects | NCAlgebra (`a`, `b`, … non-commutative) | none |
 | N π, H+, P = 0, 42 operators | 783 s | 14 s (same operators), 2.7 s (fast mode) |
 | Hadron spins | 0, 1/2, 1 | 0, 1/2, 1, 3/2 |
-| Tests | — | 75 automatic tests |
+| Tests | — | 76 automatic tests |
 
 The tutorial `docs/tutorial.pdf` explains everything below in detail, with the comparison
 to OpTion; `docs/slides.pdf` is a short talk.
@@ -48,10 +48,29 @@ to OpTion; `docs/slides.pdf` is a short talk.
 Mathematica / Wolfram or `wolframscript`; no other packages. Tested with Wolfram 15.0
 (earlier versions also with Mathematica 13.3).
 
+## Installation
+
+```wolfram
+Import["https://raw.githubusercontent.com/zejianzhuang-uv/DistillIrrep/main/install.m"];
+InstallDistillIrrep[]
+```
+
+This copies the package to `$UserBaseDirectory/Applications/DistillIrrep`. Running it
+again installs the latest version and deletes the old one first. Then load the package in
+any session with
+
+```wolfram
+<<DistillIrrep`
+```
+
+(start a new kernel session if an older version was already loaded). Without installing,
+load the file directly:
+`Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"]`.
+
 ## Quick start
 
 ```wolfram
-Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
+<<DistillIrrep`
 
 (* all N pi operators in H+ (row 1) at P = 0, hadron momenta with |p|^2 <= 16 *)
 ops = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];
