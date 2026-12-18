@@ -40,6 +40,28 @@ keeps OpTion's physics and changes the rest:
 | Hadron spins | 0, 1/2, 1 | 0, 1/2, 1, 3/2 |
 | Tests | — | 76 automatic tests |
 
+## Highlights
+
+- **Fast, with parallel computing.** All 42 N π operators of H+ at rest (|p|² ≤ 16) take
+  783 s with OpTion; DistillIrrep gives the identical operators in 114 s serially and in
+  14 s on 14 parallel subkernels (56 times faster). The fast mode (mhi's method) needs
+  2.7 s for the same operator space.
+- **Scattering operators checked against other programs and papers.**
+  - Two hadrons at rest and in 6 moving frames, N hadrons, one hadron: identical to
+    OpTion's own output, term by term, in all 66 reference cases.
+  - π N in all 6 moving frames, and π Δ (spin 3/2) at rest: the same operator space as
+    the independent program mhi (Detmold et al.).
+  - π π π: the same content as Hansen, Romero-López and Sharpe
+    ([arXiv:2003.10974](https://arxiv.org/abs/2003.10974), Table 5) for all 8 momentum sets.
+  - π N partial waves per irrep in the moving frames: identical to Bulava et al.
+    ([arXiv:2208.03867](https://arxiv.org/abs/2208.03867), Table 1).
+  - Partial-wave operators: identical to OpTion's, term by term (11 cases).
+- **Beyond OpTion.** Spin-3/2 hadrons (π Δ), exact term tables as data, and direct export
+  to Julia files that the contraction code reads, byte for byte equal to our production
+  files.
+
+Details of each check are in [Validation](#validation).
+
 The tutorial `docs/tutorial.pdf` explains everything below in detail, with the comparison
 to OpTion; `docs/slides.pdf` is a short talk.
 
@@ -192,9 +214,9 @@ momentum index).
 | Group data (irrep matrices, Wigner D, subduction) vs OpTion | identical; homomorphism and character orthogonality for all 14 groups |
 | Exported π N files vs production files | byte for byte |
 | Fast mode vs compatibility mode | same space and counts, 28/28 cases |
-| Three pions vs Hansen, Romero-López, Sharpe (arXiv:2003.10974, Table 5) | 8/8 momentum sets |
+| Three pions vs Hansen, Romero-López, Sharpe ([arXiv:2003.10974](https://arxiv.org/abs/2003.10974), Table 5) | 8/8 momentum sets |
 | π N in the 6 moving frames vs mhi (independent program) | same operator space for every irrep |
-| `PartialWaves`, π N vs Bulava et al. 2022 (arXiv:2208.03867, Table 1) | moving frames identical (ℓ ≤ 2); at rest the paper's (5/2, 2) in H_g and G_2g are box-matrix labels, correct: H_u, G_2u |
+| `PartialWaves`, π N vs Bulava et al. 2022 ([arXiv:2208.03867](https://arxiv.org/abs/2208.03867), Table 1) | moving frames identical (ℓ ≤ 2); at rest the paper's (5/2, 2) in H_g and G_2g are box-matrix labels, correct: H_u, G_2u |
 | π Δ (spin 3/2) vs character formula and mhi | same counts at rest and at P = (0,0,1); same operator space at rest, \|p\|² = 1, 2 |
 
 ## Tests
