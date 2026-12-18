@@ -238,17 +238,37 @@ momentum index).
 
 ## Validation
 
-| Check | Result |
-|---|---|
-| Compatibility mode vs OpTion's own output (two hadrons at rest and in 6 moving frames, N hadrons, 20 single projections, 18 one-hadron) | 66/66 cases identical, term by term |
-| `PartialWaveOperator` vs OpTion's `PartialWaveOperatorProjected` (N π, π π, ρ π; ℓ ≤ 4) | 11/11 cases identical, term by term |
-| Group data (irrep matrices, Wigner D, subduction) vs OpTion | identical; homomorphism and character orthogonality for all 14 groups |
-| Exported π N files vs production files | byte for byte |
-| Fast mode vs compatibility mode | same space and counts, 28/28 cases |
-| Three pions vs Hansen, Romero-López, Sharpe ([arXiv:2003.10974](https://arxiv.org/abs/2003.10974), Table 5) | 8/8 momentum sets |
-| π N in the 6 moving frames vs mhi (independent program) | same operator space for every irrep |
-| `PartialWaves`, π N vs Bulava et al. 2022 ([arXiv:2208.03867](https://arxiv.org/abs/2208.03867), Table 1) | moving frames identical (ℓ ≤ 2); at rest the paper's (5/2, 2) in H_g and G_2g are box-matrix labels, correct: H_u, G_2u |
-| π Δ (spin 3/2) vs character formula and mhi | same counts at rest and at P = (0,0,1); same operator space at rest, \|p\|² = 1, 2 |
+**Short answer: yes, DistillIrrep reproduces OpTion exactly and agrees with mhi and the papers below**, at the
+level given in the column "Compared".
+
+| Reference | Operators | Compared | Result |
+|---|---|---|---|
+| OpTion (its own output) | two hadrons at rest (N π, π π, ρ π) | every operator, term by term, in OpTion's order | 6/6 cases identical |
+| OpTion | two hadrons in the 6 moving frames (N π, π π) | the same | 19/19 identical |
+| OpTion | three hadrons (π π π, N π π) | the same | 3/3 identical |
+| OpTion | single projections from random seeds | the same | 20/20 identical |
+| OpTion | one hadron with up to two derivatives | the same | 18/18 identical |
+| OpTion | partial-wave operators at rest (N π, π π, ρ π; ℓ ≤ 4) | the same | 11/11 identical |
+| OpTion | irrep matrices, lattice Wigner D, subduction | every matrix | identical (all 14 groups) |
+| mhi (Detmold et al.) | π N in the 6 moving frames, \|p\|² ≤ 4 | operator space of every irrep | same space for every irrep |
+| mhi | π Δ (spin 3/2) at rest, \|p\|² = 1, 2 | operator space of every irrep and row | same space |
+| mhi, character formula | π Δ at rest and at P = (0,0,1) | number of operators per momentum shell | same numbers |
+| Hansen, Romero-López, Sharpe ([arXiv:2003.10974](https://arxiv.org/abs/2003.10974), Table 5) | π π π, trivial S₃ | irreps in each momentum set | 8/8 sets identical |
+| Bulava et al. ([arXiv:2208.03867](https://arxiv.org/abs/2208.03867), Table 1) | π N partial waves per irrep, ℓ ≤ 2 | which (J, ℓ) in which irrep | moving frames identical; at rest see below |
+| our production files | exported π N operators (Hg, G2g) | the Julia files | byte for byte identical |
+
+- **Identical** means the same list of operators in the same order with the same exact coefficients, so
+  operator numbers in analyses made with OpTion stay valid.
+- **Same space** means the same operators up to a change of basis: mhi uses another algorithm and chooses its
+  own basis, so the rank of our operators, of mhi's, and of both together is compared (all three equal).
+  Before the comparison mhi's spin-3/2 basis is mapped to ours.
+- Bulava et al. at rest: the paper lists (5/2, 2) in H_g and G_2g. These are box-matrix labels that ignore the
+  intrinsic parities (Morningstar et al. 2017); with the parities of N and π the irreps are H_u and G_2u, which
+  is what `PartialWaves` gives.
+- Also checked internally: the fast mode spans the same space with the same counts per shell as the
+  compatibility mode (28/28 cases).
+- Not yet checked against any reference: π Δ operators in moving frames beyond the counts; partial-wave
+  operators exist only at rest.
 
 ## Tests
 
