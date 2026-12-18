@@ -143,7 +143,8 @@ with \code{"J\^{}P"} one of \code{"0-"}, \code{"0+"}, \code{"1-"}, \code{"1+"}, 
 \code{"1/2-"}, \code{"3/2+"}, \code{"3/2-"}. Hadron 1 is the first in the list.
 
 The projection uses $J^P$ only. The name is a label for \code{OperatorForm} and the export
-(variable and field names), so it should be made of letters, digits and \code{\_}; $N\pi$ and
+(variable and field names), so it should be made of letters (Greek too, as in Julia), digits
+and \code{\_}; $N\pi$ and
 $\Lambda\pi$ give the same operators. Hadrons with the same name are numbered in the export
 (\code{pi1\_pi2\_N3\_G1g\_000}).
 
@@ -155,10 +156,12 @@ has no spin $\tfrac32$; Table~\ref{tab:option-names} compares the two.
 \toprule
  & OpTion & DistillIrrep \\
 \midrule
-$0^-$, $0^+$ ($\pi$, $\sigma$) & \code{"P"}, \code{"S"} & \code{\{"pi", "0-"\}}, \code{\{"sigma", "0+"\}} \\
-$1^-$, $1^+$ ($\rho$, $a_1$) & \code{"V"}, \code{"A"} & \code{\{"rho", "1-"\}}, \code{\{"a1", "1+"\}} \\
-$\tfrac12^+$, $\tfrac12^-$ ($N$, $\Lambda$; $N(1535)$) & \code{"N"}, \code{"M"} & \code{\{"N", "1/2+"\}}, \code{\{"Nstar", "1/2-"\}} \\
-$\tfrac32^+$, $\tfrac32^-$ ($\Delta$; $N(1520)$) & -- & \code{\{"Delta", "3/2+"\}}, \code{\{"Dstar", "3/2-"\}} \\
+$0^-$, $0^+$ ($\pi$, $\sigma$) & \code{"P"}, \code{"S"} & \code{\{"$\pi$", "0-"\}}, \code{\{"$\sigma$", "0+"\}} \\
+$1^-$, $1^+$ ($\rho$, $a_1$) & \code{"V"}, \code{"A"} & \code{\{"$\rho$", "1-"\}}, \code{\{"a1", "1+"\}} \\
+$\tfrac12^+$ ($N$, $\Lambda$) & \code{"N"} & \code{\{"N", "1/2+"\}}, \code{\{"$\Lambda$", "1/2+"\}} \\
+$\tfrac12^-$ ($N(1535)$) & \code{"M"} & \code{\{"N1535", "1/2-"\}} \\
+$\tfrac32^+$ ($\Delta$) & -- & \code{\{"$\Delta$", "3/2+"\}} \\
+$\tfrac32^-$ ($N(1520)$) & -- & \code{\{"N1520", "3/2-"\}} \\
 irrep at rest & \code{"H+"}, \code{"G1-"} & \code{"Hg"}, \code{"G1u"} \\
 irrep in a moving frame & \code{"G1"} & \code{"G1"} \\
 momentum cut & \code{MaxMom} $m$ ($|\vec p\,|\le m$) & \code{MaxMomSq} $m^2$ ($|\vec p\,|^2\le m^2$) \\
