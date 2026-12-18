@@ -39,7 +39,7 @@ OpTion \cite{option,optioncode} by Haobo Yan does this in Mathematica, and our $
 operators for the $\Delta(1232)$ were made with it. Two things made it hard to use in a
 production pipeline:
 \begin{enumerate}
-  \item \textbf{Speed.} The 42 $\pi N$ operators of the irrep $H^+$ at rest (hadron momenta up to
+  \item \textbf{Speed.} The 42 $\pi N$ operators of the irrep $H_g$ at rest (hadron momenta up to
         $|\vec p\,|=2$) take 13 minutes. Larger bases, moving frames or three hadrons take
         correspondingly longer, and OpTion has no parallel mode.
   \item \textbf{Reuse.} OpTion returns a \emph{display expression}: a sum of products of
@@ -63,7 +63,7 @@ projection formula) and changes the engineering:
         transition-operator method of mhi \cite{mhi}) solves one small linear-algebra problem
         per momentum orbit;
   \item no NCAlgebra, no global side effects;
-  \item 76 automatic tests, most of them against OpTion's own output.
+  \item 80 automatic tests, most of them against OpTion's own output.
 \end{itemize}
 The result for the case above: 14\,s instead of 783\,s with the same 42 operators, term by
 term; 2.7\,s in fast mode.
@@ -109,7 +109,7 @@ File & Content \\
 \code{examples/piN\_operators.wl} & the $\pi N$ operators of the $\Delta$ production
   (section~\ref{sec:piN}) \\
 \code{examples/output/*.jl} & exported Julia files \\
-\code{tests.wl}, \code{run\_tests.sh} & 76 automatic tests \\
+\code{tests.wl}, \code{run\_tests.sh} & 80 automatic tests \\
 \code{baseline/} & OpTion's own output for 66 cases, the reference of the tests \\
 \code{README.md}, \code{CLAUDE.md} & short manual; notes for further development \\
 \code{docs/} & this tutorial (PDF) \\
@@ -127,26 +127,51 @@ or, without installing,
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}
 Nothing else is needed (Mathematica 13.3 or Wolfram 15.0; OpTion is not loaded). The tests run with
-\code{./run\_tests.sh}; the last line must be \code{76 of 76 tests passed.}
+\code{./run\_tests.sh}; the last line must be \code{80 of 80 tests passed.}
 
 % ============================================================================
 \section{Conventions}
 \subsection{Hadrons}
-A hadron is given by a letter, as in OpTion: \code{"P"} (pseudoscalar, $0^-$), \code{"S"}
-($0^+$), \code{"V"} ($1^-$), \code{"A"} ($1^+$), \code{"N"} ($\tfrac12^+$), \code{"M"}
-($\tfrac12^-$), and, new in DistillIrrep, \code{"D"} ($\tfrac32^+$) and \code{"E"} ($\tfrac32^-$);
-or as \code{\{spin, parity\}}, e.g.\ \code{\{3/2, "+"\}}. So $\pi N$ is \code{\{"N", "P"\}}: hadron 1
-is the nucleon, hadron 2 the pion.
+A hadron is a pair \code{\{name, "J\^{}P"\}}: its name and its spin and intrinsic parity,
+\begin{lstlisting}[style=wl]
+nPi       = {{"N", "1/2+"}, {"pi", "0-"}};                  (* N pi *)
+lambdaPi  = {{"Lambda", "1/2+"}, {"pi", "0-"}};             (* Lambda pi *)
+piDelta   = {{"pi", "0-"}, {"Delta", "3/2+"}};              (* pi Delta *)
+piPiN     = {{"pi", "0-"}, {"pi", "0-"}, {"N", "1/2+"}};    (* pi pi N *)
+\end{lstlisting}
+with \code{"J\^{}P"} one of \code{"0-"}, \code{"0+"}, \code{"1-"}, \code{"1+"}, \code{"1/2+"},
+\code{"1/2-"}, \code{"3/2+"}, \code{"3/2-"}. Hadron 1 is the first in the list.
 
-A letter stands for $J^P$ only, not for a particle: the projection depends on nothing else.
-\code{"N"} serves every $\tfrac12^+$ baryon ($N$, $\Lambda$, $\Sigma$, $\Xi$, \dots), \code{"D"} every
-$\tfrac32^+$ one ($\Delta$, $\Sigma^*$, $\Xi^*$, $\Omega$, \dots), \code{"E"} every $\tfrac32^-$ one
-($N(1520)$, $\Lambda(1520)$, \dots). The name of the particle is given at the export
-(\code{"HadronNames" -> \{"pi", "Omega"\}}).
+The projection uses $J^P$ only. The name is a label for \code{OperatorForm} and the export
+(variable and field names), so it should be made of letters, digits and \code{\_}; $N\pi$ and
+$\Lambda\pi$ give the same operators. Hadrons with the same name are numbered in the export
+(\code{pi1\_pi2\_N3\_G1g\_000}).
+
+OpTion writes a hadron as one letter (\code{"P"} for $0^-$, \code{"N"} for $\tfrac12^+$, \dots) and
+has no spin $\tfrac32$; Table~\ref{tab:option-names} compares the two.
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+ & OpTion & DistillIrrep \\
+\midrule
+$0^-$, $0^+$ ($\pi$, $\sigma$) & \code{"P"}, \code{"S"} & \code{\{"pi", "0-"\}}, \code{\{"sigma", "0+"\}} \\
+$1^-$, $1^+$ ($\rho$, $a_1$) & \code{"V"}, \code{"A"} & \code{\{"rho", "1-"\}}, \code{\{"a1", "1+"\}} \\
+$\tfrac12^+$, $\tfrac12^-$ ($N$, $\Lambda$; $N(1535)$) & \code{"N"}, \code{"M"} & \code{\{"N", "1/2+"\}}, \code{\{"Nstar", "1/2-"\}} \\
+$\tfrac32^+$, $\tfrac32^-$ ($\Delta$; $N(1520)$) & -- & \code{\{"Delta", "3/2+"\}}, \code{\{"Dstar", "3/2-"\}} \\
+irrep at rest & \code{"H+"}, \code{"G1-"} & \code{"Hg"}, \code{"G1u"} \\
+irrep in a moving frame & \code{"G1"} & \code{"G1"} \\
+momentum cut & \code{MaxMom} $m$ ($|\vec p\,|\le m$) & \code{MaxMomSq} $m^2$ ($|\vec p\,|^2\le m^2$) \\
+\bottomrule
+\end{tabular}
+\caption{Input of OpTion and of DistillIrrep. The operators are the same.}
+\label{tab:option-names}
+\end{table}
 
 \subsection{Irreps and frames}
-At rest the irreps carry their parity: \code{"A1+"}, \code{"T1-"}, \code{"G1+"},
-\code{"H+"}, \code{"G2+"}, \dots. In a moving frame the parity is not a good quantum number and
+At rest the irreps carry their parity, $g=+$ (gerade) and $u=-$ (ungerade), as in the lattice
+literature: \code{"A1g"}, \code{"T1u"}, \code{"G1g"}, \code{"Hg"}, \code{"G2u"}, \dots. These names
+are valid variable names, so the export uses them unchanged. In a moving frame the parity is not a good quantum number and
 the irreps are named without it: \code{"A1"}, \code{"E2"}, \code{"G1"}, \code{"K1"}, \dots. The
 total momentum of a moving frame must point along OpTion's axes, e.g.\ \code{\{0,0,1\}},
 \code{\{0,1,1\}}, \code{\{1,1,1\}}, \code{\{1,2,0\}}, \code{\{1,1,2\}}, \code{\{1,2,3\}}; other
@@ -162,8 +187,8 @@ jumps over several shells at once (\code{MaxMom} $=2$ means $|\vec p\,|^2\le4$).
 \subsection{An operator is a term table}
 \code{Operator[<|...|>]} holds three entries:
 \begin{lstlisting}[style=wl]
-Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},     (* letter, spin, parity *)
-  "Irrep" -> {{0, 0, 0}, "H+", 1},                          (* ptot, irrep, row *)
+Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"pi", 0, -1}},     (* name, spin, parity *)
+  "Irrep" -> {{0, 0, 0}, "Hg", 1},                          (* ptot, irrep, row *)
   "Terms" -> <|{{{-1, 0, 0}, 1/2}, {{1, 0, 0}, 0}} -> 1,     (* {p_N, m_N}, {p_pi, 0} *)
                {{{1, 0, 0}, 1/2}, {{-1, 0, 0}, 0}} -> -1, ...|>|>]
 \end{lstlisting}
@@ -176,8 +201,8 @@ coefficient. The order of the terms is OpTion's. \code{OperatorTerms[op]} gives 
 \section{Building operators}
 \subsection{All operators of an irrep: \code{AllOperators}}
 \begin{lstlisting}[style=wl]
-ops = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];     (* ptot, irrep, row, MaxMomSq, hadrons *)
-Length[ops]                                                  (* 42 *)
+ops = AllOperators[{0, 0, 0}, "Hg", 1, 16, nPi];   (* ptot, irrep, row, MaxMomSq, hadrons *)
+Length[ops]                                        (* 42 *)
 \end{lstlisting}
 This is OpTion's \code{TwoHadronOperatorAll} (and \code{NHadronOperatorAll} for three or more
 hadrons). In compatibility mode (the default) every momentum and spin combination is a
@@ -195,15 +220,14 @@ Options:
 \subsection{One projection: \code{ProjectOperator}}
 \begin{lstlisting}[style=wl]
 (* ptot, irrep, row, momenta, hadrons, spin components of the seed *)
-op = ProjectOperator[{0, 0, 0}, "H+", 1, {{-1, 0, 0}, {1, 0, 0}}, {"N", "P"},
-  {1/2, 0}];
+op = ProjectOperator[{0, 0, 0}, "Hg", 1, {{-1, 0, 0}, {1, 0, 0}}, nPi, {1/2, 0}];
 \end{lstlisting}
 This is OpTion's \code{ProjectionOperatorN}: it projects one seed (the momenta and spin
 components of the hadrons).
 
 \subsection{One hadron: \code{OneHadronOperators}}
 \begin{lstlisting}[style=wl]
-OneHadronOperators[{0, 0, 0}, "T1+", 1, 2]                  (* ptot, irrep, row, max. derivatives *)
+OneHadronOperators[{0, 0, 0}, "T1g", 1, 2]                  (* ptot, irrep, row, max. derivatives *)
 \end{lstlisting}
 gives the one-hadron operators with up to two derivatives (OpTion's \code{OneHadronOperatorAll});
 \code{ProjectOneHadron} gives a single one. Derivatives are stored as ordered tuples, so no
@@ -233,7 +257,7 @@ Echo[OperatorTerms[opsH[[1]]], "OperatorTerms[opsH[[1]]] = "];
 In a notebook \code{OperatorForm[op]} shows the operator as native Mathematica output: the sum of
 coefficients times fields in \code{TraditionalForm}, such as
 $N_1^{+1/2}(p_x,p_y,p_z)\,P_2(\dots)$, hadron 1 first, the terms grouped by spin components. It
-is only a view: the operator is not changed. For the $H^+$ operator with $|\vec p\,|^2=9$ (40 terms):
+is only a view: the operator is not changed. For the $H_g$ operator with $|\vec p\,|^2=9$ (40 terms):
 \begin{center}
 \includegraphics[width=\textwidth]{display_form}
 \end{center}
@@ -303,20 +327,19 @@ The row is the momentum index $y$ (sink) or $z$ (source) of the DistillWick stri
 \section{Worked example: the $\pi N$ operators of the $\Delta$ production}\label{sec:piN}
 \code{examples/piN\_operators.wl} builds the operators of the production and checks them:
 \begin{lstlisting}[style=wl]
-opsH  = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];    (* 42 operators *)
-opsG2 = AllOperators[{0, 0, 0}, "G2+", 1, 9, {"N", "P"}];    (* 9 operators *)
+nPi   = {{"N", "1/2+"}, {"pi", "0-"}};
+opsH  = AllOperators[{0, 0, 0}, "Hg", 1, 16, nPi];    (* 42 operators *)
+opsG2 = AllOperators[{0, 0, 0}, "G2g", 1, 9, nPi];    (* 9 operators *)
 
 (* production format, first 5 and first 2 operators *)
 WriteJulia[FileNameJoin[{outDir, "piN_operators.jl"}], Take[opsH, 5]];
 WriteJulia[FileNameJoin[{outDir, "piN_operators_G2g_000.jl"}], Take[opsG2, 2]];
 
 (* vector format: N_pi_Hg_000 and N_pi_G2g_000 *)
-WriteJulia[FileNameJoin[{outDir, "N_pi_Hg_000.jl"}], Take[opsH, 5],
-  "Format" -> "Vector", "HadronNames" -> {"N", "pi"}];
-WriteJulia[FileNameJoin[{outDir, "N_pi_G2g_000.jl"}], Take[opsG2, 2],
-  "Format" -> "Vector", "HadronNames" -> {"N", "pi"}];
+WriteJulia[FileNameJoin[{outDir, "N_pi_Hg_000.jl"}], Take[opsH, 5], "Format" -> "Vector"];
+WriteJulia[FileNameJoin[{outDir, "N_pi_G2g_000.jl"}], Take[opsG2, 2], "Format" -> "Vector"];
 \end{lstlisting}
-The five $H^+$ operators have $|\vec p\,|^2 = 1, 2, 2, 3, 4$. The script compares the
+The five $H_g$ operators have $|\vec p\,|^2 = 1, 2, 2, 3, 4$. The script compares the
 production-format files with \code{../MMA\_Delta1232/} (apart from the first comment line) and prints
 \code{identical to production} for both. The whole script takes about 30\,s.
 
@@ -332,11 +355,10 @@ oper000 = [make_operator(MOM_N, "Hg$k", ops.mom_N[k], ops.spin_N[k], ops.factor[
 \section{Spin $\tfrac32$: $\pi\Delta$}\label{sec:spin32}
 OpTion has no spin-$\tfrac32$ hadrons. In DistillIrrep they need nothing new: the projection
 formula, the lattice Wigner $D$ of spin $\tfrac32$, the double cover, the fast mode and the export
-were already general; only the letters \code{"D"}, \code{"E"} were added. For example
+were already general; only the $J^P$ values \code{"3/2+"}, \code{"3/2-"} were added. For example
 \begin{lstlisting}[style=wl]
-opsPiDelta = AllOperators[{0, 0, 0}, "H-", 1, 4, {"P", "D"}];       (* pi Delta at rest *)
-WriteJulia["pi_Delta_Hu_000.jl", opsPiDelta, "Format" -> "Vector",
-  "HadronNames" -> {"pi", "Delta"}];                                  (* spin_Delta: 32, 12, ... *)
+opsPiDelta = AllOperators[{0, 0, 0}, "Hu", 1, 4, piDelta];          (* pi Delta at rest *)
+WriteJulia["pi_Delta_Hu_000.jl", opsPiDelta, "Format" -> "Vector"];  (* spin_Delta: 32, 12, ... *)
 \end{lstlisting}
 The vector format writes the $\Delta$ components as \code{32}, \code{12}, \code{-12}, \code{-32}.
 
@@ -358,26 +380,26 @@ All three agree. At rest, $|\vec p\,|^2\le4$ (operators per shell $|\vec p\,|^2 
 \toprule
 Irrep & 0 & 1 & 2 & 3 & 4 \\
 \midrule
-$G_1^\pm$, $G_2^\pm$ & 0 & 1 & 2 & 1 & 1 \\
-$H^+$ & 0 & 2 & 4 & 3 & 2 \\
-$H^-$ & 1 & 2 & 4 & 3 & 2 \\
+$G_{1g,u}$, $G_{2g,u}$ & 0 & 1 & 2 & 1 & 1 \\
+$H_g$ & 0 & 2 & 4 & 3 & 2 \\
+$H_u$ & 1 & 2 & 4 & 3 & 2 \\
 \bottomrule
 \end{tabular}
 \end{center}
-At $|\vec p\,|^2=0$ only $H^-$ appears, as it must ($0^-\otimes\tfrac32^+ = \tfrac32^-$); at
+At $|\vec p\,|^2=0$ only $H_u$ appears, as it must ($0^-\otimes\tfrac32^+ = \tfrac32^-$); at
 $|\vec p\,|^2=1$ the dimensions add up to $24 = 6$ directions $\times$ 4 components. In the moving frame
 $\vec P=(0,0,1)$ both mhi and DistillIrrep give one $G_1$ and one $G_2$ for $\{|\vec p_\pi|^2,|\vec p_\Delta|^2\}
 =\{0,1\}$ and $\{1,0\}$, and four of each for $\{1,2\}$ and $\{2,1\}$. A single $\Delta$ at rest is
-$H^+$, once. These numbers are automatic tests.
+$H_g$, once. These numbers are automatic tests.
 
 \paragraph{Operator by operator against mhi.} Counts can agree by chance; operators cannot. mhi
 also gives its operators, so they were compared one by one. The 96 group elements of the two
 programs were matched one to one (same $3\times3$ rotation, same SU(2) matrix), and a
 $4\times4$ unitary matrix $U$ (up to a scale) was found with
-$D^{\rm mhi}_{H^+}(g)\,U = U\,D^{3/2}(g)^*$ for all $g$: the two spin-$\tfrac32$ conventions differ only
+$D^{\rm mhi}_{H_g}(g)\,U = U\,D^{3/2}(g)^*$ for all $g$: the two spin-$\tfrac32$ conventions differ only
 by this change of basis. In the common basis, at rest with $|\vec p\,|^2 = 1$ and $2$, our operators
-and mhi's span the same space for all six irreps and all rows ($G_1^\pm$, $G_2^\pm$: 2 and 4
-dimensions; $H^\pm$: 8 and 16), without complex conjugation or a change of rows. The same span,
+and mhi's span the same space for all six irreps and all rows ($G_{1g,u}$, $G_{2g,u}$: 2 and 4
+dimensions; $H_{g,u}$: 8 and 16), without complex conjugation or a change of rows. The same span,
 not the same basis: each program may choose any basis inside it. As a control, irreps paired
 wrongly on purpose are found different. The test \code{spin32-pi-delta-mhi-span} keeps mhi's
 basis for $|\vec p\,|^2 = 1$ (file \code{baseline/mhi\_pidelta\_p1.wl}) and repeats the comparison
@@ -410,7 +432,7 @@ $-\tfrac32$ & $-C\gamma_-\,(2)$ \\
 $\gamma_-=(\gamma_1+i\gamma_2)/2$; $C\gamma_\pm$ has half the norm of $C\gamma_3$, so these are the
 Clebsch--Gordan coefficients $\sqrt{1/3}$, $\sqrt{2/3}$). The $\Delta$ of the production, \code{Cgp} with Dirac index 1, is
 exactly $m=+\tfrac32$, with the same phase; so the $\Delta$ two-point function and
-$\pi N\to\Delta$ ($H^+$, row 1) agree with the package. A $\pi\Delta$ operator needs all four
+$\pi N\to\Delta$ ($H_g$, row 1) agree with the package. A $\pi\Delta$ operator needs all four
 components, built as in the table, which the contraction code does not compute yet.
 
 The same construction (Dirac--Pauli basis, components $S_z=\tfrac32,\dots,-\tfrac32$ of the
@@ -447,10 +469,8 @@ Argument & Meaning \\
 \code{ptot} & the integer vector $\boldsymbol d$, along one of the package's axes:
   \code{\{0,0,0\}}, \code{\{0,0,z\}}, \code{\{0,y,y\}}, \code{\{x,x,x\}}, \code{\{x,y,0\}},
   \code{\{x,x,z\}}, \code{\{x,y,z\}} (positive entries). Otherwise a message and \code{\$Failed}. \\
-\code{\{h1, h2\}} & the two hadrons, as for \code{AllOperators}: a letter for $J^P$
-  (\code{"P"} $0^-$, \code{"S"} $0^+$, \code{"V"} $1^-$, \code{"A"} $1^+$, \code{"N"} $\tfrac12^+$,
-  \code{"M"} $\tfrac12^-$, \code{"D"} $\tfrac32^+$, \code{"E"} $\tfrac32^-$) or a pair
-  \code{\{s, parity\}}. Spin and intrinsic parity are all that matter. \\
+\code{\{h1, h2\}} & the two hadrons, as for \code{AllOperators}: pairs \code{\{name, "J\^{}P"\}}, e.g.\
+  \code{\{"N", "1/2+"\}}. Spin and intrinsic parity are all that matter. \\
 \code{lmax} & largest orbital angular momentum $\ell$ (a non-negative integer). $J$ has no
   upper limit. \\
 \bottomrule
@@ -463,17 +483,17 @@ The result is computed in well under a second; no subkernels are started.
 \subsubsection{An example}
 $\pi N$ at rest, $\ell\le3$ (output re-indented):
 \begin{lstlisting}[style=wl]
-PartialWaves[{0, 0, 0}, {"N", "P"}, 3]
+PartialWaves[{0, 0, 0}, nPi, 3]
 
-<|"G1+" -> <|"Dimension" -> 2,
+<|"G1g" -> <|"Dimension" -> 2,
              "Waves" -> <|{1/2, 1, 1/2} -> 1, {7/2, 3, 1/2} -> 1|>|>,
-  "G1-" -> <|"Dimension" -> 2, "Waves" -> <|{1/2, 0, 1/2} -> 1|>|>,
-  "G2+" -> <|"Dimension" -> 2,
+  "G1u" -> <|"Dimension" -> 2, "Waves" -> <|{1/2, 0, 1/2} -> 1|>|>,
+  "G2g" -> <|"Dimension" -> 2,
              "Waves" -> <|{5/2, 3, 1/2} -> 1, {7/2, 3, 1/2} -> 1|>|>,
-  "G2-" -> <|"Dimension" -> 2, "Waves" -> <|{5/2, 2, 1/2} -> 1|>|>,
-  "H+"  -> <|"Dimension" -> 4,
+  "G2u" -> <|"Dimension" -> 2, "Waves" -> <|{5/2, 2, 1/2} -> 1|>|>,
+  "Hg"  -> <|"Dimension" -> 4,
              "Waves" -> <|{3/2, 1, 1/2} -> 1, {5/2, 3, 1/2} -> 1, {7/2, 3, 1/2} -> 1|>|>,
-  "H-"  -> <|"Dimension" -> 4,
+  "Hu"  -> <|"Dimension" -> 4,
              "Waves" -> <|{3/2, 2, 1/2} -> 1, {5/2, 2, 1/2} -> 1|>|>|>
 \end{lstlisting}
 The result is an \code{Association} with one entry per irrep. Every entry is again an
@@ -483,8 +503,8 @@ The result is an \code{Association} with one entry per irrep. Every entry is aga
 The irrep names are the package's, the same as in \code{AllOperators}, so an entry can be
 passed on directly to build the operators of that irrep.
 \begin{itemize}
-  \item At rest ($O_h$) the parity is the last character: \code{"H+"} is $H_g$, \code{"G1-"} is
-        $G_{1u}$.
+  \item At rest ($O_h$) the parity is the last character, $g$ or $u$: \code{"Hg"} is $H_g$,
+        \code{"G1u"} is $G_{1u}$.
   \item In moving frames there is no parity label; the improper elements (rotation times parity)
         are part of the little group and are already in the irrep.
   \item Only irreps that contain at least one wave are listed. An irrep that is missing (here the
@@ -499,7 +519,7 @@ Names in the literature differ in some groups:
 \toprule
 $\boldsymbol d$ & package & Bulava et al.\ \cite{bulava2022}, Morningstar et al.\ \cite{morningstar2017} \\
 \midrule
-$(0,0,0)$ & \code{G1+}, \code{G2-}, \code{H+}, \dots & $G_{1g}$, $G_{2u}$, $H_g$, \dots \\
+$(0,0,0)$ & \code{G1g}, \code{G2u}, \code{Hg}, \dots & $G_{1g}$, $G_{2u}$, $H_g$, \dots \\
 $(0,0,n)$ & \code{G1}, \code{G2} & $G_1$, $G_2$ \\
 $(0,n,n)$ & \code{G1} & $G$ \\
 $(n,n,n)$ & \code{G1}, \code{K1}, \code{K2} & $G$, $F_1$, $F_2$ \\
@@ -538,7 +558,7 @@ In the quantization condition the block of $\Lambda$ has $n$ rows and columns fo
 At rest $n\le1$ for small $J$; in moving frames $n=2,3,\dots$ is common because $J$ splits into
 the few irreps of a smaller group:
 \begin{lstlisting}[style=wl]
-PartialWaves[{0, 1, 1}, {"N", "P"}, 3]
+PartialWaves[{0, 1, 1}, nPi, 3]
 (* <|"G1" -> <|"Dimension" -> 2, "Waves" -> <|{1/2, 0, 1/2} -> 1, {1/2, 1, 1/2} -> 1,
        {3/2, 1, 1/2} -> 2, {3/2, 2, 1/2} -> 2, {5/2, 2, 1/2} -> 3,
        {5/2, 3, 1/2} -> 3, {7/2, 3, 1/2} -> 4|>|>|> *)
@@ -559,18 +579,18 @@ $\rho\pi$ in five frames.
 \subsection{Reading the table}
 \begin{itemize}
   \item \textbf{$\Delta(1232)$} is the wave $(\tfrac32,1)$ of $\pi N$. At rest it is in
-        \code{"H+"}; up to $\ell=2$ nothing else is there, the first other waves are the F waves
+        \code{"Hg"}; up to $\ell=2$ nothing else is there, the first other waves are the F waves
         $(\tfrac52,3)$, $(\tfrac72,3)$. So the $H_g$ levels give the P-wave phase shift with only
         an $\ell=3$ contamination.
-  \item \textbf{Roper} ($J^P=\tfrac12^+$) is $(\tfrac12,1)$, in \code{"G1+"} with $(\tfrac72,3)$.
+  \item \textbf{Roper} ($J^P=\tfrac12^+$) is $(\tfrac12,1)$, in \code{"G1g"} with $(\tfrac72,3)$.
   \item \textbf{Moving frames}: S, P, D and F waves are all in \code{"G1"}; the levels there must
         be fitted together with all these waves (or with the higher ones assumed small).
-  \item \textbf{One irrep only}: \code{PartialWaves[\{0,0,0\}, \{"N","P"\}, 3]["H+"]}.
+  \item \textbf{One irrep only}: \code{PartialWaves[\{0,0,0\}, nPi, 3]["Hg"]}.
   \item \textbf{One wave only}: which irreps contain $(\tfrac52,2)$?
 \begin{lstlisting}[style=wl]
-pw = PartialWaves[{0, 0, 0}, {"N", "P"}, 3];
+pw = PartialWaves[{0, 0, 0}, nPi, 3];
 Select[pw, Function[entry, KeyExistsQ[entry["Waves"], {5/2, 2, 1/2}]]]
-(* -> the entries "G2-" and "H-" *)
+(* -> the entries "G2u" and "Hu" *)
 \end{lstlisting}
 \end{itemize}
 
@@ -616,7 +636,7 @@ which must swap $+$ and $-$; the sum rule for $\pi\Delta$ and $\rho\pi$.
 \begin{itemize}
   \item Two hadrons only.
   \item The symmetry of identical hadrons is not imposed: for $\pi\pi$ with $I=2$ only even
-        $\ell$ survive, but \code{PartialWaves[...,\{"P","P"\},...]} lists odd $\ell$ as well.
+        $\ell$ survive, but \code{PartialWaves[...,\{\{"pi","0-"\},\{"pi","0-"\}\},...]} lists odd $\ell$ as well.
   \item Moving frames only along the package's axes.
 \end{itemize}
 
@@ -636,11 +656,11 @@ O^{\Lambda r}=\sum_{m_J} S^{J\Lambda}_{r m_J}\,O^{J m_J}_{\ell S}
 with the subduction coefficients $S^{J\Lambda}$ of \code{SubductionMatrix}.
 \begin{lstlisting}[style=wl]
 (* P and F wave of N pi in H+ on the shell (0,1,1) *)
-pWave = PartialWaveOperator["H+", 1, {0, 1, 1}, {3/2, 1, 1/2}, {"N", "P"}];
-fWave = PartialWaveOperator["H+", 1, {0, 1, 1}, {5/2, 3, 1/2}, {"N", "P"}];
+pWave = PartialWaveOperator["Hg", 1, {0, 1, 1}, {3/2, 1, 1/2}, nPi];
+fWave = PartialWaveOperator["Hg", 1, {0, 1, 1}, {5/2, 3, 1/2}, nPi];
 
 (* their coefficients in the two operators of AllOperators on that shell *)
-basis = Select[AllOperators[{0, 0, 0}, "H+", 1, 2, {"N", "P"}],
+basis = Select[AllOperators[{0, 0, 0}, "Hg", 1, 2, nPi],
   Function[op, AllTrue[Keys[OperatorTerms[op]],
     Function[k, k[[1, 1]] . k[[1, 1]] === 2]]]];
 ExpandInBasis[pWave, basis]    (* {2/3, -1/3} *)
@@ -674,7 +694,7 @@ Same machine (Apple M4 Max, 14 subkernels), same operators:
 \toprule
 Case & Seconds & Speed-up \\
 \midrule
-\multicolumn{3}{@{}l}{$\pi N$, $H^+$, $\vec P=0$, $|\vec p\,|\le 2$ (42 operators)} \\
+\multicolumn{3}{@{}l}{$\pi N$, $H_g$, $\vec P=0$, $|\vec p\,|\le 2$ (42 operators)} \\
 \quad OpTion \code{TwoHadronOperatorAll} & 783 & 1 \\
 \quad DistillIrrep, compatible, serial & 114 & 7 \\
 \quad DistillIrrep, compatible, parallel & 14 & 56 \\
@@ -692,10 +712,10 @@ The compatible results are identical to OpTion's, term by term. Even serially, D
 faster: OpTion accumulates every projection as a symbolic expression of display objects and simplifies
 it, while DistillIrrep adds coefficients in a table and simplifies each coefficient once. All 28
 two- and $N$-hadron cases of the baseline together take about 40\,s with DistillIrrep in parallel; with
-OpTion the $H^+$ case alone takes 783\,s.
+OpTion the $H_g$ case alone takes 783\,s.
 
 \subsection{Reuse: what the output looks like}
-OpTion's first $H^+$ operator, as it is returned (\code{InputForm}, first two terms):
+OpTion's first $H_g$ operator, as it is returned (\code{InputForm}, first two terms):
 \begin{lstlisting}[style=wl]
 "\!\(\*SubscriptBox[\(P\), \(2\)]\)"[Subscript["e", "x"]]*
   Subscript["\!\(\*SubscriptBox[\(N\), \(1\)]\)", 1/2][-Subscript["e", "x"]] -
@@ -724,7 +744,7 @@ Parallel & no & yes, identical results \\
 Basis choice & projection, one seed at a time & same, or fast mode (one orbit at a time) \\
 Hadron spins & $0$, $\tfrac12$, $1$ & $0$, $\tfrac12$, $1$, $\tfrac32$ \\
 Momentum cut & $|\vec p\,|\le$ \code{MaxMom} & $|\vec p\,|^2\le$ \code{MaxMomSq} \\
-Tests & notebooks & 76 automatic tests, OpTion's output as reference \\
+Tests & notebooks & 80 automatic tests, OpTion's output as reference \\
 Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{"General"}) \\
 \bottomrule
 \end{tabularx}

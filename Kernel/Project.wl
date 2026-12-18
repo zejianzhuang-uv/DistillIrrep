@@ -18,19 +18,19 @@ BeginPackage["DistillIrrep`"];
 
 ProjectOperator::usage = "ProjectOperator[ptot, irrep, row, moms, hadrons, spins] " <>
   "projects the product of hadrons with momenta moms and spin components spins onto " <>
-  "row `row` of the irrep of the little group of ptot. hadrons: names \"P\", \"S\", " <>
-  "\"V\", \"A\", \"N\", \"M\" or {s, parity} pairs. At ptot = {0,0,0} the irrep " <>
-  "carries its parity (\"H+\"). Gives an Operator, normalised as OpTion.";
-HadronSpec::usage = "HadronSpec[hadron] gives {letter, s, eta} for a hadron name or a " <>
-  "{s, parity} pair.";
+  "row `row` of the irrep of the little group of ptot. hadrons: {name, J^P} pairs " <>
+  "such as {\"N\", \"1/2+\"} or {\"pi\", \"0-\"}; the name is only a label. At " <>
+  "ptot = {0,0,0} the irrep carries its parity, g = + and u = - (\"Hg\"). Gives an Operator, normalised as OpTion.";
+HadronSpec::usage = "HadronSpec[{name, jp}] gives {name, s, eta} for a hadron such as " <>
+  "{\"Lambda\", \"1/2+\"} or {\"pi\", \"0-\"}.";
 
 DistillIrrep::cover = "Irrep `1` does not match the spins `2`: an odd number of " <>
   "half-integer spins needs a spinorial irrep (G1, G2, H, K, K1, K2), otherwise a " <>
   "single-valued one.";
 DistillIrrep::ptot = "The momenta `1` do not add up to the total momentum `2`.";
 DistillIrrep::length = "moms, hadrons and spins must have the same length.";
-DistillIrrep::hadron = "Unknown hadron `1`. Use \"P\", \"S\", \"V\", \"A\", \"N\", " <>
-  "\"M\", \"D\", \"E\" or a pair {s, parity} with s = 0, 1/2, 1, 3/2.";
+DistillIrrep::hadron = "Unknown hadron `1`. Use {name, J^P} with J^P one of " <>
+  "\"0-\", \"0+\", \"1-\", \"1+\", \"1/2+\", \"1/2-\", \"3/2+\", \"3/2-\".";
 DistillIrrep::spin = "Spin component `1` is not allowed for spin `2`.";
 DistillIrrep::row = "Row `1` does not exist in the irrep `2` (dimension `3`).";
 
@@ -41,24 +41,23 @@ Begin["`Private`"];
 (*  Hadrons                                                                   *)
 (* -------------------------------------------------------------------------- *)
 
-(* OpTion's ParToSpinParity: letter -> {s, eta}; D and E (spin 3/2) are not in *)
-(* OpTion. A letter stands for J^P only (N for every 1/2+ baryon, D for every    *)
-(* 3/2+ one: Delta, Sigma*, Xi*, Omega); names are given at the export          *)
-hadronTable = <|"P" -> {0, -1}, "S" -> {0, 1}, "V" -> {1, -1}, "A" -> {1, 1},
-  "N" -> {1/2, 1}, "M" -> {1/2, -1}, "D" -> {3/2, 1}, "E" -> {3/2, -1}|>;
+(* A hadron is {name, "J^P"}, e.g. {"Lambda", "1/2+"} or {"pi", "0-"}. The name is  *)
+(* only a label for display and export; the projection uses J and P alone, so     *)
+(* N pi and Lambda pi give the same operators.                                    *)
+spinParityTable = <|"0-" -> {0, -1}, "0+" -> {0, 1}, "1-" -> {1, -1}, "1+" -> {1, 1},
+  "1/2+" -> {1/2, 1}, "1/2-" -> {1/2, -1}, "3/2+" -> {3/2, 1}, "3/2-" -> {3/2, -1}|>;
 
-parityNumber[p_] := Switch[p, "+", 1, "-", -1, 1, 1, -1, -1, _, None];
+(* OpTion's letter for each J^P, used only inside the projection: in compatibility  *)
+(* mode OpTion's display symbols are rebuilt (Factor picks the overall sign by the *)
+(* order of the symbols), so the internal fields carry OpTion's letters            *)
+optionLetterTable = <|{0, -1} -> "P", {0, 1} -> "S", {1, -1} -> "V", {1, 1} -> "A",
+  {1/2, 1} -> "N", {1/2, -1} -> "M", {3/2, 1} -> "D", {3/2, -1} -> "E"|>;
 
-HadronSpec[name_String] := If[KeyExistsQ[hadronTable, name],
-  Join[{name}, hadronTable[name]],
-  Message[DistillIrrep::hadron, name]; $Failed];
+optionLetter[spec_List] := optionLetterTable[spec[[{2, 3}]]];
 
-HadronSpec[{s_, parity_}] := Module[{eta, letter},
-  eta = parityNumber[parity];
-  letter = SelectFirst[Keys[hadronTable], Function[k, hadronTable[k] === {s, eta}]];
-  If[MissingQ[letter], Message[DistillIrrep::hadron, {s, parity}]; Return[$Failed]];
-  {letter, s, eta}
-];
+HadronSpec[{name_String, jp_String}] := If[KeyExistsQ[spinParityTable, jp],
+  Join[{name}, spinParityTable[jp]],
+  Message[DistillIrrep::hadron, {name, jp}]; $Failed];
 
 HadronSpec[other_] := (Message[DistillIrrep::hadron, other]; $Failed);
 
@@ -73,8 +72,8 @@ spinorialIrreps = {"G1", "G2", "H", "K", "K1", "K2"};
 splitIrrep[group_String, irrep_String] := Module[{last},
   If[! MemberQ[{"Oh", "OhD"}, group], Return[{irrep, 1}]];
   last = StringTake[irrep, -1];
-  If[! MemberQ[{"+", "-"}, last], Return[{irrep, None}]];
-  {StringDrop[irrep, -1], If[last === "+", 1, -1]}
+  If[! MemberQ[{"g", "u"}, last], Return[{irrep, None}]];
+  {StringDrop[irrep, -1], If[last === "g", 1, -1]}
 ];
 
 (* everything ProjectOperator needs, or $Failed (with a message) *)
@@ -133,7 +132,7 @@ rawProjection[setup_Association, row_, moms_, spins_] := Module[
       s = specs[[k, 2]];
       singleOpe = 0;
       Do[
-        singleOpe += field[k, specs[[k, 1]], s, mp][rotation . moms[[k]]] *
+        singleOpe += field[k, optionLetter[specs[[k]]], s, mp][rotation . moms[[k]]] *
           Conjugate[WignerDLattice[s, mp, spins[[k]], i, setup["WignerDouble"]]],
         {mp, -s, s}];
       singleMul = singleMul singleOpe,
@@ -148,7 +147,7 @@ rawProjection[setup_Association, row_, moms_, spins_] := Module[
       s = specs[[k, 2]];
       singleOpe = 0;
       Do[
-        singleOpe += specs[[k, 3]] field[k, specs[[k, 1]], s, mp][-rotation . moms[[k]]] *
+        singleOpe += specs[[k, 3]] field[k, optionLetter[specs[[k]]], s, mp][-rotation . moms[[k]]] *
           Conjugate[WignerDLattice[s, mp, spins[[k]], i, setup["WignerDouble"]]],
         {mp, -s, s}];
       singleMul = singleMul singleOpe,

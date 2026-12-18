@@ -19,6 +19,27 @@ mmaDir      = FileNameJoin[{baselineDir, "production"}];
 Get[FileNameJoin[{baselineDir, "inputs.wl"}], CharacterEncoding -> "UTF8"];
 Get[FileNameJoin[{testDir, "DistillIrrep.wl"}], CharacterEncoding -> "UTF8"];
 
+(* OpTion's names -> DistillIrrep's: hadron letter -> {name, J^P}, irrep "Hg" -> "Hg". *)
+(* The baseline files keep OpTion's names; the comparisons are on the operators.     *)
+optionHadronTable = <|"N" -> {"N", "1/2+"}, "M" -> {"Nstar", "1/2-"},
+  "P" -> {"pi", "0-"}, "S" -> {"sigma", "0+"}, "V" -> {"rho", "1-"},
+  "A" -> {"a1", "1+"}, "D" -> {"Delta", "3/2+"}, "E" -> {"Dstar", "3/2-"}|>;
+oursHadron[letter_String] := optionHadronTable[letter];
+oursIrrep[irrep_String] := Which[
+  StringEndsQ[irrep, "+"], StringDrop[irrep, -1] <> "g",
+  StringEndsQ[irrep, "-"], StringDrop[irrep, -1] <> "u",
+  True, irrep];
+
+(* hadron lists used in the tests *)
+delta = {{"Delta", "3/2+"}};
+deltaPi = {{"Delta", "3/2+"}, {"pi", "0-"}};
+nPi = {{"N", "1/2+"}, {"pi", "0-"}};
+nSigma = {{"N", "1/2+"}, {"sigma", "0+"}};
+piDelta = {{"pi", "0-"}, {"Delta", "3/2+"}};
+piPi = {{"pi", "0-"}, {"pi", "0-"}};
+piPiPi = {{"pi", "0-"}, {"pi", "0-"}, {"pi", "0-"}};
+rhoPi = {{"rho", "1-"}, {"pi", "0-"}};
+
 (* group data dumped from OpTion (Task 0) *)
 groupData = Quiet[Get[FileNameJoin[{dataDir, "groupdata.wl"}]]];
 
@@ -301,30 +322,35 @@ addTest[VerificationTest[
 (*  Task 3: operator data and the general projection                          *)
 (* -------------------------------------------------------------------------- *)
 
+(* OpTion's ProjectionOperatorN arguments -> ProjectOperator arguments *)
+singleArgs[args_List] := {args[[1]], oursIrrep[args[[2]]], args[[3]], args[[4]],
+  Table[oursHadron[h], {h, args[[5]]}], args[[6]]};
+
 (* the 20 random single projections of the baseline *)
 addTest[VerificationTest[
   Module[{records},
     records = Get[FileNameJoin[{dataDir, "single.wl"}]];
     Table[
-      r["Name"] -> SameOperatorQ[Apply[ProjectOperator, r["Args"]], r["Terms"]],
+      r["Name"] -> SameOperatorQ[Apply[ProjectOperator, singleArgs[r["Args"]]],
+        r["Terms"]],
       {r, records}]],
   Table[("single_" <> ToString[k]) -> True, {k, 20}],
   TestID -> "project-vs-baseline-single"]];
 
 addTest[VerificationTest[
-  OperatorTerms[ProjectOperator[{0, 0, 0}, "H+", 1, {{-1, 0, 0}, {1, 0, 0}}, {"N", "P"},
+  OperatorTerms[ProjectOperator[{0, 0, 0}, "Hg", 1, {{-1, 0, 0}, {1, 0, 0}}, nPi,
     {1/2, 0}]],
   baselineRecord["two_000_H+_1_4_N_P"]["Terms"][[1]],
   TestID -> "project-Hplus-first-operator"]];
 
 addTest[VerificationTest[
-  ProjectOperator[{0, 0, 0}, "H", 1, {{-1, 0, 0}, {1, 0, 0}}, {"N", "P"}, {1/2, 0}],
+  ProjectOperator[{0, 0, 0}, "H", 1, {{-1, 0, 0}, {1, 0, 0}}, nPi, {1/2, 0}],
   $Failed,
   {DistillIrrep::irrep},
   TestID -> "project-irrep-without-parity"]];
 
 addTest[VerificationTest[
-  ProjectOperator[{0, 0, 0}, "T1+", 1, {{-1, 0, 0}, {1, 0, 0}}, {"N", "P"}, {1/2, 0}],
+  ProjectOperator[{0, 0, 0}, "T1g", 1, {{-1, 0, 0}, {1, 0, 0}}, nPi, {1/2, 0}],
   $Failed,
   {DistillIrrep::cover},
   TestID -> "project-cover-mismatch"]];
@@ -348,9 +374,9 @@ addTest[VerificationTest[
       proportionalTermsQ[reproject[op, args[[1]], args[[2]], args[[3]], args[[5]]],
         OperatorTerms[op]]],
     {args, {
-      {{0, 0, 0}, "H+", 1, {{-1, 0, -1}, {1, 0, 1}}, {"N", "P"}, {-1/2, 0}},
-      {{0, 0, 1}, "G1", 2, {{1, 0, 0}, {-1, 0, 1}}, {"N", "P"}, {1/2, 0}},
-      {{1, 1, 1}, "E2", 1, {{1, 0, 0}, {0, 1, 1}}, {"P", "P"}, {0, 0}}}}],
+      {{0, 0, 0}, "Hg", 1, {{-1, 0, -1}, {1, 0, 1}}, nPi, {-1/2, 0}},
+      {{0, 0, 1}, "G1", 2, {{1, 0, 0}, {-1, 0, 1}}, nPi, {1/2, 0}},
+      {{1, 1, 1}, "E2", 1, {{1, 0, 0}, {0, 1, 1}}, piPi, {0, 0}}}}],
   {True, True, True},
   TestID -> "project-idempotent"]];
 
@@ -364,8 +390,10 @@ allOperatorsArgs[record_] := Module[{args},
   args = record["Args"];
   (* OpTion's MaxMom bounds |p|; DistillIrrep's MaxMomSq bounds |p|^2 *)
   If[record["Function"] === "TwoHadronOperatorAll",
-    {args[[1]], args[[2]], args[[3]], args[[4]]^2, {args[[5]], args[[6]]}},
-    {args[[1]], args[[2]], args[[3]], args[[4]]^2, args[[5]]}]
+    {args[[1]], oursIrrep[args[[2]]], args[[3]], args[[4]]^2,
+      {oursHadron[args[[5]]], oursHadron[args[[6]]]}},
+    {args[[1]], oursIrrep[args[[2]]], args[[3]], args[[4]]^2,
+      Table[oursHadron[h], {h, args[[5]]}]}]
 ];
 
 (* same number of operators, same order, each operator the same *)
@@ -388,14 +416,14 @@ addTest[VerificationTest[
 
 addTest[VerificationTest[
   Module[{serial, parallel},
-    serial = AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> False];
-    parallel = AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> True];
+    serial = AllOperators[{0, 0, 1}, "E2", 1, 4, piPi, "Parallel" -> False];
+    parallel = AllOperators[{0, 0, 1}, "E2", 1, 4, piPi, "Parallel" -> True];
     {Length[serial], serial === parallel}],
   {4, True},
   TestID -> "all-parallel-same"]];
 
 addTest[VerificationTest[
-  AllOperators[{1, 2, 3}, "K", 1, 4, {"N", "P"}],
+  AllOperators[{1, 2, 3}, "K", 1, 4, nPi],
   {},
   TestID -> "all-empty-channel"]];
 
@@ -415,8 +443,8 @@ addTest[VerificationTest[
 
 (* baseline term tables as N pi operators *)
 nPiOperators[name_String, irrep_String] := Table[
-  Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}}, "Irrep" -> {{0, 0, 0}, irrep, 1},
-    "Terms" -> table|>],
+  Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"pi", 0, -1}},
+    "Irrep" -> {{0, 0, 0}, irrep, 1}, "Terms" -> table|>],
   {table, baselineRecord[name]["Terms"]}];
 
 (* Julia number expression (as written by the export) -> Wolfram number.        *)
@@ -465,12 +493,12 @@ juliaFactors[text_String, k_Integer] := Module[{line, items},
 ];
 
 addTest[VerificationTest[
-  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 5]],
+  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 5]],
   ReadString[FileNameJoin[{mmaDir, "piN_operators.jl"}]],
   TestID -> "export-compatible-Hplus"]];
 
 addTest[VerificationTest[
-  JuliaString[Take[nPiOperators["two_000_G2+_1_3_N_P", "G2+"], 2]],
+  JuliaString[Take[nPiOperators["two_000_G2+_1_3_N_P", "G2g"], 2]],
   ReadString[FileNameJoin[{mmaDir, "piN_operators_G2g_000.jl"}]],
   TestID -> "export-compatible-G2plus"]];
 
@@ -485,7 +513,7 @@ addTest[VerificationTest[
   TestID -> "export-empty"]];
 
 addTest[VerificationTest[
-  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 1], "Format" -> "General",
+  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 1], "Format" -> "General",
     "HadronNames" -> {"N", "pi"}],
   StringJoin[
     "mom_N_1 = NTuple{3,Int}[(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0)]\n",
@@ -503,13 +531,13 @@ addTest[VerificationTest[
 addTest[VerificationTest[
   Module[{ops, synthetic, all},
     ops = Join[
-      Table[Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},
+      Table[Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"pi", 0, -1}},
         "Irrep" -> {{1, 1, 1}, "K1", 1}, "Terms" -> t|>],
         {t, baselineRecord["two_111_K1_N_P"]["Terms"]}],
-      Table[Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},
+      Table[Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"pi", 0, -1}},
         "Irrep" -> {{1, 1, 2}, "K1", 1}, "Terms" -> t|>],
         {t, baselineRecord["two_112_K1_N_P"]["Terms"]}]];
-    synthetic = Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},
+    synthetic = Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"pi", 0, -1}},
       "Irrep" -> {{1, 2, 0}, "K1", 1},
       "Terms" -> <|{{{1, 2, 0}, 1/2}, {{0, 0, 0}, 0}} -> Cos[ArcTan[1/2]],
         {{{1, 2, 0}, -1/2}, {{0, 0, 0}, 0}} -> (1 + I) - Sqrt[2] + I Sin[ArcTan[2]]|>|>];
@@ -540,7 +568,7 @@ addTest[VerificationTest[
     Table[
       Module[{args, mine},
         args = record["Args"];
-        mine = OneHadronOperators[args[[1]], args[[2]], args[[3]], args[[4]]];
+        mine = OneHadronOperators[args[[1]], oursIrrep[args[[2]]], args[[3]], args[[4]]];
         {record["Name"],
           Table[OperatorTerms[op], {op, mine}] === oneHadronBaseline[record]}],
       {record, Get[FileNameJoin[{baselineDir, "data", "one_hadron.wl"}]]}],
@@ -549,14 +577,14 @@ addTest[VerificationTest[
   TestID -> "onehadron-vs-baseline"]];
 
 addTest[VerificationTest[
-  OneHadronOperators[{0, 0, 0}, "A1+", 1, 3],
+  OneHadronOperators[{0, 0, 0}, "A1g", 1, 3],
   $Failed,
   {DistillIrrep::nd},
   TestID -> "onehadron-nd3"]];
 
 addTest[VerificationTest[
   Module[{op},
-    op = ProjectOneHadron[{0, 0, 0}, "T1-", 1, 1, 1, 0, "V", 0];
+    op = ProjectOneHadron[{0, 0, 0}, "T1u", 1, 1, 1, 0, "V", 0];
     OperatorTerms[op]],
   <|{{0, 0, 0}, {{"V", "x"}}} -> 1|>,
   TestID -> "onehadron-single-vector"]];
@@ -600,17 +628,17 @@ addTest[VerificationTest[
 (* Hansen, Romero-Lopez, Sharpe, arXiv:2003.10974, Table 5, I = 3 (trivial  *)
 (* under exchange of the three pions), copied from mhi's pipipi.py          *)
 threePionTrivial = {
-  {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {"A1-"}},
-  {{{0, 0, 1}, {0, 0, -1}, {0, 0, 0}}, {"A1-", "E-"}},
-  {{{0, 1, 1}, {0, -1, -1}, {0, 0, 0}}, {"A1-", "E-", "T2-"}},
-  {{{0, 1, 1}, {0, -1, 0}, {0, 0, -1}}, {"A1-", "E-", "T2-", "T1+", "T2+"}},
-  {{{1, 1, 1}, {-1, -1, -1}, {0, 0, 0}}, {"A1-", "T2-"}},
-  {{{2, 0, 0}, {-1, 0, 0}, {-1, 0, 0}}, {"A1-", "E-", "T1+"}},
+  {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {"A1u"}},
+  {{{0, 0, 1}, {0, 0, -1}, {0, 0, 0}}, {"A1u", "Eu"}},
+  {{{0, 1, 1}, {0, -1, -1}, {0, 0, 0}}, {"A1u", "Eu", "T2u"}},
+  {{{0, 1, 1}, {0, -1, 0}, {0, 0, -1}}, {"A1u", "Eu", "T2u", "T1g", "T2g"}},
+  {{{1, 1, 1}, {-1, -1, -1}, {0, 0, 0}}, {"A1u", "T2u"}},
+  {{{2, 0, 0}, {-1, 0, 0}, {-1, 0, 0}}, {"A1u", "Eu", "T1g"}},
   {{{1, 1, 1}, {-1, -1, 0}, {0, 0, -1}},
-    {"A1-", "E-", "T1-", "T2-", "T2-", "A2+", "E+", "T1+", "T1+", "T2+"}},
+    {"A1u", "Eu", "T1u", "T2u", "T2u", "A2g", "Eg", "T1g", "T1g", "T2g"}},
   {{{2, 1, 0}, {-1, -1, -1}, {-1, 0, 1}},
-    {"A1-", "A2-", "E-", "E-", "T1-", "T1-", "T1-", "T2-", "T2-", "T2-",
-     "A1+", "A2+", "E+", "E+", "T1+", "T1+", "T1+", "T2+", "T2+", "T2+"}}};
+    {"A1u", "A2u", "Eu", "Eu", "T1u", "T1u", "T1u", "T2u", "T2u", "T2u",
+     "A1g", "A2g", "Eg", "Eg", "T1g", "T1g", "T1g", "T2g", "T2g", "T2g"}}};
 
 (* block-diagonal join of the representations of several orbits *)
 joinBlocks[blocks_List] := Module[{sizes, offsets, n},
@@ -630,7 +658,7 @@ threePionContent[config_] := Module[{orbits, keys, dLists, dJoined, index, sym, 
   orbits = {}; keys = {};
   Do[
     If[! MemberQ[keys[[All, 1]], perm],
-      With[{orbit = OrbitRepresentation[{0, 0, 0}, perm, {"P", "P", "P"}]},
+      With[{orbit = OrbitRepresentation[{0, 0, 0}, perm, piPiPi]},
         AppendTo[orbits, orbit]; keys = Join[keys, orbit[[1]]]]],
     {perm, Permutations[config]}];
   dLists = Table[orbit[[2]], {orbit, orbits}];
@@ -647,7 +675,7 @@ threePionContent[config_] := Module[{orbits, keys, dLists, dJoined, index, sym, 
     Module[{t},
       t = First[TransitionOperators["Oh", irrep, dJoined]];
       content = Join[content, ConstantArray[irrep, MatrixRank[Normal[sym . t]]]]],
-    {irrep, {"A1+", "A1-", "A2+", "A2-", "E+", "E-", "T1+", "T1-", "T2+", "T2-"}}];
+    {irrep, {"A1g", "A1u", "A2g", "A2u", "Eg", "Eu", "T1g", "T1u", "T2g", "T2u"}}];
   Sort[content]
 ];
 
@@ -662,22 +690,22 @@ addTest[VerificationTest[
 
 (* final review: invalid one-hadron input gives a message and $Failed *)
 addTest[VerificationTest[
-  {OneHadronOperators[{0, 0, 0}, "T1+", 4, 1, "Parallel" -> False],
-    ProjectOneHadron[{0, 0, 0}, "T1+", 4, 1, 1, 0, "V", 0]},
+  {OneHadronOperators[{0, 0, 0}, "T1g", 4, 1, "Parallel" -> False],
+    ProjectOneHadron[{0, 0, 0}, "T1g", 4, 1, 1, 0, "V", 0]},
   {$Failed, $Failed},
   {DistillIrrep::row, DistillIrrep::row},
   TestID -> "onehadron-bad-row"]];
 
 addTest[VerificationTest[
   {OneHadronOperators[{0, 0, 0}, "X+", 1, 1, "Parallel" -> False],
-    OneHadronOperators[{0, 0, 0}, "G1+", 1, 0, "Parallel" -> False]},
+    OneHadronOperators[{0, 0, 0}, "G1g", 1, 0, "Parallel" -> False]},
   {$Failed, $Failed},
   {DistillIrrep::irrep, DistillIrrep::irrep},
   TestID -> "onehadron-bad-irrep"]];
 
 (* final review: one-hadron operators are not exported (message, no output) *)
 addTest[VerificationTest[
-  JuliaString[{ProjectOneHadron[{0, 0, 0}, "T1-", 1, 1, 1, 0, "V", 0]},
+  JuliaString[{ProjectOneHadron[{0, 0, 0}, "T1u", 1, 1, 1, 0, "V", 0]},
     "Format" -> "General"],
   $Failed,
   {DistillIrrep::format},
@@ -686,10 +714,10 @@ addTest[VerificationTest[
 
 (* operators of different hadrons in one list: refused, names would be wrong *)
 addTest[VerificationTest[
-  Module[{nPi, piPi},
-    nPi = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
-    piPi = First[AllOperators[{0, 0, 0}, "A1+", 1, 1, {"P", "P"}, "Parallel" -> False]];
-    JuliaString[{nPi, piPi}, "Format" -> "General"]],
+  Module[{nPiOp, piPiOp},
+    nPiOp = First[nPiOperators["two_000_H+_1_4_N_P", "Hg"]];
+    piPiOp = First[AllOperators[{0, 0, 0}, "A1g", 1, 1, piPi, "Parallel" -> False]];
+    JuliaString[{nPiOp, piPiOp}, "Format" -> "General"]],
   $Failed,
   {DistillIrrep::mixed},
   TestID -> "export-mixed-hadrons"]];
@@ -697,9 +725,9 @@ addTest[VerificationTest[
 (* fast mode: parallel and serial give the same operators *)
 addTest[VerificationTest[
   Module[{serial, parallel},
-    serial = AllOperators[{0, 0, 1}, "G1", 1, 4, {"N", "P"}, "Mode" -> "Fast",
+    serial = AllOperators[{0, 0, 1}, "G1", 1, 4, nPi, "Mode" -> "Fast",
       "Parallel" -> False];
-    parallel = AllOperators[{0, 0, 1}, "G1", 1, 4, {"N", "P"}, "Mode" -> "Fast",
+    parallel = AllOperators[{0, 0, 1}, "G1", 1, 4, nPi, "Mode" -> "Fast",
       "Parallel" -> True];
     {Length[serial] > 0, serial === parallel}],
   {True, True},
@@ -708,8 +736,8 @@ addTest[VerificationTest[
 (* one hadron: parallel and serial give the same operators *)
 addTest[VerificationTest[
   Module[{serial, parallel},
-    serial = OneHadronOperators[{0, 0, 0}, "T1+", 1, 1, "Parallel" -> False];
-    parallel = OneHadronOperators[{0, 0, 0}, "T1+", 1, 1, "Parallel" -> True];
+    serial = OneHadronOperators[{0, 0, 0}, "T1g", 1, 1, "Parallel" -> False];
+    parallel = OneHadronOperators[{0, 0, 0}, "T1g", 1, 1, "Parallel" -> True];
     {Length[serial] > 0, serial === parallel}],
   {True, True},
   TestID -> "onehadron-parallel-same"]];
@@ -718,12 +746,12 @@ addTest[VerificationTest[
 (* load it again too; here a subkernel definition is spoiled to make old code visible *)
 addTest[VerificationTest[
   Module[{serial, parallel},
-    AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> True];
+    AllOperators[{0, 0, 1}, "E2", 1, 4, piPi, "Parallel" -> True];
     ParallelEvaluate[ClearAll[DistillIrrep`Private`rawProjection];
       DistillIrrep`Private`rawProjection[___] := 0];
     Get[FileNameJoin[{testDir, "DistillIrrep.wl"}], CharacterEncoding -> "UTF8"];
-    serial = AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> False];
-    parallel = AllOperators[{0, 0, 1}, "E2", 1, 4, {"P", "P"}, "Parallel" -> True];
+    serial = AllOperators[{0, 0, 1}, "E2", 1, 4, piPi, "Parallel" -> False];
+    parallel = AllOperators[{0, 0, 1}, "E2", 1, 4, piPi, "Parallel" -> True];
     serial === parallel],
   True,
   TestID -> "parallel-reload"]];
@@ -732,7 +760,7 @@ addTest[VerificationTest[
 (* MaxMomSq bounds |p|^2: 2 allows (1,1,0) but not (1,1,1) *)
 addTest[VerificationTest[
   Module[{ops},
-    ops = AllOperators[{0, 0, 0}, "A1+", 1, 2, {"P", "P"}, "Parallel" -> False];
+    ops = AllOperators[{0, 0, 0}, "A1g", 1, 2, piPi, "Parallel" -> False];
     Union[Table[shellOf[OperatorTerms[op]], {op, ops}]]],
   {{0, 0}, {1, 1}, {2, 2}},
   TestID -> "all-MaxMomSq"]];
@@ -744,7 +772,7 @@ addTest[VerificationTest[
 
 addTest[VerificationTest[
   Module[{op, before, form},
-    op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
+    op = First[nPiOperators["two_000_H+_1_4_N_P", "Hg"]];
     before = OperatorTerms[op];
     form = OperatorForm[op];
     {Head[form], FreeQ[form, Subscript["e", __]], OperatorTerms[op] === before}],
@@ -754,7 +782,7 @@ addTest[VerificationTest[
 (* native output: a sum with one product of fields per term, momenta as arguments *)
 addTest[VerificationTest[
   Module[{op, expression},
-    op = First[nPiOperators["two_000_H+_1_4_N_P", "H+"]];
+    op = First[nPiOperators["two_000_H+_1_4_N_P", "Hg"]];
     expression = ReleaseHold[First[OperatorForm[op]]];
     {Head[expression], Length[expression], ! FreeQ[expression, -1]}],
   {Plus, 4, True},
@@ -763,7 +791,7 @@ addTest[VerificationTest[
 (* an operator with one term shows that term alone, without a sum around it *)
 addTest[VerificationTest[
   Module[{op},
-    op = First[AllOperators[{0, 0, 0}, "H-", 1, 1, {"P", "D"}, "Parallel" -> False]];
+    op = First[AllOperators[{0, 0, 0}, "Hu", 1, 1, piDelta, "Parallel" -> False]];
     {Length[OperatorTerms[op]], FreeQ[First[OperatorForm[op]], Plus]}],
   {1, True},
   TestID -> "display-one-term"]];
@@ -771,7 +799,7 @@ addTest[VerificationTest[
 
 addTest[VerificationTest[
   Module[{op},
-    op = ProjectOneHadron[{0, 0, 0}, "T1-", 1, 1, 1, 0, "V", 0];
+    op = ProjectOneHadron[{0, 0, 0}, "T1u", 1, 1, 1, 0, "V", 0];
     Head[OperatorForm[op]] =!= OperatorForm],
   True,
   TestID -> "display-one-hadron"]];
@@ -805,7 +833,7 @@ gaussianVector[compatible_String] := "Complex{Int}[" <> StringRiffle[
 (* no momtable and row; spins as in the production files (12 = +1/2, -12 = -1/2)      *)
 addTest[VerificationTest[
   Module[{ops, text},
-    ops = Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 2];
+    ops = Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 2];
     text = JuliaString[ops, "Format" -> "Vector", "HadronNames" -> {"N", "pi"}];
     text === StringJoin["N_pi_Hg_000 = (\n",
       Table[
@@ -823,12 +851,12 @@ addTest[VerificationTest[
 (* spin codes: m = 3/2 -> 32, -3/2 -> -32 (never confused with an integer m) *)
 addTest[VerificationTest[
   Module[{op},
-    op = Operator[<|"Hadrons" -> {{"D", 3/2, 1}, {"P", 0, -1}},
-      "Irrep" -> {{0, 0, 0}, "H+", 1},
+    op = Operator[<|"Hadrons" -> {{"Delta", 3/2, 1}, {"pi", 0, -1}},
+      "Irrep" -> {{0, 0, 0}, "Hg", 1},
       "Terms" -> <|{{{0, 0, 1}, 3/2}, {{0, 0, -1}, 0}} -> 1,
         {{{0, 0, -1}, -3/2}, {{0, 0, 1}, 0}} -> -1|>|>];
     StringContainsQ[JuliaString[{op}, "Format" -> "Vector"],
-      "    spin_D = [\n        Int[32, -32],\n    ],\n"]],
+      "    spin_Delta = [\n        Int[32, -32],\n    ],\n"]],
   True,
   TestID -> "export-vector-spin-code"]];
 
@@ -837,7 +865,7 @@ addTest[VerificationTest[
   Module[{file, ops, lines, result},
     file = FileNameJoin[{$TemporaryDirectory, "distillirrep_header_test.jl"}];
     If[FileExistsQ[file], DeleteFile[file]];
-    ops = Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 2];
+    ops = Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 2];
     result = Table[
       WriteJulia[file, ops, "Format" -> format];
       lines = StringSplit[ReadString[file], "\n", 3];
@@ -852,9 +880,9 @@ addTest[VerificationTest[
 
 (* coefficients as Julia complex literals: 1, -1im, 1 - 1im; typed vector *)
 addTest[VerificationTest[
-  {StringContainsQ[JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 1],
+  {StringContainsQ[JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 1],
       "Format" -> "Vector"], "    factor = [\n        Complex{Int}[1, -1, -1im, 1im],\n"],
-    StringContainsQ[JuliaString[Take[nPiOperators["two_000_G2+_1_3_N_P", "G2+"], 1],
+    StringContainsQ[JuliaString[Take[nPiOperators["two_000_G2+_1_3_N_P", "G2g"], 1],
       "Format" -> "Vector"], "Complex{Int}[1 - 1im, -1 - 1im, 1im, 1im, "]},
   {True, True},
   TestID -> "export-vector-complex"]];
@@ -872,10 +900,10 @@ vectorFactors[text_String] := Module[{line, inner},
 (* irrational and complex coefficients survive the Vector export (exact and float) *)
 addTest[VerificationTest[
   Module[{ops, synthetic},
-    ops = Table[Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},
+    ops = Table[Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"pi", 0, -1}},
         "Irrep" -> {{1, 1, 1}, "K1", 1}, "Terms" -> t|>],
       {t, baselineRecord["two_111_K1_N_P"]["Terms"]}];
-    synthetic = Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"P", 0, -1}},
+    synthetic = Operator[<|"Hadrons" -> {{"N", 1/2, 1}, {"pi", 0, -1}},
       "Irrep" -> {{1, 2, 0}, "K1", 1},
       "Terms" -> <|{{{1, 2, 0}, 1/2}, {{0, 0, 0}, 0}} -> Cos[ArcTan[1/2]],
         {{{1, 2, 0}, -1/2}, {{0, 0, 0}, 0}} -> (1 + I) - Sqrt[2] + I Sin[ArcTan[2]]|>|>];
@@ -886,18 +914,18 @@ addTest[VerificationTest[
   True,
   TestID -> "export-vector-round-trip"]];
 
-(* automatic names: hadrons, irrep (+ -> g, - -> u), total momentum (- -> m), row *)
+(* automatic names: hadrons, irrep, total momentum (- -> m), row *)
 addTest[VerificationTest[
   Module[{op, moved},
-    op = First[nPiOperators["two_000_G2+_1_3_N_P", "G2+"]];
+    op = First[nPiOperators["two_000_G2+_1_3_N_P", "G2g"]];
     moved = Operator[Append[First[op], "Irrep" -> {{0, 0, -1}, "G1", 2}]];
-    {StringTake[JuliaString[{op}, "Format" -> "Vector"], 16],
-      StringTake[JuliaString[{moved}, "Format" -> "Vector"], 21]}],
-  {"N_P_G2g_000 = (\n", "N_P_G1_00m1_row2 = (\n"},
+    {StringTake[JuliaString[{op}, "Format" -> "Vector"], 17],
+      StringTake[JuliaString[{moved}, "Format" -> "Vector"], 22]}],
+  {"N_pi_G2g_000 = (\n", "N_pi_G1_00m1_row2 = (\n"},
   TestID -> "export-vector-name-auto"]];
 
 addTest[VerificationTest[
-  StringTake[JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 1],
+  StringTake[JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 1],
     "Format" -> "Vector", "Name" -> "piN_Hg_000"], 15],
   "piN_Hg_000 = (\n",
   TestID -> "export-vector-name-given"]];
@@ -906,7 +934,7 @@ addTest[VerificationTest[
   Module[{file, result},
     file = FileNameJoin[{$TemporaryDirectory, "distillirrep_bad_name_test.jl"}];
     If[FileExistsQ[file], DeleteFile[file]];
-    result = WriteJulia[file, Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 1],
+    result = WriteJulia[file, Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 1],
       "Format" -> "Vector", "Name" -> "1piN"];
     {result, FileExistsQ[file]}],
   {$Failed, False},
@@ -915,14 +943,14 @@ addTest[VerificationTest[
 
 (* one name per file: operators of different irreps are refused *)
 addTest[VerificationTest[
-  JuliaString[{First[nPiOperators["two_000_H+_1_4_N_P", "H+"]],
-    First[nPiOperators["two_000_G2+_1_3_N_P", "G2+"]]}, "Format" -> "Vector"],
+  JuliaString[{First[nPiOperators["two_000_H+_1_4_N_P", "Hg"]],
+    First[nPiOperators["two_000_G2+_1_3_N_P", "G2g"]]}, "Format" -> "Vector"],
   $Failed,
   {DistillIrrep::irreps},
   TestID -> "export-vector-mixed-irreps"]];
 
 addTest[VerificationTest[
-  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "H+"], 1], "Name" -> "piN"],
+  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 1], "Name" -> "piN"],
   $Failed,
   {DistillIrrep::nameformat},
   TestID -> "export-name-needs-vector"]];
@@ -934,15 +962,45 @@ addTest[VerificationTest[
 (* -------------------------------------------------------------------------- *)
 
 addTest[VerificationTest[
-  {HadronSpec["D"], HadronSpec["E"], HadronSpec[{3/2, "+"}], HadronSpec[{3/2, -1}]},
-  {{"D", 3/2, 1}, {"E", 3/2, -1}, {"D", 3/2, 1}, {"E", 3/2, -1}},
+  {HadronSpec[{"Delta", "3/2+"}], HadronSpec[{"Dstar", "3/2-"}]},
+  {{"Delta", 3/2, 1}, {"Dstar", 3/2, -1}},
   TestID -> "spin32-letters"]];
 
-(* a Delta at rest is H+ (once) and nothing else *)
+(* hadrons are {name, J^P}; the name is only a label: Lambda pi = N pi *)
 addTest[VerificationTest[
-  Table[{irrep, Length[AllOperators[{0, 0, 0}, irrep, 1, 0, {"D"}, "Parallel" -> False]]},
-    {irrep, {"G1+", "G2+", "H+", "G1-", "G2-", "H-"}}],
-  {{"G1+", 0}, {"G2+", 0}, {"H+", 1}, {"G1-", 0}, {"G2-", 0}, {"H-", 0}},
+  Map[OperatorTerms, AllOperators[{0, 0, 0}, "Hg", 1, 2,
+    {{"Lambda", "1/2+"}, {"pi", "0-"}}, "Parallel" -> False]] ===
+    Map[OperatorTerms, AllOperators[{0, 0, 0}, "Hg", 1, 2, nPi, "Parallel" -> False]],
+  True,
+  TestID -> "names-label-only"]];
+
+(* the name is kept for display and export *)
+addTest[VerificationTest[
+  First[First[AllOperators[{0, 0, 0}, "Hg", 1, 1, {{"Lambda", "1/2+"}, {"pi", "0-"}},
+    "Parallel" -> False]]]["Hadrons"],
+  {{"Lambda", 1/2, 1}, {"pi", 0, -1}},
+  TestID -> "names-kept"]];
+
+(* OpTion's letters and "+" / "-" irreps are not accepted *)
+addTest[VerificationTest[
+  {AllOperators[{0, 0, 0}, "Hg", 1, 1, {"N"}, "Parallel" -> False],
+    HadronSpec[{"N", "1/2"}]},
+  {$Failed, $Failed},
+  {DistillIrrep::hadron, DistillIrrep::hadron},
+  TestID -> "names-old-hadron"]];
+
+addTest[VerificationTest[
+  {AllOperators[{0, 0, 0}, "H+", 1, 1, nPi, "Parallel" -> False],
+    OneHadronOperators[{0, 0, 0}, "T1-", 1, 0]},
+  {$Failed, $Failed},
+  {DistillIrrep::irrep, DistillIrrep::irrep},
+  TestID -> "names-old-irrep"]];
+
+(* a Delta at rest is Hg (once) and nothing else *)
+addTest[VerificationTest[
+  Table[{irrep, Length[AllOperators[{0, 0, 0}, irrep, 1, 0, delta, "Parallel" -> False]]},
+    {irrep, {"G1g", "G2g", "Hg", "G1u", "G2u", "Hu"}}],
+  {{"G1g", 0}, {"G2g", 0}, {"Hg", 1}, {"G1u", 0}, {"G2u", 0}, {"Hu", 0}},
   TestID -> "spin32-single-delta"]];
 
 (* character of spin j for a rotation by omega (double cover: omega in [0, 4 Pi)); *)
@@ -962,7 +1020,7 @@ piDeltaCount[irrep_String, n_Integer] := Module[
   angles = CubicGroupElements["OhD"]["Angle"];
   shell = Select[Tuples[Range[-2, 2], 3], Function[p, p . p == n]];
   base = StringDrop[irrep, -1];
-  eta = If[StringTake[irrep, -1] === "+", 1, -1];
+  eta = If[StringTake[irrep, -1] === "g", 1, -1];
   total = Sum[
     Conjugate[Tr[IrrepMatrix[group, base, 0, i]]] *
       Count[shell, p_ /; RotationOf["OhD", i] . p == p] spinCharacter[3/2, angles[[i]]],
@@ -982,13 +1040,13 @@ addTest[VerificationTest[
     Table[
       Module[{compatible, fast, expected, counts},
         compatible = Table[OperatorTerms[op],
-          {op, AllOperators[{0, 0, 0}, irrep, 1, 4, {"P", "D"}]}];
+          {op, AllOperators[{0, 0, 0}, irrep, 1, 4, piDelta]}];
         fast = Table[OperatorTerms[op],
-          {op, AllOperators[{0, 0, 0}, irrep, 1, 4, {"P", "D"}, "Mode" -> "Fast"]}];
+          {op, AllOperators[{0, 0, 0}, irrep, 1, 4, piDelta, "Mode" -> "Fast"]}];
         expected = Table[piDeltaCount[irrep, n], {n, 0, 4}];
         counts = Table[Count[Table[shellOf[t][[1]], {t, compatible}], n], {n, 0, 4}];
         {irrep, expected, counts, sameContentQ[fast, compatible]}],
-      {irrep, {"G1+", "G2+", "H+", "G1-", "G2-", "H-"}}],
+      {irrep, {"G1g", "G2g", "Hg", "G1u", "G2u", "Hu"}}],
     Function[row, row[[2]] =!= row[[3]] || ! row[[4]]]],
   {},
   TestID -> "spin32-pi-delta-counts"]];
@@ -1000,7 +1058,7 @@ addTest[VerificationTest[
   Table[
     {irrep, mode,
       KeySort[Counts[Table[shellOf[OperatorTerms[op]],
-        {op, AllOperators[{0, 0, 1}, irrep, 1, 2, {"P", "D"}, "Mode" -> mode]}]]]},
+        {op, AllOperators[{0, 0, 1}, irrep, 1, 2, piDelta, "Mode" -> mode]}]]]},
     {irrep, {"G1", "G2"}}, {mode, {"Compatible", "Fast"}}],
   Table[{irrep, mode, <|{0, 1} -> 1, {1, 0} -> 1, {1, 2} -> 4, {2, 1} -> 4|>},
     {irrep, {"G1", "G2"}}, {mode, {"Compatible", "Fast"}}],
@@ -1017,7 +1075,7 @@ ourPiDeltaShell1[irrep_] := Module[{group, rows, ops},
   group = LittleGroup[{0, 0, 0}, True];
   rows = IrrepDimension[group, StringDrop[irrep, -1]];
   ops = Flatten[Table[
-    AllOperators[{0, 0, 0}, irrep, row, 1, {"P", "D"}, "Parallel" -> False],
+    AllOperators[{0, 0, 0}, irrep, row, 1, piDelta, "Parallel" -> False],
     {row, rows}]];
   ops = Select[ops, Function[op,
     Module[{p = First[Keys[OperatorTerms[op]]][[1, 1]]}, p . p == 1]]];
@@ -1037,11 +1095,11 @@ addTest[VerificationTest[
   Table[
     Module[{ours, theirs, keys},
       ours = ourPiDeltaShell1[irrep];
-      theirs = Lookup[mhiPiDelta, irrep];
+      theirs = Lookup[KeyMap[oursIrrep, Association[mhiPiDelta]], irrep];
       keys = Union[Flatten[Map[Keys, Join[ours, theirs]], 1]];
       {spanRank[ours, keys], spanRank[theirs, keys],
         spanRank[Join[ours, theirs], keys]}],
-    {irrep, {"G1+", "G2+", "H+", "G1-", "G2-", "H-"}}],
+    {irrep, {"G1g", "G2g", "Hg", "G1u", "G2u", "Hu"}}],
   {{2, 2, 2}, {2, 2, 2}, {8, 8, 8}, {2, 2, 2}, {2, 2, 2}, {8, 8, 8}},
   TestID -> "spin32-pi-delta-mhi-span"]];
 
@@ -1053,7 +1111,7 @@ mhiPiNMoving = Get[FileNameJoin[{baselineDir, "mhi_piN_moving.wl"}]];
 (* our pi N operators, all rows of one irrep, as {p_N, p_pi, m} -> coefficient *)
 ourPiNVectors[ptot_, irrep_] := Module[{group, ops},
   group = LittleGroup[ptot, True];
-  ops = Flatten[Table[AllOperators[ptot, irrep, row, 4, {"N", "P"}],
+  ops = Flatten[Table[AllOperators[ptot, irrep, row, 4, nPi],
     {row, IrrepDimension[group, irrep]}]];
   Table[
     Association[Table[
@@ -1092,14 +1150,14 @@ addTest[VerificationTest[
 (* the waves of one irrep as a sorted list {{J, l, S}, multiplicity} *)
 wavesOf[pw_, irrep_] := Sort[Normal[pw[irrep]["Waves"]]];
 
-(* pi N at rest, l <= 3: Bulava et al. 2022, Table 1, corrected (H+ has no (5/2, 2), *)
-(* the (5/2, 2) row is G2-), plus the F waves *)
+(* pi N at rest, l <= 3: Bulava et al. 2022, Table 1, corrected (Hg has no (5/2, 2), *)
+(* the (5/2, 2) row is G2u), plus the F waves *)
 addTest[VerificationTest[
   Module[{pw},
-    pw = PartialWaves[{0, 0, 0}, {"N", "P"}, 3];
+    pw = PartialWaves[{0, 0, 0}, nPi, 3];
     {Keys[pw], Map[Function[k, pw[k]["Dimension"]], Keys[pw]],
       Map[Function[k, wavesOf[pw, k]], Keys[pw]]}],
-  {{"G1+", "G1-", "G2+", "G2-", "H+", "H-"}, {2, 2, 2, 2, 4, 4},
+  {{"G1g", "G1u", "G2g", "G2u", "Hg", "Hu"}, {2, 2, 2, 2, 4, 4},
     {{{1/2, 1, 1/2} -> 1, {7/2, 3, 1/2} -> 1},
      {{1/2, 0, 1/2} -> 1},
      {{5/2, 3, 1/2} -> 1, {7/2, 3, 1/2} -> 1},
@@ -1112,7 +1170,7 @@ addTest[VerificationTest[
 addTest[VerificationTest[
   Table[
     Module[{pw},
-      pw = PartialWaves[ptot, {"N", "P"}, 3];
+      pw = PartialWaves[ptot, nPi, 3];
       Map[Function[k, k -> Map[Function[w, w[[1, 1 ;; 2]] -> w[[2]]], wavesOf[pw, k]]],
         Keys[pw]]],
     {ptot, {{0, 0, 1}, {0, 1, 1}, {1, 1, 1}}}],
@@ -1130,11 +1188,11 @@ addTest[VerificationTest[
        {7/2, 3} -> 1}}},
   TestID -> "partial-waves-piN-moving"]];
 
-(* control: a scalar instead of the pion flips the parity, so S waves move to G1+ *)
+(* control: a scalar instead of the pion flips the parity, so S waves move to G1g *)
 addTest[VerificationTest[
   Module[{pw},
-    pw = PartialWaves[{0, 0, 0}, {"N", "S"}, 1];
-    {wavesOf[pw, "G1+"], wavesOf[pw, "G1-"]}],
+    pw = PartialWaves[{0, 0, 0}, nSigma, 1];
+    {wavesOf[pw, "G1g"], wavesOf[pw, "G1u"]}],
   {{{1/2, 0, 1/2} -> 1}, {{1/2, 1, 1/2} -> 1}},
   TestID -> "partial-waves-parity-control"]];
 
@@ -1149,8 +1207,8 @@ addTest[VerificationTest[
       states = Total[Map[Function[w, 2 w[[1]] + 1],
         DeleteDuplicates[Flatten[Map[Function[k, Keys[pw[k]["Waves"]]], Keys[pw]], 1]]]];
       counted == states],
-    {c, {{{0, 0, 0}, {"D", "P"}}, {{0, 1, 1}, {"D", "P"}}, {{1, 2, 0}, {"D", "P"}},
-      {{0, 0, 1}, {"V", "P"}}, {{1, 1, 1}, {"V", "P"}}}}],
+    {c, {{{0, 0, 0}, deltaPi}, {{0, 1, 1}, deltaPi}, {{1, 2, 0}, deltaPi},
+      {{0, 0, 1}, rhoPi}, {{1, 1, 1}, rhoPi}}}],
   {True, True, True, True, True},
   TestID -> "partial-waves-state-count"]];
 
@@ -1163,8 +1221,10 @@ addTest[VerificationTest[
 (* the irrep gets the parity eta1 eta2 (-1)^L                                   *)
 partialWaveCall[args_List] := Module[{eta},
   eta = If[args[[8]] === "+", 1, -1] If[args[[10]] === "+", 1, -1] (-1)^args[[5]];
-  PartialWaveOperator[args[[1]] <> If[eta === 1, "+", "-"], args[[2]], args[[3]],
-    {args[[4]], args[[5]], args[[6]]}, {{args[[7]], args[[8]]}, {args[[9]], args[[10]]}}]
+  PartialWaveOperator[args[[1]] <> If[eta === 1, "g", "u"], args[[2]], args[[3]],
+    {args[[4]], args[[5]], args[[6]]},
+    {{"h1", ToString[args[[7]], InputForm] <> args[[8]]},
+      {"h2", ToString[args[[9]], InputForm] <> args[[10]]}}]
 ];
 
 addTest[VerificationTest[
@@ -1179,20 +1239,20 @@ addTest[VerificationTest[
 (* control: a wrong J must not match OpTion's P wave *)
 addTest[VerificationTest[
   SameOperatorQ[
-    PartialWaveOperator["H+", 1, {0, 1, 1}, {5/2, 3, 1/2}, {"N", "P"}],
+    PartialWaveOperator["Hg", 1, {0, 1, 1}, {5/2, 3, 1/2}, nPi],
     baselineRecord["pw_N_P_H_011_J32_L1"]["Terms"]],
   False,
   TestID -> "pw-method-control"]];
 
 (* the parity eta1 eta2 (-1)^L differs from the irrep's: no operator *)
 addTest[VerificationTest[
-  OperatorTerms[PartialWaveOperator["H-", 1, {0, 1, 1}, {3/2, 1, 1/2}, {"N", "P"}]],
+  OperatorTerms[PartialWaveOperator["Hu", 1, {0, 1, 1}, {3/2, 1, 1/2}, nPi]],
   <||>,
   TestID -> "pw-method-parity"]];
 
 addTest[VerificationTest[
-  {PartialWaveOperator["H+", 1, {0, 1, 1}, {7/2, 3, 1/2}, {"N", "P"}],
-    PartialWaveOperator["H+", 1, {0, 1, 1}, {3/2, 3, 1/2}, {"N", "P"}]},
+  {PartialWaveOperator["Hg", 1, {0, 1, 1}, {7/2, 3, 1/2}, nPi],
+    PartialWaveOperator["Hg", 1, {0, 1, 1}, {3/2, 3, 1/2}, nPi]},
   {$Failed, $Failed},
   {DistillIrrep::pwsub, DistillIrrep::pwave},
   TestID -> "pw-method-errors"]];
@@ -1201,9 +1261,9 @@ addTest[VerificationTest[
 (* operators (F-wave note, 2026-11-22: O1 = -B + C, O3 = 5A + 4B + C)           *)
 addTest[VerificationTest[
   Module[{basis, waves, coefficients, rebuilt},
-    basis = AllOperators[{0, 0, 0}, "H+", 1, 2, {"N", "P"}];
-    waves = {PartialWaveOperator["H+", 1, {0, 1, 1}, {3/2, 1, 1/2}, {"N", "P"}],
-      PartialWaveOperator["H+", 1, {0, 1, 1}, {5/2, 3, 1/2}, {"N", "P"}]};
+    basis = AllOperators[{0, 0, 0}, "Hg", 1, 2, nPi];
+    waves = {PartialWaveOperator["Hg", 1, {0, 1, 1}, {3/2, 1, 1/2}, nPi],
+      PartialWaveOperator["Hg", 1, {0, 1, 1}, {5/2, 3, 1/2}, nPi]};
     coefficients = Table[ExpandInBasis[wave, basis], {wave, waves}];
     rebuilt = Table[
       Fold[OperatorPlus,
@@ -1216,8 +1276,8 @@ addTest[VerificationTest[
 (* control: a P wave on the shell |p|^2 = 3 is not in the span of |p|^2 <= 2 *)
 addTest[VerificationTest[
   ExpandInBasis[
-    PartialWaveOperator["H+", 1, {1, 1, 1}, {3/2, 1, 1/2}, {"N", "P"}],
-    AllOperators[{0, 0, 0}, "H+", 1, 2, {"N", "P"}]],
+    PartialWaveOperator["Hg", 1, {1, 1, 1}, {3/2, 1, 1/2}, nPi],
+    AllOperators[{0, 0, 0}, "Hg", 1, 2, nPi]],
   $Failed,
   {DistillIrrep::span},
   TestID -> "expand-in-basis-outside"]];

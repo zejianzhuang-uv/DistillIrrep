@@ -114,10 +114,10 @@ oneHadronGroup[ptot_, irrep_String, row_] := Module[
   If[group === $Failed, Return[$Failed]];
   If[group === "Oh",
     last = StringTake[irrep, -1];
-    If[! MemberQ[{"+", "-"}, last],
+    If[! MemberQ[{"g", "u"}, last],
       Message[DistillIrrep::irrep, irrep, group]; Return[$Failed]];
     base = StringDrop[irrep, -1];
-    parity = If[last === "+", 1, -1],
+    parity = If[last === "g", 1, -1],
     base = irrep;
     parity = 1];
   If[! MemberQ[IrrepNames[group], base],

@@ -36,13 +36,13 @@ keeps OpTion's physics and changes the rest:
 | Output | display expressions | term tables (data) |
 | Export to Julia | separate script | `WriteJulia`, three formats |
 | Side effects | NCAlgebra (`a`, `b`, … non-commutative) | none |
-| N π, H+, P = 0, 42 operators | 783 s | 14 s (same operators), 2.7 s (fast mode) |
+| N π, Hg, P = 0, 42 operators | 783 s | 14 s (same operators), 2.7 s (fast mode) |
 | Hadron spins | 0, 1/2, 1 | 0, 1/2, 1, 3/2 |
-| Tests | — | 76 automatic tests |
+| Tests | — | 80 automatic tests |
 
 ## Highlights
 
-- **Fast, with parallel computing.** All 42 N π operators of H+ at rest (|p|² ≤ 16) take
+- **Fast, with parallel computing.** All 42 N π operators of Hg at rest (|p|² ≤ 16) take
   783 s with OpTion; DistillIrrep gives the identical operators in 114 s serially and in
   14 s on 14 parallel subkernels (56 times faster). The fast mode (mhi's method) needs
   2.7 s for the same operator space.
@@ -94,8 +94,8 @@ load the file directly:
 ```wolfram
 <<DistillIrrep`
 
-(* all N pi operators in H+ (row 1) at P = 0, hadron momenta with |p|^2 <= 16 *)
-ops = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];
+(* all N pi operators in Hg (row 1) at P = 0, hadron momenta with |p|^2 <= 16 *)
+ops = AllOperators[{0, 0, 0}, "Hg", 1, 16, {{"N", "1/2+"}, {"pi", "0-"}}];
 Length[ops]                    (* 42, as OpTion's TwoHadronOperatorAll with MaxMom 4 *)
 
 OperatorTerms[ops[[1]]]        (* the data: {{p_N, m_N}, {p_pi, 0}} -> coefficient *)
@@ -104,8 +104,12 @@ OperatorTerms[ops[[1]]]        (* the data: {{p_N, m_N}, {p_pi, 0}} -> coefficie
 OperatorForm[ops[[1]]]         (* the same operator as a formula, for reading *)
 
 (* the first 5 operators, as one Julia variable N_pi_Hg_000 *)
-WriteJulia["N_pi_Hg_000.jl", Take[ops, 5], "Format" -> "Vector",
-  "HadronNames" -> {"N", "pi"}];
+WriteJulia["N_pi_Hg_000.jl", Take[ops, 5], "Format" -> "Vector"];
+
+(* three hadrons: pi pi N in G1g; the names number themselves: pi1, pi2, N3 *)
+ops3 = AllOperators[{0, 0, 0}, "G1g", 1, 1,
+  {{"pi", "0-"}, {"pi", "0-"}, {"N", "1/2+"}}];
+WriteJulia["pi1_pi2_N3_G1g_000.jl", ops3, "Format" -> "Vector"];
 ```
 
 `examples/piN_operators.wl` is a complete example: the π N operators of our Δ(1232)
@@ -131,23 +135,49 @@ production run, written in two formats and compared with the production files.
 **Momentum cut.** `MaxMomSq` bounds |p|² of every hadron: `2` allows (1,1,0) but not
 (1,1,1). OpTion's `MaxMom` bounds |p| instead; OpTion's `MaxMom` m is `MaxMomSq` m².
 
-**Hadrons.** A letter stands for J^P only; give the particle names at the export with
-`"HadronNames"`.
-
-| Letter | J^P | Examples |
-|---|---|---|
-| `"P"`, `"S"` | 0−, 0+ | π, σ |
-| `"V"`, `"A"` | 1−, 1+ | ρ, a1 |
-| `"N"`, `"M"` | 1/2+, 1/2− | N, Λ, Σ; N(1535) |
-| `"D"`, `"E"` | 3/2+, 3/2− | Δ, Σ*, Ξ*, Ω; N(1520) |
-
-`{spin, parity}`, e.g. `{3/2, "+"}`, works as well. Spin 3/2 is not in OpTion (tutorial,
-section "Spin 3/2").
-
-**Irreps.** At rest with parity (`"A1+"`, `"G1-"`, `"H+"`, …), in moving frames without
-(`"A1"`, `"E2"`, `"G1"`, `"K1"`, …). A moving frame must point along OpTion's axes:
+**Moving frames.** A moving frame must point along OpTion's axes:
 `{0,0,1}`, `{0,1,1}`, `{1,1,1}`, `{1,2,0}`, `{1,1,2}`, `{1,2,3}`
 (otherwise the message `DistillIrrep::axis`).
+
+## Notation
+
+**Hadrons.** Each hadron is a pair `{name, "J^P"}`:
+
+```wolfram
+{{"N", "1/2+"}, {"pi", "0-"}}                     (* N pi *)
+{{"Lambda", "1/2+"}, {"pi", "0-"}}                (* Lambda pi *)
+{{"Delta", "3/2+"}, {"pi", "0-"}}                 (* Delta pi *)
+{{"pi", "0-"}, {"pi", "0-"}, {"pi", "0-"}}        (* three pions *)
+```
+
+- `"J^P"` is the spin and the intrinsic parity: `"0-"`, `"0+"`, `"1-"`, `"1+"`, `"1/2+"`,
+  `"1/2-"`, `"3/2+"`, `"3/2-"`. The projection uses only J^P.
+- `name` is a label for `OperatorForm` and the export (variable and field names), so use
+  letters, digits and `_`. It has no physical meaning in the package: N π and Λ π give the
+  same operators. Hadrons with the same name are numbered in the export (`pi1`, `pi2`);
+  `"HadronNames" -> {...}` in `WriteJulia` / `JuliaString` overrides the names.
+
+**Irreps.** At rest the irrep carries its parity: `g` = + (gerade), `u` = − (ungerade), as
+in the lattice literature: `"A1g"`, `"T1u"`, `"G1g"`, `"Hg"`, `"G2u"`, …. In moving frames
+there is no parity: `"A1"`, `"E2"`, `"G1"`, `"K1"`, …. The names are valid variable names,
+so the export uses them unchanged (`N_pi_Hg_000`).
+
+**Compared with OpTion.** DistillIrrep gives the same operators as OpTion; only the input
+is written differently:
+
+| | OpTion | DistillIrrep |
+|---|---|---|
+| pseudoscalar (π) | `"P"` | `{"pi", "0-"}` |
+| scalar (σ) | `"S"` | `{"sigma", "0+"}` |
+| vector, axial vector (ρ, a1) | `"V"`, `"A"` | `{"rho", "1-"}`, `{"a1", "1+"}` |
+| baryon 1/2± (N, Λ; N(1535)) | `"N"`, `"M"` | `{"N", "1/2+"}`, `{"Nstar", "1/2-"}` |
+| baryon 3/2± (Δ; N(1520)) | not available | `{"Delta", "3/2+"}`, `{"Dstar", "3/2-"}` |
+| irrep at rest | `"H+"`, `"G1-"` | `"Hg"`, `"G1u"` |
+| irrep in a moving frame | `"G1"` | `"G1"` |
+| momentum cut | `MaxMom` m (bounds \|p\|) | `MaxMomSq` m² (bounds \|p\|²) |
+
+One-hadron operators (`OneHadronOperators`, `ProjectOneHadron`) keep the names of the
+gamma structure in q̄ Γ q: `"S"` (Γ = 1), `"P"` (γ5), `"V"` (γi), `"A"` (γi γ5).
 
 ## Modes
 
@@ -157,7 +187,7 @@ section "Spin 3/2").
   and the same number of operators per momentum shell, in a different basis.
 - `"Parallel" -> True` (default) uses subkernels; the result is identical to the serial one.
 
-Timing on an Apple M4 Max with 14 subkernels (N π, H+, P = 0, `MaxMomSq` 16, 42 operators):
+Timing on an Apple M4 Max with 14 subkernels (N π, Hg, P = 0, `MaxMomSq` 16, 42 operators):
 OpTion 783 s; compatible mode 114 s serial, 14 s parallel; fast mode 5.5 s serial, 2.7 s
 parallel. Details in `baseline/README.md`.
 
@@ -190,7 +220,7 @@ Use it as `N_pi_Hg_000.mom_N[2]`. Spins are coded as in the production files: `1
 `-12` = −1/2, `32` = +3/2, so they are never confused with an integer m. Hadrons with spin
 0 have no `spin_` vector. Coefficients are Julia literals: `Complex{Int}[...]` if all are
 Gaussian integers, else `ComplexF64[...]` (`sqrt(2)`, … exact unless `"Exact" -> False`).
-The name is built from the hadron names, the irrep (`+` → `g`, `-` → `u`), the total
+The name is built from the hadron names, the irrep, the total
 momentum (`-` → `m`) and `_row<r>` for rows other than 1; `"Name" -> "..."` sets it by
 hand. All operators of one call must have the same irrep, momentum and row.
 

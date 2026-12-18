@@ -9,7 +9,7 @@
 (*                                                                            *)
 (*  Writes into examples/output/                                              *)
 (*    piN_operators.jl, piN_operators_G2g_000.jl: the production format       *)
-(*      (H+ 5 operators, G2+ 2 operators), compared with baseline/production/ *)
+(*      (Hg 5 operators, G2g 2 operators), compared with baseline/production/ *)
 (*    N_pi_Hg_000.jl, N_pi_G2g_000.jl: the same operators in the Vector       *)
 (*      format (one variable per irrep, can be included together)             *)
 (* ========================================================================== *)
@@ -30,12 +30,12 @@ productionDir = FileNameJoin[{root, "baseline", "production"}];
 
 
 (* -------------------------------------------------------------------------- *)
-(*  H+ (spin 3/2 at rest), row 1, P = 0                                       *)
+(*  Hg (spin 3/2 at rest), row 1, P = 0                                       *)
 (* -------------------------------------------------------------------------- *)
 
 (* N pi with |p|^2 <= 16 for each hadron (OpTion's MaxMom 4): 42 operators *)
-opsH = AllOperators[{0, 0, 0}, "H+", 1, 16, {"N", "P"}];
-Print["H+: ", Length[opsH], " operators"];
+opsH = AllOperators[{0, 0, 0}, "Hg", 1, 16, {{"N", "1/2+"}, {"pi", "0-"}}];
+Print["Hg: ", Length[opsH], " operators"];
 
 (* production uses the first 5: |p|^2 = 1, 2, 2, 3, 4; one output each *)
 Echo[OperatorForm[opsH[[1]]], "opsH[[1]] = "];
@@ -51,12 +51,12 @@ WriteJulia[FileNameJoin[{outDir, "piN_operators.jl"}], Take[opsH, 5]];
 
 
 (* -------------------------------------------------------------------------- *)
-(*  G2+ (spin 5/2 at rest), row 1, P = 0                                      *)
+(*  G2g (spin 5/2 at rest), row 1, P = 0                                      *)
 (* -------------------------------------------------------------------------- *)
 
 (* N pi with |p|^2 <= 9 for each hadron (OpTion's MaxMom 3) *)
-opsG2 = AllOperators[{0, 0, 0}, "G2+", 1, 9, {"N", "P"}];
-Print["G2+: ", Length[opsG2], " operators"];
+opsG2 = AllOperators[{0, 0, 0}, "G2g", 1, 9, {{"N", "1/2+"}, {"pi", "0-"}}];
+Print["G2g: ", Length[opsG2], " operators"];
 
 (* production uses the first 2 *)
 Echo[OperatorForm[opsG2[[1]]], "opsG2[[1]] = "];

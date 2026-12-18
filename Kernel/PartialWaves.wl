@@ -12,13 +12,13 @@ BeginPackage["DistillIrrep`"];
 
 PartialWaves::usage = "PartialWaves[ptot, {h1, h2}, lmax] gives the partial waves " <>
   "of two hadrons in the irreps of the little group of ptot, for l <= lmax. " <>
-  "Hadrons as in AllOperators (\"P\", \"N\", \"D\", ... or {s, parity}). " <>
+  "Hadrons as in AllOperators ({name, J^P}, e.g. {\"N\", \"1/2+\"}). " <>
   "Result: <|irrep -> <|\"Dimension\" -> d, \"Waves\" -> <|{J, l, S} -> n, ...|>|>, " <>
   "...|>, only irreps that contain a wave. n is the number of times (J, l, S) " <>
   "occurs in the irrep. Irrep names as in AllOperators (at rest with parity, " <>
-  "e.g. \"H+\"). Symmetry of identical hadrons is not imposed. " <>
+  "e.g. \"Hg\"). Symmetry of identical hadrons is not imposed. " <>
   "Box-matrix papers (Morningstar et al. 2017) label blocks by irreps that " <>
-  "ignore the intrinsic parities; for eta1 eta2 = -1 these differ: at rest + <-> -, " <>
+  "ignore the intrinsic parities; for eta1 eta2 = -1 these differ: at rest g <-> u, " <>
   "in C4v and C2v A1 <-> A2 and B1 <-> B2, in C3v A1 <-> A2 and K1 <-> K2.";
 
 DistillIrrep::lmax = "lmax must be a non-negative integer.";
@@ -45,7 +45,7 @@ irrepCharacters[group_, plus_, minus_] := Module[{trace},
     (* at rest: the irrep without parity, times the parity on the "-" elements *)
     Flatten[
       Table[
-        {base <> If[p === 1, "+", "-"], IrrepDimension[group, base],
+        {base <> If[p === 1, "g", "u"], IrrepDimension[group, base],
           Map[Function[i, trace[base, 0, i]], plus],
           Map[Function[i, p trace[base, 0, i]], minus]},
         {base, IrrepNames[group]}, {p, {1, -1}}],

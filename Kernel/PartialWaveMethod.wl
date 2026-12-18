@@ -16,7 +16,7 @@ BeginPackage["DistillIrrep`"];
 
 PartialWaveOperator::usage = "PartialWaveOperator[irrep, row, p, {J, l, S}, " <>
   "{h1, h2}] gives the two-hadron operator at rest of the partial wave J, l, S in " <>
-  "row `row` of the irrep (with parity, \"H+\"): hadron 1 with momentum p, hadron 2 " <>
+  "row `row` of the irrep (with parity, \"Hg\"): hadron 1 with momentum p, hadron 2 " <>
   "with -p, summed over the rotations of p (OpTion's PartialWaveOperatorProjected). " <>
   "An irrep that J does not contain, or a parity other than eta1 eta2 (-1)^l, gives " <>
   "an operator without terms.";
@@ -37,8 +37,8 @@ momentumAngles[p_] := If[p[[1]] =!= 0 || p[[2]] =!= 0,
 (* O(J, mJ) before projection, in field[k, letter, s, m][p] (Project.wl) *)
 partialWaveRaw[specs_, p_, J_, mJ_, l_, S_] := Module[
   {s1, s2, letter1, letter2, ope, orbitSum, q, angles},
-  {letter1, s1} = specs[[1, {1, 2}]];
-  {letter2, s2} = specs[[2, {1, 2}]];
+  {letter1, s1} = {optionLetter[specs[[1]]], specs[[1, 2]]};
+  {letter2, s2} = {optionLetter[specs[[2]]], specs[[2, 2]]};
   (* no orbital angular momentum without a relative momentum *)
   If[p === {0, 0, 0} && l =!= 0, Return[0]];
   ope = 0;

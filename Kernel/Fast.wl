@@ -139,7 +139,7 @@ vectorTerms[vector_, keys_, specs_] := Module[{expression, table},
   expression = Sum[
     If[PossibleZeroQ[vector[[j]]], 0,
       vector[[j]] Product[
-        field[k, specs[[k, 1]], specs[[k, 2]], keys[[j, 2, k]]][keys[[j, 1, k]]],
+        field[k, optionLetter[specs[[k]]], specs[[k, 2]], keys[[j, 2, k]]][keys[[j, 1, k]]],
         {k, Length[specs]}]],
     {j, Length[keys]}];
   table = Select[Map[Simplify, componentTerms[toComponents[expression]]],
