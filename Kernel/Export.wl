@@ -268,8 +268,11 @@ vectorName[op_Operator, names_List] := Module[{ptot, irrep, row},
     If[row === 1, "", "_row" <> ToString[row]]]
 ];
 
+(* a Julia identifier: a letter (Greek too, e.g. pi_Delta in Greek) or _, then *)
+(* letters, digits 0-9 and _                                                   *)
 juliaNameQ[name_] := StringQ[name] &&
-  StringMatchQ[name, RegularExpression["[A-Za-z_][A-Za-z0-9_]*"]];
+  StringMatchQ[name,
+    (LetterCharacter | "_") ~~ (LetterCharacter | DigitCharacter | "_") ...];
 
 
 (* -------------------------------------------------------------------------- *)

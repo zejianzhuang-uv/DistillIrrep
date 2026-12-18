@@ -38,7 +38,7 @@ keeps OpTion's physics and changes the rest:
 | Side effects | NCAlgebra (`a`, `b`, … non-commutative) | none |
 | N π, Hg, P = 0, 42 operators | 783 s | 14 s (same operators), 2.7 s (fast mode) |
 | Hadron spins | 0, 1/2, 1 | 0, 1/2, 1, 3/2 |
-| Tests | — | 80 automatic tests |
+| Tests | — | 81 automatic tests |
 
 ## Highlights
 
@@ -153,7 +153,7 @@ production run, written in two formats and compared with the production files.
 - `"J^P"` is the spin and the intrinsic parity: `"0-"`, `"0+"`, `"1-"`, `"1+"`, `"1/2+"`,
   `"1/2-"`, `"3/2+"`, `"3/2-"`. The projection uses only J^P.
 - `name` is a label for `OperatorForm` and the export (variable and field names), so use
-  letters, digits and `_`. It has no physical meaning in the package: N π and Λ π give the
+  letters (Greek too: `"π"`, `"Δ"`, valid in Julia), digits and `_`. It has no physical meaning in the package: N π and Λ π give the
   same operators. Hadrons with the same name are numbered in the export (`pi1`, `pi2`);
   `"HadronNames" -> {...}` in `WriteJulia` / `JuliaString` overrides the names.
 
@@ -167,11 +167,12 @@ is written differently:
 
 | | OpTion | DistillIrrep |
 |---|---|---|
-| pseudoscalar (π) | `"P"` | `{"pi", "0-"}` |
-| scalar (σ) | `"S"` | `{"sigma", "0+"}` |
-| vector, axial vector (ρ, a1) | `"V"`, `"A"` | `{"rho", "1-"}`, `{"a1", "1+"}` |
-| baryon 1/2± (N, Λ; N(1535)) | `"N"`, `"M"` | `{"N", "1/2+"}`, `{"Nstar", "1/2-"}` |
-| baryon 3/2± (Δ; N(1520)) | not available | `{"Delta", "3/2+"}`, `{"Dstar", "3/2-"}` |
+| 0−, 0+ (π, σ) | `"P"`, `"S"` | `{"π", "0-"}`, `{"σ", "0+"}` |
+| 1−, 1+ (ρ, a1) | `"V"`, `"A"` | `{"ρ", "1-"}`, `{"a1", "1+"}` |
+| 1/2+ (N, Λ) | `"N"` | `{"N", "1/2+"}`, `{"Λ", "1/2+"}` |
+| 1/2− (N(1535)) | `"M"` | `{"N1535", "1/2-"}` |
+| 3/2+ (Δ) | not available | `{"Δ", "3/2+"}` |
+| 3/2− (N(1520)) | not available | `{"N1520", "3/2-"}` |
 | irrep at rest | `"H+"`, `"G1-"` | `"Hg"`, `"G1u"` |
 | irrep in a moving frame | `"G1"` | `"G1"` |
 | momentum cut | `MaxMom` m (bounds \|p\|) | `MaxMomSq` m² (bounds \|p\|²) |

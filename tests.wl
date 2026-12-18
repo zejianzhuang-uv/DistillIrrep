@@ -930,6 +930,15 @@ addTest[VerificationTest[
   "piN_Hg_000 = (\n",
   TestID -> "export-vector-name-given"]];
 
+(* Greek names are valid Julia identifiers: pi_Delta_Hu_000 written with Greek letters *)
+addTest[VerificationTest[
+  Module[{ops},
+    ops = AllOperators[{0, 0, 0}, "Hu", 1, 1,
+      {{"\[Pi]", "0-"}, {"\[CapitalDelta]", "3/2+"}}, "Parallel" -> False];
+    StringSplit[JuliaString[Take[ops, 1], "Format" -> "Vector"], "\n"][[{1, 2}]]],
+  {"\[Pi]_\[CapitalDelta]_Hu_000 = (", "    mom_\[Pi] = ["},
+  TestID -> "export-vector-name-greek"]];
+
 addTest[VerificationTest[
   Module[{file, result},
     file = FileNameJoin[{$TemporaryDirectory, "distillirrep_bad_name_test.jl"}];

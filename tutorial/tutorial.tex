@@ -63,7 +63,7 @@ projection formula) and changes the engineering:
         transition-operator method of mhi \cite{mhi}) solves one small linear-algebra problem
         per momentum orbit;
   \item no NCAlgebra, no global side effects;
-  \item 80 automatic tests, most of them against OpTion's own output.
+  \item 81 automatic tests, most of them against OpTion's own output.
 \end{itemize}
 The result for the case above: 14\,s instead of 783\,s with the same 42 operators, term by
 term; 2.7\,s in fast mode.
@@ -109,7 +109,7 @@ File & Content \\
 \code{examples/piN\_operators.wl} & the $\pi N$ operators of the $\Delta$ production
   (section~\ref{sec:piN}) \\
 \code{examples/output/*.jl} & exported Julia files \\
-\code{tests.wl}, \code{run\_tests.sh} & 80 automatic tests \\
+\code{tests.wl}, \code{run\_tests.sh} & 81 automatic tests \\
 \code{baseline/} & OpTion's own output for 66 cases, the reference of the tests \\
 \code{README.md}, \code{CLAUDE.md} & short manual; notes for further development \\
 \code{docs/} & this tutorial (PDF) \\
@@ -127,7 +127,7 @@ or, without installing,
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}
 Nothing else is needed (Mathematica 13.3 or Wolfram 15.0; OpTion is not loaded). The tests run with
-\code{./run\_tests.sh}; the last line must be \code{80 of 80 tests passed.}
+\code{./run\_tests.sh}; the last line must be \code{81 of 81 tests passed.}
 
 % ============================================================================
 \section{Conventions}
@@ -744,7 +744,7 @@ Parallel & no & yes, identical results \\
 Basis choice & projection, one seed at a time & same, or fast mode (one orbit at a time) \\
 Hadron spins & $0$, $\tfrac12$, $1$ & $0$, $\tfrac12$, $1$, $\tfrac32$ \\
 Momentum cut & $|\vec p\,|\le$ \code{MaxMom} & $|\vec p\,|^2\le$ \code{MaxMomSq} \\
-Tests & notebooks & 80 automatic tests, OpTion's output as reference \\
+Tests & notebooks & 81 automatic tests, OpTion's output as reference \\
 Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{"General"}) \\
 \bottomrule
 \end{tabularx}
