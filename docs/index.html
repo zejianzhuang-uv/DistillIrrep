@@ -154,6 +154,7 @@ window.MathJax = {
     <a href="#quickstart">Quick start</a>
     <a href="#functions">Functions</a>
     <a href="#validation">Validation</a>
+    <a href="#ai">AI skill</a>
     <a href="tutorial.pdf">Tutorial</a>
     <a href="https://github.com/zejianzhuang-uv/DistillIrrep">GitHub</a>
   </nav>
@@ -199,6 +200,7 @@ window.MathJax = {
 <li><a href="#export">Export formats</a></li>
 <li><a href="#validation">Validation</a></li>
 <li><a href="#tests">Tests and repository layout</a></li>
+<li><a href="#ai">Using with an AI assistant</a></li>
 <li><a href="#credits">Credits and references</a></li>
 </ol>
 </nav>
@@ -521,6 +523,32 @@ OpTion's output, mhi's operators and copies of the production files.</p>
 <tr><td><code>docs/</code></td><td>this page, <code>tutorial.pdf</code>, <code>slides.pdf</code></td></tr>
 <tr><td><code>tutorial/</code></td><td>LaTeX sources of the tutorial and the slides</td></tr>
 </table>
+
+<!-- ============================= AI ============================= -->
+<h2 id="ai">Using DistillIrrep with an AI assistant</h2>
+
+<p>The file <a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/skills/distillirrep/SKILL.md"><code>skills/distillirrep/SKILL.md</code></a>
+is a short usage guide written for AI coding assistants: the input rules, the functions and
+options, the export formats and the common errors. With it, an assistant writes DistillIrrep code from
+the actual API instead of guessing.</p>
+
+<div class="grid3" style="grid-template-columns:1fr 1fr">
+  <div class="card">
+    <h4>Claude Code</h4>
+    <p>Copy the skill to your skills folder; Claude then loads it whenever a task uses DistillIrrep.
+    For a single project, use <code>.claude/skills/distillirrep/</code> inside the project instead.</p>
+  </div>
+  <div class="card">
+    <h4>Other assistants</h4>
+    <p>Codex, Cursor, Copilot, ChatGPT, …: add the file to the conversation or the project
+    context, or point to it from your <code>AGENTS.md</code> or rules file: “Before writing
+    DistillIrrep code, read <code>skills/distillirrep/SKILL.md</code>.”</p>
+  </div>
+</div>
+
+<div class="codebox"><div class="bar">Shell<button>Copy</button></div><pre><code class="language-bash">mkdir -p ~/.claude/skills/distillirrep
+curl -L -o ~/.claude/skills/distillirrep/SKILL.md \
+  https://raw.githubusercontent.com/zejianzhuang-uv/DistillIrrep/main/skills/distillirrep/SKILL.md</code></pre></div>
 
 <!-- ============================= Credits ============================= -->
 <h2 id="credits">Credits and references</h2>

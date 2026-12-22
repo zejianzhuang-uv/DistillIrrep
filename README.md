@@ -1,4 +1,5 @@
 <p align="center"><img src="docs/logo-name.svg" alt="DistillIrrep" width="440"></p>
+<p align="center"><a href="https://zejianzhuang-uv.github.io/DistillIrrep/docs/"><b>Documentation website</b></a></p>
 
 # DistillIrrep
 

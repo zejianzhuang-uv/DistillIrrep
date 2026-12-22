@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use DistillIrrep, please cite it as below."
+type: software
+title: "DistillIrrep"
+abstract: "Lattice QCD interpolating operators projected onto irreducible representations of the cubic group and its little groups, in Mathematica, exported to Julia."
+authors:
+  - family-names: "Zhuang"
+    given-names: "Zejian"
+repository-code: "https://github.com/zejianzhuang-uv/DistillIrrep"
+url: "https://zejianzhuang-uv.github.io/DistillIrrep/docs/"
+license: MIT
+keywords:
+  - "lattice QCD"
+  - "finite-volume spectroscopy"
+  - "irreducible representations"
+  - "multi-hadron operators"
+  - "Mathematica"
+  - "Julia"
+references:
+  - type: article
+    title: "Construction of general N-body lattice operators with arbitrary momenta"
+    authors:
+      - family-names: "Yan"
+        given-names: "Haobo"
+      - family-names: "Liu"
+        given-names: "Chuan"
+      - family-names: "Liu"
+        given-names: "Liuming"
+      - family-names: "Meng"
+        given-names: "Yu"
+    journal: "Journal of High Energy Physics"
+    volume: 2025
+    issue: 10
+    start: 210
+    year: 2025
+    doi: "10.1007/JHEP10(2025)210"
+    identifiers:
+      - type: other
+        value: "arXiv:2507.16070"
+    notes: "OpTion, the package DistillIrrep is based on; please cite it as well."
