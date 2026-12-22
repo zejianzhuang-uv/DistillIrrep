@@ -21,3 +21,6 @@ tutorial/beamercolorthemeuvcolor1.sty
 tutorial/beamercolorthemeuvcolor2.sty
 tutorial/xyplace.sty
 tutorial/uv_logo/
+
+# notes for development with Claude (kept local)
+CLAUDE.md
