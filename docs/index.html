@@ -126,6 +126,9 @@ window.MathJax = {
   .ok::before{content:"✓ "}
   .pend{color:var(--accent2);font-weight:600}
   .callout{background:#f2f6f9;border:1px solid #d8e2ea;border-radius:6px;padding:11px 16px;margin:14px 0;font-size:15px}
+  .affil{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;
+    background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 26px;margin:14px 0 16px}
+  .affil .stack{display:flex;flex-direction:column;align-items:center;gap:8px}
   footer{border-top:1px solid var(--line);margin-top:60px;padding:22px 0 0;font-size:13.5px;color:var(--ink2)}
 
   @media (max-width:760px){
@@ -574,6 +577,12 @@ If you use DistillIrrep, please cite the OpTion paper:</p>
 </ul>
 
 <footer>
+<div class="affil">
+  <div class="stack"><img src="affiliation/Logotipo_del_CSIC.svg" alt="CSIC" style="height:37px"><img src="affiliation/ific_logo1.svg" alt="IFIC" style="height:31px"></div>
+  <img src="affiliation/gva_conselleria.svg" alt="Generalitat Valenciana" style="height:72px">
+  <img src="affiliation/escut_UVlateral_2linies_xano.svg" alt="Universitat de València" style="height:69px">
+</div>
+Zejian Zhuang · Instituto de Física Corpuscular (IFIC), CSIC – Universitat de València<br>
 DistillIrrep · MIT license (copyright of OpTion and of DistillIrrep) ·
 companion package: <a href="https://github.com/zejianzhuang-uv/DistillWick">DistillWick</a> ·
 <a href="tutorial.pdf">tutorial</a> · <a href="slides.pdf">slides</a>

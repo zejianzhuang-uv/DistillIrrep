@@ -6,6 +6,7 @@ abstract: "Lattice QCD interpolating operators projected onto irreducible repres
 authors:
   - family-names: "Zhuang"
     given-names: "Zejian"
+    affiliation: "Instituto de Física Corpuscular (IFIC), CSIC – Universitat de València"
 repository-code: "https://github.com/zejianzhuang-uv/DistillIrrep"
 url: "https://zejianzhuang-uv.github.io/DistillIrrep/docs/"
 license: MIT
