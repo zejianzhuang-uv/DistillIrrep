@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 232 232" width="232" height="232">
+  <rect id="bg" x="-16" y="-16" width="232" height="232" rx="26" fill="#ffffff"/>
   <defs>
     <clipPath id="bulb"><circle cx="100" cy="124" r="62"/></clipPath>
     <marker id="ab" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c5f8f"/></marker>
