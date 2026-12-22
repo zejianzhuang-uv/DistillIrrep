@@ -284,6 +284,24 @@ on the path. The reference data are in `baseline/`: OpTion's output (`baseline/d
 from OpTion commit `ee3fb7f`, see `baseline/README.md`), mhi's operators
 (`baseline/mhi_*.wl`) and copies of the production files (`baseline/production/`).
 
+## Using DistillIrrep with an AI assistant
+
+The file [`skills/distillirrep/SKILL.md`](skills/distillirrep/SKILL.md) is a short usage guide written for AI
+coding assistants: the input rules, the functions and options, the export formats and the common
+errors. With it, an assistant writes DistillIrrep code from the actual API instead of guessing.
+
+- **Claude Code**: copy the folder to your skills folder; Claude then loads it whenever a task
+  uses DistillIrrep.
+  ```sh
+  mkdir -p ~/.claude/skills/distillirrep
+  curl -L -o ~/.claude/skills/distillirrep/SKILL.md \
+    https://raw.githubusercontent.com/zejianzhuang-uv/DistillIrrep/main/skills/distillirrep/SKILL.md
+  ```
+  For a single project, use `.claude/skills/distillirrep/` inside the project instead of `~/.claude/skills/`.
+- **Other assistants** (Codex, Cursor, Copilot, ChatGPT, …): add the file to the conversation or
+  the project context, or point to it from your `AGENTS.md` or rules file, e.g.
+  "Before writing DistillIrrep code, read `skills/distillirrep/SKILL.md`."
+
 ## Repository layout
 
 | Path | Content |
@@ -292,6 +310,7 @@ from OpTion commit `ee3fb7f`, see `baseline/README.md`), mhi's operators
 | `tests.wl`, `run_tests.sh` | automatic tests |
 | `baseline/` | reference data for the tests and the script that made OpTion's |
 | `examples/` | the π N production example and its Julia output; `partial_waves.wl` |
+| `skills/distillirrep/` | usage guide for AI assistants (see above) |
 | `docs/` | `tutorial.pdf`, `slides.pdf` |
 | `tutorial/` | LaTeX sources of the tutorial and the slides |
 | `CLAUDE.md` | notes for further development |
