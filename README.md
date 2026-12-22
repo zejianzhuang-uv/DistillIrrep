@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" alt="DistillIrrep logo" width="160"></p>
+
 # DistillIrrep
 
 Lattice QCD interpolating operators projected onto irreducible representations (irreps) of

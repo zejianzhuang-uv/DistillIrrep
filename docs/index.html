@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <title>DistillIrrep: lattice QCD operators in the irreps of the cubic group</title>
 <meta name="description" content="DistillIrrep: one-, two- and N-hadron lattice QCD operators projected onto the irreps of the cubic group and its little groups, in Mathematica, exported to Julia.">
 <script>
@@ -82,6 +83,8 @@ window.MathJax = {
   .btn.pri{background:var(--accent);color:#fff}
   .btn.pri:hover{background:#174f77}
   .badges{margin-top:14px}
+  .hero .logo{float:right;width:190px;margin:-6px 0 0 24px}
+  .stats{clear:both}
 
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px 0 6px}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
@@ -127,6 +130,7 @@ window.MathJax = {
 
   @media (max-width:760px){
     .hero h1{font-size:34px}
+    .hero .logo{width:96px;margin:0 0 0 12px}
     .stats{grid-template-columns:repeat(2,1fr)}
     .grid3{grid-template-columns:1fr}
     .pipe{flex-direction:column}
@@ -156,6 +160,7 @@ window.MathJax = {
 </div></div>
 
 <header class="hero" id="top"><div class="wrap">
+  <img class="logo" src="logo.svg" alt="">
   <div class="eyebrow">Mathematica package · lattice QCD · finite-volume spectroscopy</div>
   <h1>Distill<span>Irrep</span></h1>
   <p class="lead">Give the total momentum, the irrep, a momentum cut and the hadrons; get all
