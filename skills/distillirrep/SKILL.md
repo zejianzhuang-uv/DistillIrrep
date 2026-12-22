@@ -10,7 +10,8 @@ description: >-
   `PartialWaveOperator`, `ExpandInBasis`, `OneHadronOperators`, `LittleGroup`,
   `IrrepMatrix`; when choosing operators for a finite-volume spectrum (πN, πΔ,
   ππ, πππ, ππN, ρπ, Nπ in irreps like Hg, G1u, G1, K1); when porting OpTion code
-  (`TwoHadronOperatorAll`, `MaxMom`, "H+", "P"/"N" letters); or when reading the
+  (`TwoHadronOperatorAll`, `MaxMom`, "H+", "P"/"N" letters) or checking
+  DistillIrrep against OpTion results; or when reading the
   exported `mom_*`, `spin_*`, `factor` Julia vectors in contraction code. Covers
   the hadron/irrep notation, momentum cut, allowed frames, modes, export formats
   and errors, so the API is recalled, not guessed.
@@ -194,6 +195,55 @@ project (`mom_pi1`, `mom_N1`, `spin_N1`, `factor1`, …), Nπ only.
 
 If DistillWick is loaded in the same session, its `WriteJulia` has the same
 name: call `DistillIrrep`WriteJulia[...]` explicitly.
+
+## Agreement with OpTion, and how to check it yourself
+
+For OpTion users the key fact: in the default `"Mode" -> "Compatible"`, DistillIrrep returns
+**the same operators as OpTion, in the same order, with the same exact coefficients**, so
+operator numbers from OpTion-based analyses stay valid. This is tested, not assumed:
+
+| Compared with OpTion (commit `ee3fb7f`) | Cases | Result |
+|---|---|---|
+| two hadrons at rest (Nπ, ππ, ρπ), `TwoHadronOperatorAll` | 6 | identical, term by term, same order |
+| two hadrons in the 6 moving frames (Nπ, ππ) | 19 | identical |
+| three hadrons (πππ, Nππ), `NHadronOperatorAll` | 3 | identical |
+| single projections from random seeds, `ProjectionOperatorN` | 20 | identical |
+| one hadron with up to two derivatives, `OneHadronOperatorAll` | 18 | identical |
+| partial-wave operators at rest, `PartialWaveOperatorProjected` | 11 | identical |
+| irrep matrices, lattice Wigner D (`MyD`, `MyDD`), subduction | all 14 groups | identical |
+
+Beyond OpTion (it has no spin 3/2), πΔ and the moving-frame πN operators agree with the
+independent program mhi (Detmold et al.) as operator spaces, and the three-pion and πN
+partial-wave content agrees with Hansen–Romero-López–Sharpe (arXiv:2003.10974, Table 5) and
+Bulava et al. (arXiv:2208.03867, Table 1). Fast mode gives the same space and counts per
+shell as Compatible mode (28/28 cases), in another basis.
+
+**Reproduce the checks.** OpTion's own output is stored in `baseline/data/*.wl` (one record
+per case: `<|"Name", "Function", "Args", "Seconds", "Raw", "Terms"|>`, `"Raw"` is OpTion's
+output in InputForm). `./run_tests.sh` compares DistillIrrep against all of it (81 tests;
+last line `81 of 81 tests passed.`). To regenerate the reference from OpTion itself, clone
+github.com/wittscien/OpTion into `baseline/OpTion_ref/` and run
+`baseline/make_baseline.wl` (cases listed in `baseline/inputs.wl`; see `baseline/README.md`).
+
+**Compare one of your own OpTion results.**
+1. In a kernel with OpTion loaded, convert its output to a term table with `OpTionToTerms`
+   (defined in the block "OpTion output -> term table" of `baseline/make_baseline.wl`; copy
+   that block) and save it, e.g. `Put[tables, "option_ops.wl"]`. For the `...All` functions
+   the result is a list of tables, one per operator.
+2. In a **separate** kernel load DistillIrrep (never in the OpTion kernel: NCAlgebra makes
+   single lowercase letters non-commutative), translate the arguments with the table
+   "From OpTion" above (`"H+"` → `"Hg"`, `"N"` → `{"N", "1/2+"}`, `MaxMom m` → `MaxMomSq m^2`)
+   and compare operator by operator:
+   ```mathematica
+   tables = Get["option_ops.wl"];
+   ops = AllOperators[{0, 0, 0}, "Hg", 1, 16, {{"N", "1/2+"}, {"pi", "0-"}}];
+   {Length[ops] == Length[tables], Apply[And, MapThread[SameOperatorQ, {ops, tables}]]}
+   (* {True, True}: same list, same order, same exact coefficients *)
+   ```
+   Term-table keys are the same in both: one `{momentum, spin component}` per hadron, with
+   0 for scalars, m for spin 1/2, `"x"`, `"y"`, `"z"` for vectors.
+3. With `"Mode" -> "Fast"` the basis differs: compare spaces instead, e.g. every OpTion
+   operator must satisfy `ExpandInBasis[table, ops] =!= $Failed` and the counts must agree.
 
 ## Group-theory data
 
