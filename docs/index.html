@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DistillIrrep: lattice QCD operators in the irreps of the cubic group</title>
+<meta name="description" content="DistillIrrep: one-, two- and N-hadron lattice QCD operators projected onto the irreps of the cubic group and its little groups, in Mathematica, exported to Julia.">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  /* ---- lecture template (unchanged values) ---- */
+  :root{
+    --bg:#fbfaf7; --card:#ffffff; --ink:#1f2328; --ink2:#4a5158;
+    --line:#e3ded2; --accent:#1c5f8f; --accent2:#8a5a1c; --green:#1f6b45; --red:#a3352b;
+    --box:#f4f1ea;
+    --mono:"SF Mono","JuliaMono","Menlo","Consolas","DejaVu Sans Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:70px}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,"Songti SC","Source Han Serif SC","Noto Serif CJK SC","Times New Roman",serif;
+    line-height:1.85;font-size:16.5px;}
+  .wrap{max-width:940px;margin:0 auto;padding:0 26px 90px;}
+  h1{font-size:27px;line-height:1.45;margin:0 0 10px;letter-spacing:.3px}
+  .sub{color:var(--ink2);font-size:14.5px}
+  h2{font-size:22px;margin:56px 0 14px;padding:8px 0 8px 14px;border-left:5px solid var(--accent);background:#f2f6f9;}
+  h3{font-size:18px;margin:32px 0 10px;color:var(--accent);}
+  h4{font-size:16px;margin:4px 0 8px;color:var(--accent2);}
+  p{margin:11px 0;text-align:justify}
+  ul,ol{margin:10px 0 10px 6px;padding-left:22px}
+  li{margin:6px 0}
+  a{color:var(--accent)}
+  code,pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+  code{background:var(--box);padding:1px 5px;border-radius:3px;font-size:13.5px;font-family:var(--mono)}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#eef1f4;font-weight:600}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  td code{font-size:12.5px;white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:16px 0;}
+  .card.fig{border-left:5px solid var(--accent);}
+  .card.fml{border-left:5px solid var(--green);background:#fbfcfb}
+  .card.q{border-left:5px solid var(--accent2);background:#fdf9f2}
+  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:11px;background:#e6eef4;color:var(--accent);margin-right:8px;vertical-align:2px;line-height:1.6}
+  .tag.g{background:#e6f2ea;color:var(--green)}
+  .tag.o{background:#f7eee1;color:var(--accent2)}
+  .k{color:var(--red);font-weight:600}
+  .g{color:var(--green);font-weight:600}
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 22px;margin:22px 0;}
+  nav.toc ol{columns:2;column-gap:34px;font-size:14.5px;margin-bottom:0}
+  nav.toc a{color:var(--accent);text-decoration:none}
+  nav.toc a:hover{text-decoration:underline}
+  .foot{font-size:13.5px;color:var(--ink2);margin-top:8px}
+  hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+  .fx{font-variant-numeric:tabular-nums}
+
+  /* ---- documentation additions ---- */
+  .topbar{position:sticky;top:0;z-index:10;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .topbar .in{max-width:940px;margin:0 auto;padding:9px 26px;display:flex;align-items:center;gap:20px;font-size:14px}
+  .topbar .brand{font-family:var(--mono);font-weight:700;color:var(--ink);text-decoration:none;font-size:15px}
+  .topbar .brand span{color:var(--accent)}
+  .topbar nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+  .topbar nav a{color:var(--ink2);text-decoration:none}
+  .topbar nav a:hover{color:var(--accent)}
+
+  header.hero{background:linear-gradient(180deg,#eef4f8,#fbfaf7);border-bottom:1px solid var(--line);padding:54px 0 40px;}
+  header.hero .wrap{padding-bottom:0}
+  .hero .eyebrow{font-size:12.5px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);margin-bottom:6px}
+  .hero h1{font-size:46px;line-height:1.15;margin:0 0 14px;font-family:var(--mono);font-weight:700;letter-spacing:-1px}
+  .hero h1 span{color:var(--accent)}
+  .hero .lead{font-size:19px;line-height:1.7;color:#2b3137;max-width:760px;margin:0 0 20px;text-align:left}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+  .btn{display:inline-block;padding:8px 18px;border-radius:6px;font-size:14.5px;text-decoration:none;
+    border:1px solid var(--accent);color:var(--accent);background:#fff;transition:all .15s}
+  .btn:hover{background:#eef4f8}
+  .btn.pri{background:var(--accent);color:#fff}
+  .btn.pri:hover{background:#174f77}
+  .badges{margin-top:14px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:30px 0 6px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .stat b{display:block;font-size:25px;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
+  .stat span{font-size:13px;color:var(--ink2);line-height:1.5;display:block;margin-top:3px}
+
+  .pipe{display:flex;align-items:stretch;gap:0;margin:18px 0 8px}
+  .pipe .step{flex:1;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);
+    border-radius:8px;padding:12px 14px;font-size:13.8px;line-height:1.6}
+  .pipe .step.opt{border-top-color:var(--accent2);border-style:dashed;border-top-style:solid}
+  .pipe .step.out{border-top-color:var(--green)}
+  .pipe .step .n{font-size:11.5px;color:var(--ink2);letter-spacing:1px;text-transform:uppercase}
+  .pipe .step code{display:inline-block;margin:3px 0 5px;font-size:13px;background:none;padding:0;color:var(--ink);font-weight:700}
+  .pipe .arr{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:#9aa3ab;font-size:20px}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+  .grid3 .card{margin:0}
+  .grid3 .card p{font-size:14.8px;text-align:left}
+
+  .codebox{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:#fdfcf9;overflow:hidden}
+  .codebox .bar{display:flex;justify-content:space-between;align-items:center;padding:4px 10px 4px 14px;
+    background:var(--box);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink2);letter-spacing:.5px}
+  .codebox button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--ink2);
+    border-radius:4px;padding:1px 9px;cursor:pointer}
+  .codebox button:hover{color:var(--accent);border-color:var(--accent)}
+  .codebox pre{margin:0;padding:13px 16px;overflow-x:auto;font-family:var(--mono);font-size:13.2px;line-height:1.6}
+  .codebox pre code{background:none;padding:0;font-size:inherit;white-space:pre}
+  .token.comment{color:#8b8f94;font-style:italic}
+  .token.string{color:var(--green)}
+  .token.number,.token.boolean{color:var(--accent2)}
+  .token.keyword,.token.builtin{color:var(--accent)}
+  .token.function{color:#6a3d8f}
+  .token.operator,.token.punctuation{color:#5c636a}
+
+  figure{margin:0}
+  figure img{display:block;max-width:100%;margin:6px auto 10px;border-radius:4px}
+  figcaption{font-size:14px;color:var(--ink2);line-height:1.7}
+  .ok{color:var(--green);font-weight:600;white-space:nowrap}
+  .ok::before{content:"✓ "}
+  .pend{color:var(--accent2);font-weight:600}
+  .callout{background:#f2f6f9;border:1px solid #d8e2ea;border-radius:6px;padding:11px 16px;margin:14px 0;font-size:15px}
+  footer{border-top:1px solid var(--line);margin-top:60px;padding:22px 0 0;font-size:13.5px;color:var(--ink2)}
+
+  @media (max-width:760px){
+    .hero h1{font-size:34px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid3{grid-template-columns:1fr}
+    .pipe{flex-direction:column}
+    .pipe .arr{flex-basis:22px;transform:rotate(90deg)}
+    nav.toc ol{columns:1}
+    .topbar nav{display:none}
+    .wrap{padding-left:16px;padding-right:16px}
+    table{display:block;overflow-x:auto}
+    td code{white-space:normal}
+    p{text-align:left}
+    .stat b{font-size:21px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="in">
+  <a class="brand" href="#top">Distill<span>Irrep</span></a>
+  <nav>
+    <a href="#install">Install</a>
+    <a href="#quickstart">Quick start</a>
+    <a href="#functions">Functions</a>
+    <a href="#validation">Validation</a>
+    <a href="tutorial.pdf">Tutorial</a>
+    <a href="https://github.com/zejianzhuang-uv/DistillIrrep">GitHub</a>
+  </nav>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="eyebrow">Mathematica package · lattice QCD · finite-volume spectroscopy</div>
+  <h1>Distill<span>Irrep</span></h1>
+  <p class="lead">Give the total momentum, the irrep, a momentum cut and the hadrons; get all
+  linearly independent one-, two- or N-hadron operators of that irrep as <b>exact data</b>,
+  written to Julia files your contraction code can <code>include</code>.</p>
+  <div class="btns">
+    <a class="btn pri" href="#quickstart">Quick start</a>
+    <a class="btn" href="tutorial.pdf">Tutorial (PDF)</a>
+    <a class="btn" href="slides.pdf">Slides (PDF)</a>
+    <a class="btn" href="https://github.com/zejianzhuang-uv/DistillIrrep">Source on GitHub</a>
+  </div>
+  <div class="badges">
+    <span class="tag">Wolfram 15.0 · Mathematica 13.3</span>
+    <span class="tag g">81 automatic tests</span>
+    <span class="tag o">MIT license · based on OpTion</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>56×</b><span>faster than OpTion on 14 subkernels, identical operators (Nπ, H<sub>g</sub>, 42 operators)</span></div>
+    <div class="stat"><b>66 / 66</b><span>reference cases identical to OpTion, term by term and in the same order</span></div>
+    <div class="stat"><b>spin 3/2</b><span>πΔ operators, checked against the independent program mhi</span></div>
+    <div class="stat"><b>byte for byte</b><span>exported Julia files equal to the production files</span></div>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<nav class="toc">
+<b>Contents</b>
+<ol>
+<li><a href="#what">What it does</a></li>
+<li><a href="#install">Installation</a></li>
+<li><a href="#quickstart">Quick start</a></li>
+<li><a href="#notation">Notation</a></li>
+<li><a href="#functions">Functions</a></li>
+<li><a href="#modes">Modes and speed</a></li>
+<li><a href="#export">Export formats</a></li>
+<li><a href="#validation">Validation</a></li>
+<li><a href="#tests">Tests and repository layout</a></li>
+<li><a href="#credits">Credits and references</a></li>
+</ol>
+</nav>
+
+<!-- ============================= What ============================= -->
+<h2 id="what">What it does</h2>
+
+<div class="pipe">
+  <div class="step"><div class="n">Input</div><code>P, Λ, μ, |p|² ≤ m</code><br>total momentum, irrep and row, momentum cut, hadrons {name, J<sup>P</sup>}</div>
+  <div class="arr">→</div>
+  <div class="step"><div class="n">Project</div><code>AllOperators</code><br>all independent operators, at rest or in a moving frame</div>
+  <div class="arr">→</div>
+  <div class="step opt"><div class="n">Data</div><code>OperatorTerms</code><br>each term: momentum and spin of every hadron, exact coefficient</div>
+  <div class="arr">→</div>
+  <div class="step out"><div class="n">Export</div><code>WriteJulia</code><br>Julia files in three formats</div>
+</div>
+
+<p>DistillIrrep builds operators of hadron spins 0, 1/2, 1 and 3/2, at rest and in moving frames,
+and stores each operator as <b>data</b>: a table of terms, each term the momentum and spin
+component of every hadron with an exact coefficient. The tables are written as Julia files,
+either in the format of our production code or in a general one that matches the momentum
+indices of <a href="https://github.com/zejianzhuang-uv/DistillWick">DistillWick</a>.</p>
+
+<div class="card fml">
+<h4>How the operators are built</h4>
+<p><b>Compatible mode</b> (default, as OpTion): every momentum and spin combination allowed by
+the cut is a <i>seed</i>; each seed is projected onto row \(\mu\) of the irrep \(\Gamma\) of the
+group \(G\) (the double cover of the cubic group, or the little group of the total momentum).
+The projections run in parallel; the results are then kept in seed order if they are linearly
+independent of the ones before, so the list is identical to OpTion's.</p>
+<p><b>Fast mode</b> (mhi's method): the group acts on a momentum orbit, all rotations of the
+hadron momenta times the spin components, by matrices \(D(g)\). The transition operators</p>
+\[T_\mu = \frac{d_\Gamma}{|G|}\sum_{g\in G}\Gamma_{\mu 1}(g)\,D(g)\]
+<p>give, from the rank of \(T_1\), the number of independent operators of the orbit and, from its
+column space, the operators themselves; row \(\mu\) of copy \(\kappa\) is \(T_\mu v_\kappa\).
+All of this is exact linear algebra on small matrices. Details in the
+<a href="tutorial.pdf">tutorial</a>.</p>
+</div>
+
+<div class="card q">
+<h4>Why a rewrite of OpTion</h4>
+<p>OpTion returns display expressions; turning them into input for a contraction code needed
+a separate 262-line conversion script. It loads NCAlgebra, which makes every single lowercase
+letter non-commutative, and it runs serially. DistillIrrep keeps OpTion's physics and changes
+the rest:</p>
+<table>
+<tr><th></th><th>OpTion</th><th>DistillIrrep</th></tr>
+<tr><td>Output</td><td>display expressions</td><td>term tables (data)</td></tr>
+<tr><td>Export to Julia</td><td>separate script</td><td><code>WriteJulia</code>, three formats</td></tr>
+<tr><td>Side effects</td><td>NCAlgebra (<code>a</code>, <code>b</code>, … non-commutative)</td><td>none</td></tr>
+<tr><td>Nπ, H<sub>g</sub>, P = 0, 42 operators</td><td>783 s</td><td><span class="g">14 s</span> (same operators), <span class="g">2.7 s</span> (fast mode)</td></tr>
+<tr><td>Hadron spins</td><td>0, 1/2, 1</td><td>0, 1/2, 1, <span class="g">3/2</span></td></tr>
+<tr><td>Tests</td><td>—</td><td>81 automatic tests</td></tr>
+</table>
+</div>
+
+<!-- ============================= Install ============================= -->
+<h2 id="install">Installation</h2>
+
+<p>Requirements: Mathematica or Wolfram, or <code>wolframscript</code>; no other packages. Tested
+with Wolfram 15.0 (earlier versions also with Mathematica 13.3).</p>
+
+<div class="codebox"><div class="bar">Mathematica<button>Copy</button></div><pre><code class="language-wolfram">Import["https://raw.githubusercontent.com/zejianzhuang-uv/DistillIrrep/main/install.m"];
+InstallDistillIrrep[]</code></pre></div>
+
+<p>This copies the package to <code>$UserBaseDirectory/Applications/DistillIrrep</code>. Running
+it again installs the latest version and deletes the old one first. Then load it in any session
+(start a new kernel if an older version was already loaded):</p>
+
+<div class="codebox"><div class="bar">Mathematica<button>Copy</button></div><pre><code class="language-wolfram">&lt;&lt;DistillIrrep`</code></pre></div>
+
+<p style="text-align:left">Without installing, load the file directly:
+<code>Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"]</code>.</p>
+
+<!-- ============================= Quick start ============================= -->
+<h2 id="quickstart">Quick start</h2>
+
+<div class="codebox"><div class="bar">Mathematica<button>Copy</button></div><pre><code class="language-wolfram">&lt;&lt;DistillIrrep`
+
+(* all N pi operators in Hg (row 1) at P = 0, hadron momenta with |p|^2 &lt;= 16 *)
+ops = AllOperators[{0, 0, 0}, "Hg", 1, 16, {{"N", "1/2+"}, {"pi", "0-"}}];
+Length[ops]                    (* 42, as OpTion's TwoHadronOperatorAll with MaxMom 4 *)
+
+OperatorTerms[ops[[1]]]        (* the data: {{p_N, m_N}, {p_pi, 0}} -> coefficient *)
+(* &lt;|{{{-1,0,0}, 1/2}, {{1,0,0}, 0}} -> 1, {{{1,0,0}, 1/2}, {{-1,0,0}, 0}} -> -1, ...|> *)
+
+OperatorForm[ops[[1]]]         (* the same operator as a formula, for reading *)
+
+(* the first 5 operators, as one Julia variable N_pi_Hg_000 *)
+WriteJulia["N_pi_Hg_000.jl", Take[ops, 5], "Format" -> "Vector"];
+
+(* three hadrons: pi pi N in G1g; the names number themselves: pi1, pi2, N3 *)
+ops3 = AllOperators[{0, 0, 0}, "G1g", 1, 1,
+  {{"pi", "0-"}, {"pi", "0-"}, {"N", "1/2+"}}];
+WriteJulia["pi1_pi2_N3_G1g_000.jl", ops3, "Format" -> "Vector"];</code></pre></div>
+
+<div class="card fig">
+<figure>
+  <img src="../tutorial/figures/display_form.png" alt="OperatorForm of an N pi operator">
+  <figcaption><span class="tag">Figure 1</span> <code>OperatorForm</code> shows an operator in
+  Mathematica's native notation: \(N^{\pm 1/2}_1(\mathbf p)\) is the nucleon with spin component
+  ±1/2 and momentum <b>p</b>, \(P_2(\mathbf p)\) the pion; the coefficients are exact.</figcaption>
+</figure>
+</div>
+
+<div class="card fig">
+<figure>
+  <img src="../tutorial/figures/pidelta_operators.png" alt="pi Delta operators at rest">
+  <figcaption><span class="tag">Figure 2</span> πΔ operators at rest (spin 3/2, not available in
+  OpTion), grouped by irrep, row and \(|\mathbf p|^2\); \(D^{m}_2(\mathbf p)\) is the Δ with spin
+  component \(m\).</figcaption>
+</figure>
+</div>
+
+<p><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/piN_operators.wl"><code>examples/piN_operators.wl</code></a>
+is a complete example: the πN operators of a Δ(1232) production run, written in two formats and
+compared with the production files.</p>
+
+<!-- ============================= Notation ============================= -->
+<h2 id="notation">Notation</h2>
+
+<h3>Hadrons</h3>
+<p>Each hadron is a pair <code>{name, "J^P"}</code>:</p>
+
+<div class="codebox"><div class="bar">Mathematica<button>Copy</button></div><pre><code class="language-wolfram">{{"N", "1/2+"}, {"pi", "0-"}}                     (* N pi *)
+{{"Lambda", "1/2+"}, {"pi", "0-"}}                (* Lambda pi *)
+{{"Delta", "3/2+"}, {"pi", "0-"}}                 (* Delta pi *)
+{{"pi", "0-"}, {"pi", "0-"}, {"pi", "0-"}}        (* three pions *)</code></pre></div>
+
+<ul>
+<li><code>"J^P"</code> is the spin and the intrinsic parity: <code>"0-"</code>, <code>"0+"</code>,
+<code>"1-"</code>, <code>"1+"</code>, <code>"1/2+"</code>, <code>"1/2-"</code>, <code>"3/2+"</code>,
+<code>"3/2-"</code>. The projection uses only J<sup>P</sup>.</li>
+<li><code>name</code> is a label for <code>OperatorForm</code> and the export, so use letters
+(Greek too: <code>"π"</code>, <code>"Δ"</code>, valid in Julia), digits and <code>_</code>. It has
+no physical meaning in the package: Nπ and Λπ give the same operators. Hadrons with the same
+name are numbered in the export (<code>pi1</code>, <code>pi2</code>).</li>
+</ul>
+
+<h3>Irreps and momenta</h3>
+<ul>
+<li>At rest the irrep carries its parity: <code>g</code> = + (gerade), <code>u</code> = −
+(ungerade): <code>"A1g"</code>, <code>"T1u"</code>, <code>"G1g"</code>, <code>"Hg"</code>,
+<code>"G2u"</code>, …. In moving frames there is no parity: <code>"A1"</code>, <code>"E2"</code>,
+<code>"G1"</code>, <code>"K1"</code>, …. The names are valid variable names, so the export uses
+them unchanged (<code>N_pi_Hg_000</code>).</li>
+<li><b>Momentum cut.</b> <code>MaxMomSq</code> bounds \(|\mathbf p|^2\) of every hadron:
+<code>2</code> allows (1,1,0) but not (1,1,1). OpTion's <code>MaxMom</code> m equals
+<code>MaxMomSq</code> m².</li>
+<li><b>Moving frames</b> must point along OpTion's axes: <code>{0,0,1}</code>, <code>{0,1,1}</code>,
+<code>{1,1,1}</code>, <code>{1,2,0}</code>, <code>{1,1,2}</code>, <code>{1,2,3}</code>
+(otherwise the message <code>DistillIrrep::axis</code>).</li>
+</ul>
+
+<h3>Compared with OpTion</h3>
+<p>DistillIrrep gives the same operators as OpTion; only the input is written differently.</p>
+<table>
+<tr><th></th><th>OpTion</th><th>DistillIrrep</th></tr>
+<tr><td>0−, 0+ (π, σ)</td><td><code>"P"</code>, <code>"S"</code></td><td><code>{"π", "0-"}</code>, <code>{"σ", "0+"}</code></td></tr>
+<tr><td>1−, 1+ (ρ, a₁)</td><td><code>"V"</code>, <code>"A"</code></td><td><code>{"ρ", "1-"}</code>, <code>{"a1", "1+"}</code></td></tr>
+<tr><td>1/2+ (N, Λ)</td><td><code>"N"</code></td><td><code>{"N", "1/2+"}</code>, <code>{"Λ", "1/2+"}</code></td></tr>
+<tr><td>1/2− (N(1535))</td><td><code>"M"</code></td><td><code>{"N1535", "1/2-"}</code></td></tr>
+<tr><td>3/2+ (Δ)</td><td>not available</td><td><code>{"Δ", "3/2+"}</code></td></tr>
+<tr><td>3/2− (N(1520))</td><td>not available</td><td><code>{"N1520", "3/2-"}</code></td></tr>
+<tr><td>irrep at rest</td><td><code>"H+"</code>, <code>"G1-"</code></td><td><code>"Hg"</code>, <code>"G1u"</code></td></tr>
+<tr><td>irrep in a moving frame</td><td><code>"G1"</code></td><td><code>"G1"</code></td></tr>
+<tr><td>momentum cut</td><td><code>MaxMom</code> m (bounds |p|)</td><td><code>MaxMomSq</code> m² (bounds |p|²)</td></tr>
+</table>
+<p class="foot">One-hadron operators (<code>OneHadronOperators</code>, <code>ProjectOneHadron</code>)
+keep the names of the gamma structure in q̄Γq: <code>"S"</code> (Γ = 1), <code>"P"</code> (γ₅),
+<code>"V"</code> (γ<sub>i</sub>), <code>"A"</code> (γ<sub>i</sub>γ₅).</p>
+
+<!-- ============================= Functions ============================= -->
+<h2 id="functions">Functions</h2>
+
+<table>
+<tr><th style="width:46%">Function</th><th>What it does</th></tr>
+<tr><td><code>AllOperators[ptot, irrep, row, MaxMomSq, hadrons]</code></td><td>all independent operators (OpTion's <code>TwoHadronOperatorAll</code>, <code>NHadronOperatorAll</code>)</td></tr>
+<tr><td><code>ProjectOperator[ptot, irrep, row, moms, hadrons, spins]</code></td><td>one projection from one seed (OpTion's <code>ProjectionOperatorN</code>)</td></tr>
+<tr><td><code>OneHadronOperators[ptot, irrep, row, maxND]</code></td><td>one-hadron operators with up to two derivatives</td></tr>
+<tr><td><code>ProjectOneHadron[ptot, irrep, row, J, M, JD, gamma, ND]</code></td><td>one one-hadron projection (<code>ProjectionOperator1</code>)</td></tr>
+<tr><td><code>WriteJulia[file, ops]</code>, <code>JuliaString[ops]</code></td><td>Julia export, as a file or as a string</td></tr>
+<tr><td><code>OperatorTerms</code>, <code>OperatorPlus</code>, <code>OperatorScale</code>, <code>SameOperatorQ</code>, <code>LinearlyIndependentQ</code></td><td>work with operators</td></tr>
+<tr><td><code>OperatorForm[op]</code></td><td>the operator as a formula (display only)</td></tr>
+<tr><td><code>PartialWaves[ptot, {h1, h2}, lmax]</code></td><td>which partial waves (J, ℓ, S) occur in each irrep, and how often</td></tr>
+<tr><td><code>PartialWaveOperator[irrep, row, p, {J, ℓ, S}, {h1, h2}]</code></td><td>the operator of one partial wave at rest</td></tr>
+<tr><td><code>ExpandInBasis[op, basis]</code></td><td>exact coefficients of an operator in a basis, e.g. a partial wave in the operators of <code>AllOperators</code></td></tr>
+<tr><td><code>OrbitRepresentation</code>, <code>TransitionOperators</code></td><td>the matrices of the fast mode</td></tr>
+<tr><td><code>LittleGroup</code>, <code>LittleGroupElements</code>, <code>IrrepMatrix</code>, <code>IrrepNames</code>, <code>WignerDLattice</code>, <code>SubductionMatrix</code>, …</td><td>group-theory data</td></tr>
+</table>
+
+<!-- ============================= Modes ============================= -->
+<h2 id="modes">Modes and speed</h2>
+
+<div class="grid3">
+  <div class="card">
+    <h4><code>"Mode" -> "Compatible"</code></h4>
+    <p>Default. OpTion's seeds, order and normalisation: the list is identical to OpTion's, so
+    operator numbers in existing analyses stay valid.</p>
+  </div>
+  <div class="card">
+    <h4><code>"Mode" -> "Fast"</code></h4>
+    <p>One exact linear-algebra problem per momentum orbit (mhi's transition-operator method).
+    The same space and number of operators per momentum shell, in another basis.</p>
+  </div>
+  <div class="card">
+    <h4><code>"Parallel" -> True</code></h4>
+    <p>Default. Uses subkernels; the result is identical to the serial one.</p>
+  </div>
+</div>
+
+<p>Timing on an Apple M4 Max with 14 subkernels (Nπ, H<sub>g</sub>, P = 0, <code>MaxMomSq</code> 16,
+42 operators):</p>
+
+<table>
+<tr><th>Program</th><th class="num">serial</th><th class="num">parallel</th><th>speed-up vs OpTion</th></tr>
+<tr><td>OpTion</td><td class="num">783 s</td><td class="num">—</td><td>1×</td></tr>
+<tr><td>DistillIrrep, compatible mode</td><td class="num">114 s</td><td class="num">14 s</td><td><span class="g">56×</span> (identical operators)</td></tr>
+<tr><td>DistillIrrep, fast mode</td><td class="num">5.5 s</td><td class="num">2.7 s</td><td><span class="g">290×</span> (same space)</td></tr>
+</table>
+
+<!-- ============================= Export ============================= -->
+<h2 id="export">Export formats</h2>
+
+<h3><code>"Format" -> "Vector"</code></h3>
+<p>One named tuple per irrep, one vector per field (entry k for operator k). Files of different
+irreps can be loaded together.</p>
+
+<div class="codebox"><div class="bar">Julia<button>Copy</button></div><pre><code class="language-julia"># Generated by DistillIrrep on 2026-12-12. Do not edit.
+
+N_pi_Hg_000 = (
+    mom_N = [
+        NTuple{3,Int}[(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0)],
+        ...
+    ],
+    spin_N = [
+        Int[12, 12, 12, 12],
+        ...
+    ],
+    mom_pi = [...],
+    factor = [
+        Complex{Int}[1, -1, -1im, 1im],
+        ...
+    ],
+)</code></pre></div>
+
+<p>Use it as <code>N_pi_Hg_000.mom_N[2]</code>. Spins are coded as in the production files:
+<code>12</code> = +1/2, <code>-12</code> = −1/2, <code>32</code> = +3/2, so they are never confused
+with an integer m. Hadrons with spin 0 have no <code>spin_</code> vector. Coefficients are Julia
+literals: <code>Complex{Int}[...]</code> if all are Gaussian integers, else
+<code>ComplexF64[...]</code>. The name is built from the hadron names, the irrep, the total
+momentum (<code>-</code> → <code>m</code>) and <code>_row&lt;r&gt;</code> for rows other than 1;
+<code>"Name" -> "..."</code> sets it by hand.</p>
+
+<h3><code>"Format" -> "Compatible"</code></h3>
+<p>Nπ only: exactly the files our production code reads (<code>mom_pi1</code>,
+<code>mom_N1</code>, <code>spin_N1</code>, <code>factor1</code>, …).</p>
+
+<h3><code>"Format" -> "General"</code></h3>
+<p>Any hadrons; per operator k the vectors <code>mom_&lt;name&gt;_&lt;k&gt;</code>,
+<code>spin_&lt;name&gt;_&lt;k&gt;</code> (2m, or <code>:x</code>, <code>:y</code>, <code>:z</code>
+for vectors) and <code>factor&lt;k&gt;</code>, plus the table of momentum combinations
+<code>momtable&lt;k&gt;</code> and the row <code>row&lt;k&gt;</code> of each term in it
+(DistillWick's momentum index).</p>
+
+<!-- ============================= Validation ============================= -->
+<h2 id="validation">Validation</h2>
+
+<p><b>Short answer: DistillIrrep reproduces OpTion exactly and agrees with mhi and the papers
+below</b>, at the level given in the column “Compared”.</p>
+
+<table>
+<tr><th>Reference</th><th>Operators</th><th>Compared</th><th>Result</th></tr>
+<tr><td>OpTion (its own output)</td><td>two hadrons at rest (Nπ, ππ, ρπ)</td><td>every operator, term by term, in OpTion's order</td><td><span class="ok">6/6 identical</span></td></tr>
+<tr><td>OpTion</td><td>two hadrons in the 6 moving frames (Nπ, ππ)</td><td>the same</td><td><span class="ok">19/19 identical</span></td></tr>
+<tr><td>OpTion</td><td>three hadrons (πππ, Nππ)</td><td>the same</td><td><span class="ok">3/3 identical</span></td></tr>
+<tr><td>OpTion</td><td>single projections from random seeds</td><td>the same</td><td><span class="ok">20/20 identical</span></td></tr>
+<tr><td>OpTion</td><td>one hadron with up to two derivatives</td><td>the same</td><td><span class="ok">18/18 identical</span></td></tr>
+<tr><td>OpTion</td><td>partial-wave operators at rest (Nπ, ππ, ρπ; ℓ ≤ 4)</td><td>the same</td><td><span class="ok">11/11 identical</span></td></tr>
+<tr><td>OpTion</td><td>irrep matrices, lattice Wigner D, subduction</td><td>every matrix</td><td><span class="ok">identical, all 14 groups</span></td></tr>
+<tr><td>mhi (Detmold et al.)</td><td>πN in the 6 moving frames, |p|² ≤ 4</td><td>operator space of every irrep</td><td><span class="ok">same space</span></td></tr>
+<tr><td>mhi</td><td>πΔ (spin 3/2) at rest, |p|² = 1, 2</td><td>operator space of every irrep and row</td><td><span class="ok">same space</span></td></tr>
+<tr><td>mhi, character formula</td><td>πΔ at rest and at P = (0,0,1)</td><td>operators per momentum shell</td><td><span class="ok">same numbers</span></td></tr>
+<tr><td>Hansen, Romero-López, Sharpe (<a href="https://arxiv.org/abs/2003.10974">arXiv:2003.10974</a>, Table 5)</td><td>πππ, trivial S₃</td><td>irreps in each momentum set</td><td><span class="ok">8/8 sets identical</span></td></tr>
+<tr><td>Bulava et al. (<a href="https://arxiv.org/abs/2208.03867">arXiv:2208.03867</a>, Table 1)</td><td>πN partial waves per irrep, ℓ ≤ 2</td><td>which (J, ℓ) in which irrep</td><td><span class="ok">moving frames identical</span>; at rest see below</td></tr>
+<tr><td>our production files</td><td>exported πN operators (H<sub>g</sub>, G<sub>2g</sub>)</td><td>the Julia files</td><td><span class="ok">byte for byte identical</span></td></tr>
+</table>
+
+<ul>
+<li><b>Identical</b> means the same list of operators in the same order with the same exact
+coefficients, so operator numbers in analyses made with OpTion stay valid.</li>
+<li><b>Same space</b> means the same operators up to a change of basis: mhi uses another
+algorithm and chooses its own basis, so the rank of our operators, of mhi's, and of both
+together is compared (all three equal). mhi's spin-3/2 basis is first mapped to ours.</li>
+<li>Bulava et al. at rest: the paper lists (5/2, 2) in H<sub>g</sub> and G<sub>2g</sub>. These are
+box-matrix labels that ignore the intrinsic parities; with the parities of N and π the irreps
+are H<sub>u</sub> and G<sub>2u</sub>, which is what <code>PartialWaves</code> gives.</li>
+<li>Also checked internally: the fast mode spans the same space with the same counts per shell
+as the compatible mode (28/28 cases).</li>
+<li><span class="pend">Not yet checked against any reference:</span> πΔ operators in moving frames
+beyond the counts; partial-wave operators exist only at rest.</li>
+</ul>
+
+<!-- ============================= Tests ============================= -->
+<h2 id="tests">Tests and repository layout</h2>
+
+<div class="codebox"><div class="bar">Shell<button>Copy</button></div><pre><code class="language-bash">./run_tests.sh            # all tests (about 6 minutes; starts parallel subkernels)
+./run_tests.sh export     # only TestIDs starting with "export"</code></pre></div>
+
+<p>The last line must be <code>N of N tests passed.</code> Set <code>WOLFRAMSCRIPT</code> if
+<code>wolframscript</code> is not on the path. The reference data are in <code>baseline/</code>:
+OpTion's output, mhi's operators and copies of the production files.</p>
+
+<table>
+<tr><th>Path</th><th>Content</th></tr>
+<tr><td><code>DistillIrrep.wl</code>, <code>Kernel/</code></td><td>the package (loader and one file per part)</td></tr>
+<tr><td><code>tests.wl</code>, <code>run_tests.sh</code></td><td>automatic tests</td></tr>
+<tr><td><code>baseline/</code></td><td>reference data for the tests and the script that made OpTion's</td></tr>
+<tr><td><code>examples/</code></td><td>the πN production example and its Julia output; <code>partial_waves.wl</code></td></tr>
+<tr><td><code>docs/</code></td><td>this page, <code>tutorial.pdf</code>, <code>slides.pdf</code></td></tr>
+<tr><td><code>tutorial/</code></td><td>LaTeX sources of the tutorial and the slides</td></tr>
+</table>
+
+<!-- ============================= Credits ============================= -->
+<h2 id="credits">Credits and references</h2>
+
+<div class="card q">
+<h4>Based on OpTion: please cite it</h4>
+<p>DistillIrrep is a rewrite of <b>OpTion</b> by Haobo Yan
+(<a href="https://github.com/wittscien/OpTion">github.com/wittscien/OpTion</a>, MIT license).
+The group-theory tables, the phase conventions and the construction of the operators are
+OpTion's; in the default mode the operators are OpTion's, term by term and in the same order.
+If you use DistillIrrep, please cite the OpTion paper:</p>
+<p style="padding-left:18px">Haobo Yan, Chuan Liu, Liuming Liu, and Yu Meng, JHEP 10 (2025) 210,
+<a href="https://arxiv.org/abs/2507.16070">arXiv:2507.16070</a>.</p>
+<p>The fast mode uses the transition-operator method of <b>mhi</b> (W. Detmold et al.,
+<a href="https://github.com/LatticeQCDTools/mhi">github.com/LatticeQCDTools/mhi</a>, MIT license).</p>
+</div>
+
+<ul>
+<li>Hansen, Romero-López and Sharpe,
+  <a href="https://arxiv.org/abs/2003.10974">arXiv:2003.10974</a> (three-pion operators, Table 5).</li>
+<li>Bulava <i>et al.</i>, <a href="https://arxiv.org/abs/2208.03867">arXiv:2208.03867</a>
+  (πN partial waves per irrep, Table 1).</li>
+</ul>
+
+<footer>
+DistillIrrep · MIT license (copyright of OpTion and of DistillIrrep) ·
+companion package: <a href="https://github.com/zejianzhuang-uv/DistillWick">DistillWick</a> ·
+<a href="tutorial.pdf">tutorial</a> · <a href="slides.pdf">slides</a>
+</footer>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-wolfram.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-julia.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-bash.min.js"></script>
+<script>
+  // "Copy" button on every code block
+  document.querySelectorAll('.codebox').forEach(function (box) {
+    var btn = box.querySelector('button');
+    var code = box.querySelector('code');
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(code.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>
