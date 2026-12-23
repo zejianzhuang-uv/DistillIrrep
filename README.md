@@ -316,6 +316,14 @@ errors. With it, an assistant writes DistillIrrep code from the actual API inste
 | `tutorial/` | LaTeX sources of the tutorial and the slides |
 | `CLAUDE.md` | notes for further development |
 
+## Contact
+
+If you have any questions or problems with DistillIrrep, please contact me:
+[zejian.zhuang@ific.uv.es](mailto:zejian.zhuang@ific.uv.es) or
+[zejian.zhuang@uv.es](mailto:zejian.zhuang@uv.es).
+
+<p><img src="docs/contact-card.svg" width="583" alt="Zejian Zhuang (庄泽坚), PhD student, Institut de Física Corpuscular (IFIC), CSIC – Universitat de València, C/ Catedrático José Beltrán, 2, 46980 Paterna (Valencia), Spain"></p>
+
 ## License
 
 MIT, see `LICENSE` (copyright of OpTion and of DistillIrrep).
