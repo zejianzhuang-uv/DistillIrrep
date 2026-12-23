@@ -270,20 +270,28 @@ All of this is exact linear algebra on small matrices. Details in the
 </div>
 
 <div class="card q">
-<h4>Why a rewrite of OpTion</h4>
-<p>OpTion returns display expressions; turning them into input for a contraction code needed
-a separate 262-line conversion script. It loads NCAlgebra, which makes every single lowercase
-letter non-commutative, and it runs serially. DistillIrrep keeps OpTion's physics and changes
-the rest:</p>
+<h4 id="why">Why a rewrite of OpTion</h4>
+<p><span class="tag g">Parallel computing</span><span class="g">56 times faster than OpTion, with
+identical operators.</span> OpTion runs serially. DistillIrrep projects the operators in parallel on
+all your CPU cores: the 42 Nπ operators of H<sub>g</sub> at rest take <span class="g">14 s</span>
+instead of <span class="k">783 s</span> (13 minutes). The fast mode needs only
+<span class="g">2.7 s</span> for the same operator space, <span class="g">290 times faster</span>.</p>
+<p>Speed was one reason for the rewrite; the output was the other. OpTion returns display
+expressions, and turning them into input for a contraction code needed a separate 262-line
+conversion script. It also loads NCAlgebra, which makes every single lowercase letter
+non-commutative. DistillIrrep keeps OpTion's physics and changes the rest:</p>
 <table>
 <tr><th></th><th>OpTion</th><th>DistillIrrep</th></tr>
+<tr><td><b>Parallel computing</b></td><td><span class="k">no</span>, serial only</td><td><span class="g">yes</span>, same result as serial</td></tr>
+<tr><td><b>Time</b>: Nπ, H<sub>g</sub>, P = 0, 42 operators</td><td><span class="k">783 s</span></td><td><span class="g">14 s</span> (same operators), <span class="g">2.7 s</span> (fast mode)</td></tr>
 <tr><td>Output</td><td>display expressions</td><td>term tables (data)</td></tr>
 <tr><td>Export to Julia</td><td>separate script</td><td><code>WriteJulia</code>, three formats</td></tr>
 <tr><td>Side effects</td><td>NCAlgebra (<code>a</code>, <code>b</code>, … non-commutative)</td><td>none</td></tr>
-<tr><td>Nπ, H<sub>g</sub>, P = 0, 42 operators</td><td>783 s</td><td><span class="g">14 s</span> (same operators), <span class="g">2.7 s</span> (fast mode)</td></tr>
 <tr><td>Hadron spins</td><td>0, 1/2, 1</td><td>0, 1/2, 1, <span class="g">3/2</span></td></tr>
 <tr><td>Tests</td><td>—</td><td>81 automatic tests</td></tr>
 </table>
+<p class="foot">Times: Apple M4 Max, 14 parallel subkernels; serially, DistillIrrep needs 114 s
+(fast mode 5.5 s).</p>
 </div>
 
 <!-- ============================= Install ============================= -->

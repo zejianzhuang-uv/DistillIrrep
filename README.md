@@ -29,19 +29,30 @@ order. If you use DistillIrrep, please cite the OpTion paper:
 The fast mode uses the transition-operator method of **mhi** (W. Detmold et al.,
 [github.com/LatticeQCDTools/mhi](https://github.com/LatticeQCDTools/mhi), MIT license).
 
-**Why a rewrite.** OpTion returns display expressions; turning them into input for a
-contraction code needed a separate 262-line conversion script. It loads NCAlgebra, which
-makes every single lowercase letter non-commutative, and it runs serially. DistillIrrep
-keeps OpTion's physics and changes the rest:
+### Why a rewrite
+
+> [!TIP]
+> **Parallel computing: $\color{green}{\textbf{56 times faster}}$ than OpTion, with identical operators.**
+> OpTion runs serially. DistillIrrep projects the operators in parallel on all your CPU cores:
+> the 42 N π operators of Hg at rest take **14 s instead of 783 s (13 minutes)**. The fast mode
+> needs only **2.7 s** for the same operator space, $\color{green}{\textbf{290 times faster}}$.
+
+Speed was one reason for the rewrite; the output was the other. OpTion returns display
+expressions, and turning them into input for a contraction code needed a separate 262-line
+conversion script. It also loads NCAlgebra, which makes every single lowercase letter
+non-commutative. DistillIrrep keeps OpTion's physics and changes the rest:
 
 | | OpTion | DistillIrrep |
 |---|---|---|
+| **Parallel computing** | no, serial only | $\color{green}{\textbf{yes}}$, same result as serial |
+| **Time**: N π, Hg, P = 0, 42 operators | 783 s | $\color{green}{\textbf{14 s}}$ (same operators), $\color{green}{\textbf{2.7 s}}$ (fast mode) |
 | Output | display expressions | term tables (data) |
 | Export to Julia | separate script | `WriteJulia`, three formats |
 | Side effects | NCAlgebra (`a`, `b`, … non-commutative) | none |
-| N π, Hg, P = 0, 42 operators | 783 s | 14 s (same operators), 2.7 s (fast mode) |
 | Hadron spins | 0, 1/2, 1 | 0, 1/2, 1, 3/2 |
 | Tests | — | 81 automatic tests |
+
+Times: Apple M4 Max, 14 parallel subkernels; serially, DistillIrrep needs 114 s (fast mode 5.5 s).
 
 ## Highlights
 
