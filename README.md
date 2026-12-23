@@ -314,7 +314,6 @@ errors. With it, an assistant writes DistillIrrep code from the actual API inste
 | `skills/distillirrep/` | usage guide for AI assistants (see above) |
 | `docs/` | `tutorial.pdf`, `slides.pdf` |
 | `tutorial/` | LaTeX sources of the tutorial and the slides |
-| `CLAUDE.md` | notes for further development |
 
 ## Contact
 
