@@ -101,6 +101,7 @@ window.MathJax = {
   .pipe .arr{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:#9aa3ab;font-size:20px}
 
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+  .grid3.two{grid-template-columns:repeat(2,1fr)}
   .grid3 .card{margin:0}
   .grid3 .card p{font-size:14.8px;text-align:left}
 
@@ -152,7 +153,8 @@ window.MathJax = {
     .hero h1{font-size:34px}
     .hero .logo{width:96px;margin:0 0 0 12px}
     .stats{grid-template-columns:repeat(2,1fr)}
-    .grid3{grid-template-columns:1fr}
+    .grid3,.grid3.two{grid-template-columns:minmax(0,1fr)}
+    code{overflow-wrap:anywhere}
     .pipe{flex-direction:column}
     .pipe .arr{flex-basis:22px;transform:rotate(90deg)}
     nav.toc ol{columns:1}
@@ -559,7 +561,7 @@ is a short usage guide written for AI coding assistants: the input rules, the fu
 options, the export formats and the common errors. With it, an assistant writes DistillIrrep code from
 the actual API instead of guessing.</p>
 
-<div class="grid3" style="grid-template-columns:1fr 1fr">
+<div class="grid3 two">
   <div class="card">
     <h4>Claude Code</h4>
     <p>Copy the skill to your skills folder; Claude then loads it whenever a task uses DistillIrrep.
