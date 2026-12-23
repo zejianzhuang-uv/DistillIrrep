@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="222" viewBox="0 0 760 222" font-family="Helvetica,Arial,sans-serif">
+<title>Time for the 42 N π operators of Hg at rest: OpTion 783 s; DistillIrrep 114 s serial, 14 s parallel, 2.7 s parallel in fast mode</title>
+<rect width="760" height="222" rx="10" fill="#ffffff"/>
+<text x="20" y="30" font-size="15" font-weight="bold" fill="#1f2328">Time for the 42 N π operators of Hg at rest</text>
+<text x="20" y="67" font-size="14" fill="#1f2328"><tspan font-weight="bold">OpTion</tspan> <tspan fill="#4a5158">serial only</tspan></text>
+<rect x="236" y="48" width="430.0" height="28" rx="2" fill="#a3352b"/>
+<text x="675.0" y="67.5" font-size="16" font-weight="bold" fill="#a3352b">783 s</text>
+<text x="20" y="108" font-size="14" fill="#1f2328"><tspan font-weight="bold">DistillIrrep</tspan> <tspan fill="#4a5158">serial</tspan></text>
+<rect x="236" y="89" width="62.6" height="28" rx="2" fill="#7fae93"/>
+<text x="307.6" y="108.5" font-size="16" font-weight="bold" fill="#4a5158">114 s<tspan dx="12">7× faster</tspan></text>
+<text x="20" y="149" font-size="14" fill="#1f2328"><tspan font-weight="bold">DistillIrrep</tspan> <tspan fill="#4a5158">parallel</tspan></text>
+<rect x="236" y="130" width="7.7" height="28" rx="2" fill="#1f6b45"/>
+<text x="252.7" y="149.5" font-size="16" font-weight="bold" fill="#1f6b45">14 s<tspan dx="12">56× faster</tspan></text>
+<text x="20" y="190" font-size="14" fill="#1f2328"><tspan font-weight="bold">DistillIrrep</tspan> <tspan fill="#4a5158">parallel, fast mode</tspan></text>
+<rect x="236" y="171" width="3.0" height="28" rx="2" fill="#1f6b45"/>
+<text x="248.0" y="190.5" font-size="16" font-weight="bold" fill="#1f6b45">2.7 s<tspan dx="12">290× faster</tspan></text>
+</svg>

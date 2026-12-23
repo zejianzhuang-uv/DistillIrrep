@@ -32,10 +32,12 @@ The fast mode uses the transition-operator method of **mhi** (W. Detmold et al.,
 ### Why a rewrite
 
 > [!TIP]
-> **Parallel computing: $\color{green}{\textbf{56 times faster}}$ than OpTion, with identical operators.**
+> **Parallel computing: 56 times faster than OpTion, with identical operators.**
 > OpTion runs serially. DistillIrrep projects the operators in parallel on all your CPU cores:
 > the 42 N π operators of Hg at rest take **14 s instead of 783 s (13 minutes)**. The fast mode
-> needs only **2.7 s** for the same operator space, $\color{green}{\textbf{290 times faster}}$.
+> needs only **2.7 s** for the same operator space, **290 times faster**.
+
+<p align="center"><img src="docs/speed.svg" width="760" alt="Time for the 42 N π operators of Hg at rest: OpTion 783 s; DistillIrrep 114 s serial, 14 s parallel, 2.7 s parallel in fast mode"></p>
 
 Speed was one reason for the rewrite; the output was the other. OpTion returns display
 expressions, and turning them into input for a contraction code needed a separate 262-line
@@ -44,8 +46,8 @@ non-commutative. DistillIrrep keeps OpTion's physics and changes the rest:
 
 | | OpTion | DistillIrrep |
 |---|---|---|
-| **Parallel computing** | no, serial only | $\color{green}{\textbf{yes}}$, same result as serial |
-| **Time**: N π, Hg, P = 0, 42 operators | 783 s | $\color{green}{\textbf{14 s}}$ (same operators), $\color{green}{\textbf{2.7 s}}$ (fast mode) |
+| **Parallel computing** | no, serial only | **yes**, same result as serial |
+| **Time**: N π, Hg, P = 0, 42 operators | 783 s | **14 s** (same operators), **2.7 s** (fast mode) |
 | Output | display expressions | term tables (data) |
 | Export to Julia | separate script | `WriteJulia`, three formats |
 | Side effects | NCAlgebra (`a`, `b`, … non-commutative) | none |
