@@ -32,7 +32,7 @@ as data that Julia (and DistillWick) can read}
 \newpage
 
 % ============================================================================
-\section{Why a rewrite}
+\section{Why DistillIrrep}
 Hadron interpolating operators on the lattice have to be projected onto irreducible
 representations (irreps) of the cubic group, or of its little group in a moving frame.
 OpTion \cite{option,optioncode} by Haobo Yan does this in Mathematica, and our $\pi N$
@@ -52,8 +52,8 @@ production pipeline:
         such symbols (DistillWick uses \code{a}, \code{b}, \code{c} as color indices).
 \end{enumerate}
 
-\noindent DistillIrrep keeps OpTion's physics (group tables, phase conventions, the
-projection formula) and changes the engineering:
+\noindent DistillIrrep is based on OpTion, and most of it follows Yan's code. It keeps OpTion's
+physics (group tables, phase conventions, the projection formula) and extends it:
 \begin{itemize}
   \item an operator is \textbf{data} from the start: a table
         \emph{(momentum and spin component of each hadron) $\to$ exact coefficient};
@@ -756,8 +756,8 @@ Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{
 \subsection{What is the same}
 The group tables, the lattice Wigner $D$ matrices, the subduction coefficients, the phase conventions
 and the projection formula are OpTion's; in compatibility mode the operators and their order are
-OpTion's. This is a rewrite of the implementation, not of the physics. If you use DistillIrrep, please
-cite the OpTion paper \cite{option}; the fast mode follows mhi \cite{mhi}.
+OpTion's. Most of the package follows Yan's code. If you use DistillIrrep, please cite both
+DistillIrrep (see the README) and the OpTion paper \cite{option}; the fast mode follows mhi \cite{mhi}.
 
 % ============================================================================
 \section{Pitfalls}

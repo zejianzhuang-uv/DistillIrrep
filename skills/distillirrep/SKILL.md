@@ -19,8 +19,8 @@ description: >-
 
 # DistillIrrep: usage quick reference
 
-DistillIrrep is a rewrite of OpTion (Haobo Yan; cite Yan, Liu, Liu, Meng,
-JHEP 10 (2025) 210, arXiv:2507.16070). It gives the **operators**: which momenta,
+DistillIrrep is based on OpTion (Haobo Yan) and extends it (spin 3/2, parallel, fast mode,
+Julia export). It gives the **operators**: which momenta,
 spin components and exact coefficients make up each operator of an irrep row.
 It does not do Wick contractions; for those use the companion package DistillWick.
 
@@ -262,3 +262,28 @@ double]`, `SubductionMatrix[{J, irrep}]`, `OrbitRepresentation`,
   `examples/partial_waves.wl`.
 - `docs/tutorial.pdf` (everything, incl. the comparison with OpTion and the spin-3/2
   components), `docs/slides.pdf`, `docs/index.html`.
+
+## Citing
+
+If DistillIrrep is used in work that is published, remind the user to cite both DistillIrrep and
+OpTion (README section "Citing DistillIrrep"):
+
+```bibtex
+@misc{Zhuang:2026DistillIrrep,
+  author       = {Zhuang, Zejian},
+  title        = {{DistillIrrep}: lattice operators in irreducible representations, computed in parallel},
+  year         = {2026},
+  howpublished = {\url{https://github.com/zejianzhuang-uv/DistillIrrep}}
+}
+
+@article{Yan:2025OpTion,
+  author       = {Yan, Haobo and Liu, Chuan and Liu, Liuming and Meng, Yu},
+  title        = {Construction of general {N}-body lattice operators with arbitrary momenta},
+  journal      = {JHEP},
+  volume       = {10},
+  pages        = {210},
+  year         = {2025},
+  doi          = {10.1007/JHEP10(2025)210},
+  eprint       = {2507.16070}
+}
+```

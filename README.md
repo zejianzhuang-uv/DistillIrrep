@@ -17,19 +17,20 @@ DistillIrrep
    format of our production code or in a general one that matches the momentum indices of
    [DistillWick](https://github.com/zejianzhuang-uv/DistillWick).
 
-DistillIrrep is a rewrite of **OpTion** by Haobo Yan
-([github.com/wittscien/OpTion](https://github.com/wittscien/OpTion), MIT license). The
-group-theory tables, the phase conventions and the construction of the operators are
-OpTion's; in the default mode the operators are OpTion's, term by term and in the same
-order. If you use DistillIrrep, please cite the OpTion paper:
+DistillIrrep is based on **OpTion** by Haobo Yan
+([github.com/wittscien/OpTion](https://github.com/wittscien/OpTion), MIT license), and most
+of it follows Yan's code: the group-theory tables, the phase conventions and the
+construction of the operators are OpTion's, and in the default mode the operators are
+OpTion's, term by term and in the same order. On this basis we added hadrons of spin 3/2,
+parallel computing, a fast mode, operators stored as data, and the export to Julia.
 
-> Haobo Yan, Chuan Liu, Liuming Liu, and Yu Meng, JHEP 10 (2025) 210,
-> [arXiv:2507.16070](https://arxiv.org/abs/2507.16070).
+**If you use DistillIrrep, please cite both DistillIrrep and OpTion:** see
+[Citing DistillIrrep](#citing-distillirrep).
 
 The fast mode uses the transition-operator method of **mhi** (W. Detmold et al.,
 [github.com/LatticeQCDTools/mhi](https://github.com/LatticeQCDTools/mhi), MIT license).
 
-### Why a rewrite
+### Why DistillIrrep
 
 > [!TIP]
 > **Parallel computing: 56 times faster than OpTion, with identical operators.**
@@ -39,10 +40,10 @@ The fast mode uses the transition-operator method of **mhi** (W. Detmold et al.,
 
 <p align="center"><img src="docs/speed.svg" width="760" alt="Time for the 42 N π operators of Hg at rest: OpTion 783 s; DistillIrrep 114 s serial, 14 s parallel, 2.7 s parallel in fast mode"></p>
 
-Speed was one reason for the rewrite; the output was the other. OpTion returns display
+Speed was one reason for DistillIrrep; the output was the other. OpTion returns display
 expressions, and turning them into input for a contraction code needed a separate 262-line
 conversion script. It also loads NCAlgebra, which makes every single lowercase letter
-non-commutative. DistillIrrep keeps OpTion's physics and changes the rest:
+non-commutative. DistillIrrep keeps OpTion's physics and extends the rest:
 
 | | OpTion | DistillIrrep |
 |---|---|---|
@@ -327,6 +328,40 @@ errors. With it, an assistant writes DistillIrrep code from the actual API inste
 | `skills/distillirrep/` | usage guide for AI assistants (see above) |
 | `docs/` | `tutorial.pdf`, `slides.pdf` |
 | `tutorial/` | LaTeX sources of the tutorial and the slides |
+
+## Citing DistillIrrep
+
+If DistillIrrep helps your work, for example because the parallel version saves you time, please
+cite both:
+
+- **DistillIrrep** (this package), for the parallel and fast computation, the spin-3/2 hadrons
+  and the export to Julia;
+- **OpTion** (H. Yan, C. Liu, L. Liu and Y. Meng, JHEP 10 (2025) 210,
+  [arXiv:2507.16070](https://arxiv.org/abs/2507.16070)), for the group theory and the
+  construction of the operators.
+
+```bibtex
+@misc{Zhuang:2026DistillIrrep,
+  author       = {Zhuang, Zejian},
+  title        = {{DistillIrrep}: lattice operators in irreducible representations, computed in parallel},
+  year         = {2026},
+  howpublished = {\url{https://github.com/zejianzhuang-uv/DistillIrrep}}
+}
+
+@article{Yan:2025OpTion,
+  author       = {Yan, Haobo and Liu, Chuan and Liu, Liuming and Meng, Yu},
+  title        = {Construction of general {N}-body lattice operators with arbitrary momenta},
+  journal      = {JHEP},
+  volume       = {10},
+  pages        = {210},
+  year         = {2025},
+  doi          = {10.1007/JHEP10(2025)210},
+  eprint       = {2507.16070}
+}
+```
+
+GitHub's "Cite this repository" button (from [`CITATION.cff`](CITATION.cff)) gives the
+DistillIrrep entry in other formats.
 
 ## Contact
 

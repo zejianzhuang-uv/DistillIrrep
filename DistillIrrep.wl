@@ -4,7 +4,7 @@
 (*  DistillIrrep: lattice hadron operators in irreducible representations     *)
 (*  of the cubic group and its little groups, as exportable term tables.      *)
 (*                                                                            *)
-(*  A rewrite of OpTion by Haobo Yan (MIT licence, JHEP 10 (2025) 210),       *)
+(*  Based on OpTion by Haobo Yan (MIT licence, JHEP 10 (2025) 210),           *)
 (*  following its conventions; see README.md for credits.                     *)
 (*                                                                            *)
 (*  Load with                                                                 *)
