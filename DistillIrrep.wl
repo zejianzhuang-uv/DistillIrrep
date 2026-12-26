@@ -26,6 +26,28 @@ EndPackage[];
 (* a new mark at every load: subkernels with another mark load the package again *)
 DistillIrrep`Private`$loadID = CreateUUID[];
 
+(* The message shown when the package is loaded, not in the subkernels.          *)
+(* Turn it off with  $DistillIrrepStartupMessages = False  before loading.      *)
+Begin["DistillIrrep`Private`"];
+printStartupMessage[] := Module[{link},
+  (* links can be clicked in a notebook; a terminal shows the plain address *)
+  link[url_] := If[TrueQ[$Notebooks], Hyperlink[url], url];
+  Print[
+    Style["DistillIrrep", Bold],
+    " loaded: lattice operators in irreducible representations, computed in parallel."];
+  Print["Documentation and examples: ",
+    link["https://zejianzhuang-uv.github.io/DistillIrrep/docs/"]];
+  Print["If you use DistillIrrep in your research, please cite both"];
+  Print[
+    " \[Bullet] Z. Zhuang, DistillIrrep: lattice operators in irreducible ",
+    "representations, computed in parallel (2026), ",
+    link["https://github.com/zejianzhuang-uv/DistillIrrep"]];
+  Print[
+    " \[Bullet] OpTion: H. Yan, C. Liu, L. Liu and Y. Meng, JHEP 10 (2025) 210, ",
+    link["https://arxiv.org/abs/2507.16070"]];
+];
+End[];
+
 Module[{kernelDir, parts, missing},
   kernelDir = FileNameJoin[{DirectoryName[$InputFileName], "Kernel"}];
   parts = {"Groups.wl", "Irreps.wl", "Operator.wl", "Project.wl", "Search.wl",
@@ -38,5 +60,7 @@ Module[{kernelDir, parts, missing},
   If[missing =!= {},
     Message[DistillIrrep::missing, missing, kernelDir];
     $Failed,
-    Do[Get[FileNameJoin[{kernelDir, part}], CharacterEncoding -> "UTF8"], {part, parts}]]
+    Do[Get[FileNameJoin[{kernelDir, part}], CharacterEncoding -> "UTF8"], {part, parts}];
+    If[$KernelID === 0 && Global`$DistillIrrepStartupMessages =!= False,
+      DistillIrrep`Private`printStartupMessage[]]]
 ]   (* no semicolon: Get returns $Failed when a part is missing *)

@@ -106,6 +106,9 @@ any session with
 load the file directly:
 `Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"]`.
 
+Loading prints a short message with the documentation link and the citation. To turn it off, set
+`$DistillIrrepStartupMessages = False` before loading.
+
 ## Quick start
 
 ```wolfram
