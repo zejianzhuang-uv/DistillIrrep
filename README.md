@@ -337,7 +337,7 @@ errors. With it, an assistant writes DistillIrrep code from the actual API inste
 
 ## Citing DistillIrrep
 
-If DistillIrrep helps your work, for example because the parallel version saves you time, please
+If DistillIrrep helps your work, for example **because the parallel version saves you time**, please
 cite both:
 
 - **DistillIrrep** (this package), for the parallel and fast computation, the spin-3/2 hadrons
