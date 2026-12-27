@@ -236,12 +236,40 @@ with more terms and factors $\sqrt2$ and $i$. In the convention of the package t
 \rho_{+1}=\frac{-\rho_x+i\rho_y}{\sqrt2},\qquad \rho_0=\rho_z,\qquad
 \rho_{-1}=\frac{\rho_x+i\rho_y}{\sqrt2}.
 \]
-The sign of $i$ is opposite to that of the usual spherical components of a vector; use these formulas
-when you convert. In Julia a dictionary is enough (\code{gamma1}, \dots\ are the matrices of your code):
+These are not the components most textbooks use: the sign of $i$ is opposite
+(Table~\ref{tab:spherical}). In Julia a dictionary is enough (\code{gamma1}, \dots\ are the matrices of your code):
 \begin{lstlisting}[style=jl]
 gamma_of = Dict(:x => gamma1, :y => gamma2, :z => gamma3)
 G = gamma_of[rho_pi_T1g_000.spin_rho[1][1]]     # operator 1, term 1
 \end{lstlisting}
+
+\paragraph{Textbook convention and ours.} Both sets of components are defined in Varshalovich et
+al.\ \cite{varshalovich}, section 1.2, eq.~(11), under the names covariant ($A_\mu$) and contravariant ($A^\mu$):
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lccl@{}}
+\toprule
+ & $m=+1$ & $m=-1$ & used in \\
+\midrule
+textbook, covariant $A_m$ & $-(A_x+iA_y)/\sqrt2$ & $(A_x-iA_y)/\sqrt2$ & Dudek et al.\ \cite{dudek2010}, section IV \\
+package, contravariant $A^m$ & $-(A_x-iA_y)/\sqrt2$ & $(A_x+iA_y)/\sqrt2$ & OpTion \cite{option}, eq.~(3.2) \\
+\bottomrule
+\end{tabular}
+\caption{The two conventions for a vector $A$; $m=0$ is $A_z$ in both. Refs.~\cite{dudek2010,option} have
+an extra common factor $i$ in all components, which changes only the overall phase.}
+\label{tab:spherical}
+\end{table}
+\begin{itemize}
+  \item \textbf{Same}: the component $m=0$, the norm, the overall minus sign of $m=+1$, and the space the
+        three components span. The operators in $x$, $y$, $z$ are not affected.
+  \item \textbf{Different}: the sign of $i$. The two are related by $A^m=(-1)^mA_{-m}$, that is
+        $A^{+1}=-A_{-1}$ and $A^{-1}=-A_{+1}$ (eq.~(6) there). For a real vector $A^m=(A_m)^*$.
+  \item \textbf{Meaning}: for an interpolator $O$ with the label $m$ of the package, $O^\dagger$ is the
+        textbook component $m$ (up to a common phase) and creates the state with $J_z=m$. The labels of
+        the nucleon and the $\Delta$ mean the same.
+  \item \textbf{When it matters}: only if you convert $x$, $y$, $z$ to $m$, or build the $\Delta$ from
+        $C\gamma_i$ and a quark spinor. Mixing the two conventions exchanges $m=+1$ and $m=-1$.
+\end{itemize}
 
 \paragraph{Why $m$ for spin $\tfrac12$ and $\tfrac32$.} A half-integer spin changes sign under a
 rotation by $360^\circ$, so directions in space alone cannot label it. How the four $m$ of the

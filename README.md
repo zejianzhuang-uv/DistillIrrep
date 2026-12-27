@@ -209,7 +209,9 @@ exists, the expected number of operators is printed next to the result.
 
 `32` means m = +3/2, not thirty-two; m is the spin component along z, not the helicity. `:x`, `:y`, `:z` are
 the polarization directions, for ρ_i = q̄ γ_i q simply γ1, γ2, γ3. In terms of m (convention of the package):
-ρ(±1) = (∓ρ_x + iρ_y)/√2, ρ(0) = ρ_z. More in the [tutorial](docs/tutorial.pdf), section 3.5.
+ρ(±1) = ∓(ρ_x ∓ iρ_y)/√2, ρ(0) = ρ_z, as in [OpTion](https://arxiv.org/abs/2507.16070), eq. (3.2). Most textbooks
+use the opposite sign of i, ρ(±1) = ∓(ρ_x ± iρ_y)/√2; both are in Varshalovich et al.,
+[*Quantum Theory of Angular Momentum*](https://doi.org/10.1142/0270), section 1.2, eq. (11). More in the [tutorial](docs/tutorial.pdf), section 3.5.
 
 **Irreps.** At rest the irrep carries its parity: `g` = + (gerade), `u` = − (ungerade), as
 in the lattice literature: `"A1g"`, `"T1u"`, `"G1g"`, `"Hg"`, `"G2u"`, …. In moving frames
