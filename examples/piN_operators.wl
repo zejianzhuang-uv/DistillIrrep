@@ -47,7 +47,8 @@ Echo[OperatorForm[opsH[[5]]], "opsH[[5]] = "];
 (* the same operator as a term table: {{p_N, m_N}, {p_pi, 0}} -> coefficient *)
 Echo[OperatorTerms[opsH[[1]]], "OperatorTerms[opsH[[1]]] = "];
 
-WriteJulia[FileNameJoin[{outDir, "piN_operators.jl"}], Take[opsH, 5]];
+WriteJulia[FileNameJoin[{outDir, "piN_operators.jl"}], Take[opsH, 5],
+  "Format" -> "Compatible"];
 
 
 (* -------------------------------------------------------------------------- *)
@@ -62,7 +63,8 @@ Print["G2g: ", Length[opsG2], " operators"];
 Echo[OperatorForm[opsG2[[1]]], "opsG2[[1]] = "];
 Echo[OperatorForm[opsG2[[2]]], "opsG2[[2]] = "];
 
-WriteJulia[FileNameJoin[{outDir, "piN_operators_G2g_000.jl"}], Take[opsG2, 2]];
+WriteJulia[FileNameJoin[{outDir, "piN_operators_G2g_000.jl"}], Take[opsG2, 2],
+  "Format" -> "Compatible"];
 
 
 (* -------------------------------------------------------------------------- *)
@@ -71,9 +73,9 @@ WriteJulia[FileNameJoin[{outDir, "piN_operators_G2g_000.jl"}], Take[opsG2, 2]];
 
 (* variables N_pi_Hg_000 and N_pi_G2g_000; use as N_pi_Hg_000.mom_N[2] *)
 Print["wrote ", WriteJulia[FileNameJoin[{outDir, "N_pi_Hg_000.jl"}], Take[opsH, 5],
-  "Format" -> "Vector", "HadronNames" -> {"N", "pi"}]];
+  "HadronNames" -> {"N", "pi"}]];
 Print["wrote ", WriteJulia[FileNameJoin[{outDir, "N_pi_G2g_000.jl"}], Take[opsG2, 2],
-  "Format" -> "Vector", "HadronNames" -> {"N", "pi"}]];
+  "HadronNames" -> {"N", "pi"}]];
 
 
 (* -------------------------------------------------------------------------- *)

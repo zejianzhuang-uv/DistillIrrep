@@ -203,6 +203,7 @@ window.MathJax = {
   <nav>
     <a href="#install">Install</a>
     <a href="#quickstart">Quick start</a>
+    <a href="#examples">Examples</a>
     <a href="#functions">Functions</a>
     <a href="#validation">Validation</a>
     <a href="#ai">AI skill</a>
@@ -263,7 +264,7 @@ window.MathJax = {
   </div>
   <div class="badges">
     <span class="tag">Wolfram 15.0 · Mathematica 13.3</span>
-    <span class="tag g">81 automatic tests</span>
+    <span class="tag g">82 automatic tests</span>
     <span class="tag o">MIT license · based on OpTion</span>
   </div>
   </div>
@@ -288,6 +289,7 @@ window.MathJax = {
 <li><a href="#what">What it does</a></li>
 <li><a href="#install">Installation</a></li>
 <li><a href="#quickstart">Quick start</a></li>
+<li><a href="#examples">Examples</a></li>
 <li><a href="#notation">Notation</a></li>
 <li><a href="#functions">Functions</a></li>
 <li><a href="#modes">Modes and speed</a></li>
@@ -356,7 +358,7 @@ non-commutative. DistillIrrep keeps OpTion's physics and extends the rest:</p>
 <tr><td>Export to Julia</td><td>separate script</td><td><code>WriteJulia</code>, three formats</td></tr>
 <tr><td>Side effects</td><td>NCAlgebra (<code>a</code>, <code>b</code>, … non-commutative)</td><td>none</td></tr>
 <tr><td>Hadron spins</td><td>0, 1/2, 1</td><td>0, 1/2, 1, <span class="g">3/2</span></td></tr>
-<tr><td>Tests</td><td>—</td><td>81 automatic tests</td></tr>
+<tr><td>Tests</td><td>—</td><td>82 automatic tests</td></tr>
 </table>
 <p class="foot">Times: Apple M4 Max, 14 parallel subkernels; serially, DistillIrrep needs 114 s
 (fast mode 5.5 s).</p>
@@ -401,12 +403,12 @@ OperatorTerms[ops[[1]]]        (* the data: {{p_N, m_N}, {p_pi, 0}} -> coefficie
 OperatorForm[ops[[1]]]         (* the same operator as a formula, for reading *)
 
 (* the first 5 operators, as one Julia variable N_pi_Hg_000 *)
-WriteJulia["N_pi_Hg_000.jl", Take[ops, 5], "Format" -> "Vector"];
+WriteJulia["N_pi_Hg_000.jl", Take[ops, 5]];
 
 (* three hadrons: pi pi N in G1g; the names number themselves: pi1, pi2, N3 *)
 ops3 = AllOperators[{0, 0, 0}, "G1g", 1, 1,
   {{"pi", "0-"}, {"pi", "0-"}, {"N", "1/2+"}}];
-WriteJulia["pi1_pi2_N3_G1g_000.jl", ops3, "Format" -> "Vector"];</code></pre></div>
+WriteJulia["pi1_pi2_N3_G1g_000.jl", ops3];</code></pre></div>
 
 <div class="card fig">
 <figure>
@@ -426,9 +428,22 @@ WriteJulia["pi1_pi2_N3_G1g_000.jl", ops3, "Format" -> "Vector"];</code></pre></d
 </figure>
 </div>
 
-<p><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/piN_operators.wl"><code>examples/piN_operators.wl</code></a>
-is a complete example: the πN operators of a Δ(1232) production run, written in two formats and
-compared with the production files.</p>
+<!-- ============================= Examples ============================= -->
+<h2 id="examples">Examples</h2>
+
+<p>One file per kind of system; open the one you need in Mathematica and evaluate it cell by cell.
+Where a reference exists, the expected number of operators is printed next to the result.</p>
+
+<table>
+<tr><th>File</th><th>Systems</th></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/one_hadron.wl"><code>one_hadron.wl</code></a></td><td>one hadron: ρ channel with derivatives, moving frame, the Δ</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/meson_meson.wl"><code>meson_meson.wl</code></a></td><td>ππ (S wave, P wave, moving frames), ρπ</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/meson_baryon.wl"><code>meson_baryon.wl</code></a></td><td>πN in moving frames, σN, KΛ, πΔ</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/three_hadrons.wl"><code>three_hadrons.wl</code></a></td><td>πππ, ππN</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/partial_waves.wl"><code>partial_waves.wl</code></a></td><td>which partial waves (J, l, S) are in which irrep</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/partial_wave_operators.wl"><code>partial_wave_operators.wl</code></a></td><td>operators of one partial wave: P and F wave of πN, D wave of ππ</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/piN_operators.wl"><code>piN_operators.wl</code></a></td><td>πN at rest: the operators of our Δ(1232) production run, written in two formats and compared with the production files</td></tr>
+</table>
 
 <!-- ============================= Notation ============================= -->
 <h2 id="notation">Notation</h2>
@@ -536,9 +551,13 @@ keep the names of the gamma structure in q̄Γq: <code>"S"</code> (Γ = 1), <cod
 <!-- ============================= Export ============================= -->
 <h2 id="export">Export formats</h2>
 
-<h3><code>"Format" -> "Vector"</code></h3>
+<p>Three formats, shown for the operators <code>ops</code> of the <a href="#quickstart">quick start</a>.</p>
+
+<h3><code>"Format" -> "Vector"</code> (default)</h3>
 <p>One named tuple per irrep, one vector per field (entry k for operator k). Files of different
 irreps can be loaded together.</p>
+
+<div class="codebox"><div class="bar">Mathematica<button>Copy</button></div><pre><code class="language-wolfram">WriteJulia["N_pi_Hg_000.jl", Take[ops, 5]];</code></pre></div>
 
 <div class="codebox"><div class="bar">Julia<button>Copy</button></div><pre><code class="language-julia"># Generated by DistillIrrep on 2026-12-12. Do not edit.
 
@@ -566,16 +585,35 @@ literals: <code>Complex{Int}[...]</code> if all are Gaussian integers, else
 momentum (<code>-</code> → <code>m</code>) and <code>_row&lt;r&gt;</code> for rows other than 1;
 <code>"Name" -> "..."</code> sets it by hand.</p>
 
-<h3><code>"Format" -> "Compatible"</code></h3>
-<p>Nπ only: exactly the files our production code reads (<code>mom_pi1</code>,
-<code>mom_N1</code>, <code>spin_N1</code>, <code>factor1</code>, …).</p>
-
 <h3><code>"Format" -> "General"</code></h3>
-<p>Any hadrons; per operator k the vectors <code>mom_&lt;name&gt;_&lt;k&gt;</code>,
-<code>spin_&lt;name&gt;_&lt;k&gt;</code> (2m, or <code>:x</code>, <code>:y</code>, <code>:z</code>
-for vectors) and <code>factor&lt;k&gt;</code>, plus the table of momentum combinations
-<code>momtable&lt;k&gt;</code> and the row <code>row&lt;k&gt;</code> of each term in it
-(DistillWick's momentum index).</p>
+<p>Any hadrons, one variable per field and operator (the last number is the operator).</p>
+
+<div class="codebox"><div class="bar">Mathematica<button>Copy</button></div><pre><code class="language-wolfram">WriteJulia["N_pi_Hg_general.jl", Take[ops, 5], "Format" -> "General"];</code></pre></div>
+
+<div class="codebox"><div class="bar">Julia<button>Copy</button></div><pre><code class="language-julia">mom_N_1 = NTuple{3,Int}[(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0)]
+spin_N_1 = Int[1, 1, 1, 1]
+mom_pi_1 = NTuple{3,Int}[(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)]
+spin_pi_1 = Int[0, 0, 0, 0]
+factor1 = [complex(1, 0), complex(-1, 0), complex(0, -1), complex(0, 1)]
+momtable1 = NTuple{2,NTuple{3,Int}}[((-1, 0, 0), (1, 0, 0)), ((1, 0, 0), (-1, 0, 0)), ...]
+row1 = Int[1, 2, 3, 4]</code></pre></div>
+
+<p>Spins are written as 2m (<code>1</code> = +1/2), those of vector hadrons as <code>:x</code>,
+<code>:y</code>, <code>:z</code>. <code>momtable&lt;k&gt;</code> lists the momentum combinations and
+<code>row&lt;k&gt;</code> gives the row of each term in it (DistillWick's momentum index).</p>
+
+<h3><code>"Format" -> "Compatible"</code></h3>
+<p>Nπ only: exactly the files our production code reads.</p>
+
+<div class="codebox"><div class="bar">Mathematica<button>Copy</button></div><pre><code class="language-wolfram">WriteJulia["piN_operators.jl", Take[ops, 5], "Format" -> "Compatible"];</code></pre></div>
+
+<div class="codebox"><div class="bar">Julia<button>Copy</button></div><pre><code class="language-julia">mom_pi1 = NTuple{3,Int}[(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)]
+mom_N1 = NTuple{3,Int}[(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0)]
+spin_N1 = Int[12, 12, 12, 12]
+factor1 = [complex(1, 0), complex(-1, 0), complex(0, -1), complex(0, 1)]</code></pre></div>
+
+<p>Spins are coded as in the vector format. The variables are numbered 1, 2, … in every file, so the
+files of two irreps cannot be loaded together.</p>
 
 <!-- ============================= Validation ============================= -->
 <h2 id="validation">Validation</h2>
@@ -630,7 +668,7 @@ OpTion's output, mhi's operators and copies of the production files.</p>
 <tr><td><code>DistillIrrep.wl</code>, <code>Kernel/</code></td><td>the package (loader and one file per part)</td></tr>
 <tr><td><code>tests.wl</code>, <code>run_tests.sh</code></td><td>automatic tests</td></tr>
 <tr><td><code>baseline/</code></td><td>reference data for the tests and the script that made OpTion's</td></tr>
-<tr><td><code>examples/</code></td><td>the πN production example and its Julia output; <code>partial_waves.wl</code></td></tr>
+<tr><td><code>examples/</code></td><td>one file per kind of system (see <a href="#examples">Examples</a>); Julia output of the πN example</td></tr>
 <tr><td><code>docs/</code></td><td>this page, <code>tutorial.pdf</code>, <code>slides.pdf</code></td></tr>
 <tr><td><code>tutorial/</code></td><td>LaTeX sources of the tutorial and the slides</td></tr>
 </table>

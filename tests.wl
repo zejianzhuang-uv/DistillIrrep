@@ -493,12 +493,14 @@ juliaFactors[text_String, k_Integer] := Module[{line, items},
 ];
 
 addTest[VerificationTest[
-  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 5]],
+  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 5],
+    "Format" -> "Compatible"],
   ReadString[FileNameJoin[{mmaDir, "piN_operators.jl"}]],
   TestID -> "export-compatible-Hplus"]];
 
 addTest[VerificationTest[
-  JuliaString[Take[nPiOperators["two_000_G2+_1_3_N_P", "G2g"], 2]],
+  JuliaString[Take[nPiOperators["two_000_G2+_1_3_N_P", "G2g"], 2],
+    "Format" -> "Compatible"],
   ReadString[FileNameJoin[{mmaDir, "piN_operators_G2g_000.jl"}]],
   TestID -> "export-compatible-G2plus"]];
 
@@ -930,6 +932,14 @@ addTest[VerificationTest[
   "piN_Hg_000 = (\n",
   TestID -> "export-vector-name-given"]];
 
+(* "Vector" is the default format *)
+addTest[VerificationTest[
+  Module[{ops},
+    ops = Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 2];
+    JuliaString[ops] === JuliaString[ops, "Format" -> "Vector"]],
+  True,
+  TestID -> "export-default-vector"]];
+
 (* Greek names are valid Julia identifiers: pi_Delta_Hu_000 written with Greek letters *)
 addTest[VerificationTest[
   Module[{ops},
@@ -959,7 +969,8 @@ addTest[VerificationTest[
   TestID -> "export-vector-mixed-irreps"]];
 
 addTest[VerificationTest[
-  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 1], "Name" -> "piN"],
+  JuliaString[Take[nPiOperators["two_000_H+_1_4_N_P", "Hg"], 1],
+    "Format" -> "Compatible", "Name" -> "piN"],
   $Failed,
   {DistillIrrep::nameformat},
   TestID -> "export-name-needs-vector"]];

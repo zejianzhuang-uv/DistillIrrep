@@ -138,7 +138,7 @@ mom_pi1 = NTuple{3,Int}[(1, 0, 0), (-1, 0, 0), ...]
 spin_N1 = Int[12, 12, 12, 12]
 factor1 = [complex(1, 0), complex(-1, 0), ...]
 \end{lstlisting}
-  \footnotesize \texttt{"Vector"}: one variable per irrep, any hadrons
+  \footnotesize \texttt{"Vector"} (default): one variable per irrep, any hadrons
 \begin{lstlisting}[style=jl]
 N_pi_Hg_000 = (
     mom_N  = [NTuple{3,Int}[(-1, 0, 0), ...], ...],
@@ -155,17 +155,18 @@ N_pi_Hg_000 = (
 \begin{lstlisting}[style=wl]
 opsH  = AllOperators[{0, 0, 0}, "Hg", 1, 16, nPi];    (* 42 *)
 opsG2 = AllOperators[{0, 0, 0}, "G2g", 1, 9, nPi];    (* 9 *)
-WriteJulia["piN_operators.jl", Take[opsH, 5]];               (* |p|^2 = 1,2,2,3,4 *)
-WriteJulia["N_pi_Hg_000.jl", Take[opsH, 5], "Format" -> "Vector"];
+WriteJulia["piN_operators.jl", Take[opsH, 5],
+  "Format" -> "Compatible"];
+WriteJulia["N_pi_Hg_000.jl", Take[opsH, 5]];  (* default *)
 \end{lstlisting}
   \begin{itemize}\small
     \item \texttt{examples/piN\_operators.wl}, 30\,s: both production files \alert{identical}.
     \item In Julia:
   \end{itemize}
 \begin{lstlisting}[style=jl]
-include("N_pi_Hg_000.jl"); include("N_pi_G2g_000.jl")      # no clash
+include("N_pi_Hg_000.jl"); include("N_pi_G2g_000.jl")
 ops = N_pi_Hg_000
-ops.mom_N[2], ops.spin_N[2], ops.factor[2]                 # operator 2
+ops.mom_N[2], ops.spin_N[2], ops.factor[2]  # operator 2
 \end{lstlisting}
 \end{frame}
 
@@ -246,7 +247,7 @@ ops.mom_N[2], ops.spin_N[2], ops.factor[2]                 # operator 2
     Side effects & NCAlgebra (all $a$--$z$ non-commutative) & none \\
     Parallel & no & yes, identical results \\
     Spins & $0,\tfrac12,1$ & $0,\tfrac12,1,\tfrac32$ \\
-    Tests & notebooks & 81 automatic \\
+    Tests & notebooks & 82 automatic \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -264,7 +265,7 @@ ops.mom_N[2], ops.spin_N[2], ops.factor[2]                 # operator 2
     \item Parallel $=$ serial; subkernels reload a changed package.
   \end{itemize}
   \vspace{4pt}
-  \centering\small 81 automatic tests, \texttt{./run\_tests.sh}: all passed.
+  \centering\small 82 automatic tests, \texttt{./run\_tests.sh}: all passed.
 \end{frame}
 
 % ============================================================================
