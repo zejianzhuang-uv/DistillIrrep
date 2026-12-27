@@ -137,18 +137,24 @@ WriteJulia["pi1_pi2_N3_G1g_000.jl", ops3];
 
 ## Examples
 
-One file per kind of system; open the one you need in Mathematica and evaluate it cell by cell. Where a reference
+One file per system; open the one you need in Mathematica and evaluate it cell by cell. Where a reference
 exists, the expected number of operators is printed next to the result.
 
-| File in `examples/` | Systems |
+| File in `examples/` | Content |
 |---|---|
-| [`one_hadron.wl`](examples/one_hadron.wl) | one hadron: ρ channel with derivatives, moving frame, the Δ |
-| [`meson_meson.wl`](examples/meson_meson.wl) | ππ (S wave, P wave, moving frames), ρπ |
-| [`meson_baryon.wl`](examples/meson_baryon.wl) | πN in moving frames, σN, KΛ, πΔ |
-| [`three_hadrons.wl`](examples/three_hadrons.wl) | πππ, ππN |
+| [`piN.wl`](examples/piN.wl) | πN: at rest and in moving frames |
+| [`piN_operators.wl`](examples/piN_operators.wl) | πN: the operators of our Δ(1232) production run, compared with the production files |
+| [`sigmaN.wl`](examples/sigmaN.wl) | σN at rest |
+| [`KLambda.wl`](examples/KLambda.wl) | KΛ at rest |
+| [`piDelta.wl`](examples/piDelta.wl) | πΔ (spin 3/2): at rest and in a moving frame |
+| [`pipi.wl`](examples/pipi.wl) | ππ: at rest and in moving frames |
+| [`rhopi.wl`](examples/rhopi.wl) | ρπ at rest |
+| [`pipipi.wl`](examples/pipipi.wl) | πππ at rest |
+| [`pipiN.wl`](examples/pipiN.wl) | ππN: at rest and in a moving frame |
+| [`rho.wl`](examples/rho.wl) | ρ channel: quark bilinears, also with derivatives |
+| [`Delta.wl`](examples/Delta.wl) | one Δ: which irreps contain it |
 | [`partial_waves.wl`](examples/partial_waves.wl) | which partial waves (J, l, S) are in which irrep |
 | [`partial_wave_operators.wl`](examples/partial_wave_operators.wl) | operators of one partial wave: P and F wave of πN, D wave of ππ |
-| [`piN_operators.wl`](examples/piN_operators.wl) | πN at rest: the operators of our Δ(1232) production run, written in two formats and compared with the production files |
 
 ## Functions
 
@@ -375,7 +381,7 @@ errors. With it, an assistant writes DistillIrrep code from the actual API inste
 | `DistillIrrep.wl`, `Kernel/` | the package (loader and one file per part) |
 | `tests.wl`, `run_tests.sh` | automatic tests |
 | `baseline/` | reference data for the tests and the script that made OpTion's |
-| `examples/` | one file per kind of system (see [Examples](#examples)); Julia output of the π N example |
+| `examples/` | one file per system (see [Examples](#examples)); Julia output of the π N example |
 | `skills/distillirrep/` | usage guide for AI assistants (see above) |
 | `docs/` | `tutorial.pdf`, `slides.pdf` |
 | `tutorial/` | LaTeX sources of the tutorial and the slides |

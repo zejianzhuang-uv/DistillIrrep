@@ -259,8 +259,9 @@ double]`, `SubductionMatrix[{J, irrep}]`, `OrbitRepresentation`,
 - Tests: `./run_tests.sh` (about 6 min, parallel subkernels; last line
   `N of N tests passed.`), `./run_tests.sh export` for TestIDs starting with
   "export". Set `WOLFRAMSCRIPT` if `wolframscript` is not on the path.
-- Examples by system in `examples/`: `one_hadron.wl`, `meson_meson.wl`, `meson_baryon.wl`,
-  `three_hadrons.wl`, `partial_waves.wl`, `partial_wave_operators.wl`; complete production
+- Examples by system in `examples/`: `piN.wl`, `sigmaN.wl`, `KLambda.wl`,
+  `piDelta.wl`, `pipi.wl`, `rhopi.wl`, `pipipi.wl`, `pipiN.wl`, `rho.wl`, `Delta.wl`;
+  partial waves: `partial_waves.wl`, `partial_wave_operators.wl`; complete production
   example: `piN_operators.wl`.
 - `docs/tutorial.pdf` (everything, incl. the comparison with OpTion and the spin-3/2
   components), `docs/slides.pdf`, `docs/index.html`.

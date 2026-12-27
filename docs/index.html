@@ -431,18 +431,24 @@ WriteJulia["pi1_pi2_N3_G1g_000.jl", ops3];</code></pre></div>
 <!-- ============================= Examples ============================= -->
 <h2 id="examples">Examples</h2>
 
-<p>One file per kind of system; open the one you need in Mathematica and evaluate it cell by cell.
+<p>One file per system; open the one you need in Mathematica and evaluate it cell by cell.
 Where a reference exists, the expected number of operators is printed next to the result.</p>
 
 <table>
-<tr><th>File</th><th>Systems</th></tr>
-<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/one_hadron.wl"><code>one_hadron.wl</code></a></td><td>one hadron: ρ channel with derivatives, moving frame, the Δ</td></tr>
-<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/meson_meson.wl"><code>meson_meson.wl</code></a></td><td>ππ (S wave, P wave, moving frames), ρπ</td></tr>
-<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/meson_baryon.wl"><code>meson_baryon.wl</code></a></td><td>πN in moving frames, σN, KΛ, πΔ</td></tr>
-<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/three_hadrons.wl"><code>three_hadrons.wl</code></a></td><td>πππ, ππN</td></tr>
+<tr><th>File</th><th>Content</th></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/piN.wl"><code>piN.wl</code></a></td><td>πN: at rest and in moving frames</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/piN_operators.wl"><code>piN_operators.wl</code></a></td><td>πN: the operators of our Δ(1232) production run, compared with the production files</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/sigmaN.wl"><code>sigmaN.wl</code></a></td><td>σN at rest</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/KLambda.wl"><code>KLambda.wl</code></a></td><td>KΛ at rest</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/piDelta.wl"><code>piDelta.wl</code></a></td><td>πΔ (spin 3/2): at rest and in a moving frame</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/pipi.wl"><code>pipi.wl</code></a></td><td>ππ: at rest and in moving frames</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/rhopi.wl"><code>rhopi.wl</code></a></td><td>ρπ at rest</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/pipipi.wl"><code>pipipi.wl</code></a></td><td>πππ at rest</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/pipiN.wl"><code>pipiN.wl</code></a></td><td>ππN: at rest and in a moving frame</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/rho.wl"><code>rho.wl</code></a></td><td>ρ channel: quark bilinears, also with derivatives</td></tr>
+<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/Delta.wl"><code>Delta.wl</code></a></td><td>one Δ: which irreps contain it</td></tr>
 <tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/partial_waves.wl"><code>partial_waves.wl</code></a></td><td>which partial waves (J, l, S) are in which irrep</td></tr>
 <tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/partial_wave_operators.wl"><code>partial_wave_operators.wl</code></a></td><td>operators of one partial wave: P and F wave of πN, D wave of ππ</td></tr>
-<tr><td><a href="https://github.com/zejianzhuang-uv/DistillIrrep/blob/main/examples/piN_operators.wl"><code>piN_operators.wl</code></a></td><td>πN at rest: the operators of our Δ(1232) production run, written in two formats and compared with the production files</td></tr>
 </table>
 
 <!-- ============================= Notation ============================= -->
@@ -668,7 +674,7 @@ OpTion's output, mhi's operators and copies of the production files.</p>
 <tr><td><code>DistillIrrep.wl</code>, <code>Kernel/</code></td><td>the package (loader and one file per part)</td></tr>
 <tr><td><code>tests.wl</code>, <code>run_tests.sh</code></td><td>automatic tests</td></tr>
 <tr><td><code>baseline/</code></td><td>reference data for the tests and the script that made OpTion's</td></tr>
-<tr><td><code>examples/</code></td><td>one file per kind of system (see <a href="#examples">Examples</a>); Julia output of the πN example</td></tr>
+<tr><td><code>examples/</code></td><td>one file per system (see <a href="#examples">Examples</a>); Julia output of the πN example</td></tr>
 <tr><td><code>docs/</code></td><td>this page, <code>tutorial.pdf</code>, <code>slides.pdf</code></td></tr>
 <tr><td><code>tutorial/</code></td><td>LaTeX sources of the tutorial and the slides</td></tr>
 </table>

@@ -1,13 +1,13 @@
 (* ::Package:: *)
 
 (* ========================================================================== *)
-(*  One hadron: rho-like mesons with derivatives, and the Delta baryon        *)
+(*  rho channel: quark bilinears, also with derivatives                       *)
 (*                                                                            *)
-(*  OneHadronOperators[ptot, irrep, row, maxND]: quark bilinears with gamma   *)
-(*  matrix S, P, V or A and at most maxND <= 2 derivatives.                   *)
+(*  OneHadronOperators[ptot, irrep, row, maxND]: gamma matrix S, P, V or A and*)
+(*  at most maxND <= 2 derivatives.                                           *)
 (*                                                                            *)
 (*  Open it in Mathematica and evaluate the cells one by one, or run in a     *)
-(*  terminal:  wolframscript -file examples/one_hadron.wl                     *)
+(*  terminal:  wolframscript -file examples/rho.wl                            *)
 (* ========================================================================== *)
 
 (* folder of this file (script) or of the notebook *)
@@ -39,17 +39,6 @@ Do[
   Print[irrep, ", P = (0,0,1), no derivative: ", Length[ops], " operators"];
   Do[Echo[OperatorForm[op]], {op, ops}],
   {irrep, {"A1", "E2"}}];
-
-
-(* -------------------------------------------------------------------------- *)
-(*  3. The Delta (3/2+) at rest: only in Hg                                   *)
-(* -------------------------------------------------------------------------- *)
-
-delta = {{"Delta", "3/2+"}};
-Do[
-  Print["Delta, P = (0,0,0), ", irrep, ": ",
-    Length[AllOperators[{0, 0, 0}, irrep, 1, 0, delta]], " operators"],
-  {irrep, {"G1g", "G2g", "Hg", "Hu"}}];
 
 (* stop the parallel subkernels *)
 CloseKernels[];
