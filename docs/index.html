@@ -472,6 +472,21 @@ no physical meaning in the package: Nπ and Λπ give the same operators. Hadron
 name are numbered in the export (<code>pi1</code>, <code>pi2</code>).</li>
 </ul>
 
+<h3 id="spin">Spin components</h3>
+<p>The labels in the term table and in the exported files:</p>
+<table>
+<tr><th>Hadron</th><th>Component</th><th>Term table</th><th><code>"Vector"</code>, <code>"Compatible"</code></th><th><code>"General"</code></th></tr>
+<tr><td>spin 0 (π, σ)</td><td>–</td><td><code>0</code></td><td>no <code>spin_</code> vector</td><td><code>0</code></td></tr>
+<tr><td>spin 1/2 (N, Λ)</td><td>m = +1/2, −1/2</td><td><code>1/2</code>, <code>-1/2</code></td><td><code>12</code>, <code>-12</code></td><td><code>1</code>, <code>-1</code></td></tr>
+<tr><td>spin 1 (ρ, a₁)</td><td>direction x, y, z</td><td><code>"x"</code>, <code>"y"</code>, <code>"z"</code></td><td><code>:x</code>, <code>:y</code>, <code>:z</code></td><td><code>:x</code>, <code>:y</code>, <code>:z</code></td></tr>
+<tr><td>spin 3/2 (Δ)</td><td>m = +3/2, +1/2, −1/2, −3/2</td><td><code>3/2</code>, <code>1/2</code>, <code>-1/2</code>, <code>-3/2</code></td><td><code>32</code>, <code>12</code>, <code>-12</code>, <code>-32</code></td><td><code>3</code>, <code>1</code>, <code>-1</code>, <code>-3</code></td></tr>
+</table>
+<p><code>32</code> means m = +3/2, not thirty-two; m is the spin component along z, not the helicity.
+<code>:x</code>, <code>:y</code>, <code>:z</code> are the polarization directions, for
+ρ<sub>i</sub> = q̄γ<sub>i</sub>q simply γ<sub>1</sub>, γ<sub>2</sub>, γ<sub>3</sub>. In terms of m
+(convention of the package): ρ(±1) = (∓ρ<sub>x</sub> + iρ<sub>y</sub>)/√2, ρ(0) = ρ<sub>z</sub>. More in the
+<a href="tutorial.pdf">tutorial</a>, section 3.5.</p>
+
 <h3>Irreps and momenta</h3>
 <ul>
 <li>At rest the irrep carries its parity: <code>g</code> = + (gerade), <code>u</code> = −

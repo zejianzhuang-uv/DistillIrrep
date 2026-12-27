@@ -198,6 +198,19 @@ exists, the expected number of operators is printed next to the result.
   same operators. Hadrons with the same name are numbered in the export (`pi1`, `pi2`);
   `"HadronNames" -> {...}` in `WriteJulia` / `JuliaString` overrides the names.
 
+**Spin components.** The labels in the term table and in the exported files:
+
+| Hadron | Component | Term table | `"Vector"` (default), `"Compatible"` | `"General"` |
+|---|---|---|---|---|
+| spin 0 (π, σ) | – | `0` | no `spin_` vector | `0` |
+| spin 1/2 (N, Λ) | m = +1/2, −1/2 | `1/2`, `-1/2` | `12`, `-12` | `1`, `-1` |
+| spin 1 (ρ, a1) | direction x, y, z | `"x"`, `"y"`, `"z"` | `:x`, `:y`, `:z` | `:x`, `:y`, `:z` |
+| spin 3/2 (Δ) | m = +3/2, +1/2, −1/2, −3/2 | `3/2`, `1/2`, `-1/2`, `-3/2` | `32`, `12`, `-12`, `-32` | `3`, `1`, `-1`, `-3` |
+
+`32` means m = +3/2, not thirty-two; m is the spin component along z, not the helicity. `:x`, `:y`, `:z` are
+the polarization directions, for ρ_i = q̄ γ_i q simply γ1, γ2, γ3. In terms of m (convention of the package):
+ρ(±1) = (∓ρ_x + iρ_y)/√2, ρ(0) = ρ_z. More in the [tutorial](docs/tutorial.pdf), section 3.5.
+
 **Irreps.** At rest the irrep carries its parity: `g` = + (gerade), `u` = − (ungerade), as
 in the lattice literature: `"A1g"`, `"T1u"`, `"G1g"`, `"Hg"`, `"G2u"`, …. In moving frames
 there is no parity: `"A1"`, `"E2"`, `"G1"`, `"K1"`, …. The names are valid variable names,

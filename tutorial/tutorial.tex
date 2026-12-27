@@ -205,6 +205,54 @@ A key lists, for every hadron, its momentum and its spin component $m$ (\code{0}
 coefficient. The order of the terms is OpTion's. \code{OperatorTerms[op]} gives the table,
 \code{OperatorForm[op]} shows it as a formula (display only).
 
+\subsection{Spin components: what the labels mean}\label{sec:spinlabels}
+Every hadron with spin carries a label for its component. Table~\ref{tab:spinlabels} lists the labels
+in the term table and in the exported files.
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Hadron & Component & Term table & \code{"Vector"}, \code{"Compatible"} & \code{"General"} \\
+\midrule
+spin $0$ ($\pi$, $\sigma$) & -- & \code{0} & no \code{spin\_} vector & \code{0} \\
+spin $\tfrac12$ ($N$, $\Lambda$) & $m=+\tfrac12,\,-\tfrac12$ & \code{1/2}, \code{-1/2} & \code{12}, \code{-12} & \code{1}, \code{-1} \\
+spin $1$ ($\rho$, $a_1$) & direction $x$, $y$, $z$ & \code{"x"}, \code{"y"}, \code{"z"} & \code{:x}, \code{:y}, \code{:z} & \code{:x}, \code{:y}, \code{:z} \\
+spin $\tfrac32$ ($\Delta$) & $m=+\tfrac32,\,+\tfrac12$ & \code{3/2}, \code{1/2} & \code{32}, \code{12} & \code{3}, \code{1} \\
+ & $m=-\tfrac12,\,-\tfrac32$ & \code{-1/2}, \code{-3/2} & \code{-12}, \code{-32} & \code{-1}, \code{-3} \\
+\bottomrule
+\end{tabular}
+\caption{Labels of the spin components. \code{"Compatible"} is for $\pi N$ only.}
+\label{tab:spinlabels}
+\end{table}
+
+\code{32} means $m=+\tfrac32$, not thirty-two. $m$ is the spin component along the $z$ axis, also for a
+moving hadron; it is not the helicity.
+
+\paragraph{Why $x$, $y$, $z$ for spin 1.} The labels are the polarization directions, as in OpTion.
+They fit the interpolator $\rho_i=\bar q\gamma_iq$ directly: \code{:x}, \code{:y}, \code{:z} are
+$\gamma_1$, $\gamma_2$, $\gamma_3$. The components $m=+1,0,-1$ would describe the same operators, but
+with more terms and factors $\sqrt2$ and $i$. In the convention of the package they are
+\[
+\rho_{+1}=\frac{-\rho_x+i\rho_y}{\sqrt2},\qquad \rho_0=\rho_z,\qquad
+\rho_{-1}=\frac{\rho_x+i\rho_y}{\sqrt2}.
+\]
+The sign of $i$ is opposite to that of the usual spherical components of a vector; use these formulas
+when you convert. In Julia a dictionary is enough (\code{gamma1}, \dots\ are the matrices of your code):
+\begin{lstlisting}[style=jl]
+gamma_of = Dict(:x => gamma1, :y => gamma2, :z => gamma3)
+G = gamma_of[rho_pi_T1g_000.spin_rho[1][1]]     # operator 1, term 1
+\end{lstlisting}
+
+\paragraph{Why $m$ for spin $\tfrac12$ and $\tfrac32$.} A half-integer spin changes sign under a
+rotation by $360^\circ$, so directions in space alone cannot label it. How the four $m$ of the
+$\Delta$ are built from quark fields is in section~\ref{sec:spin32}.
+
+\paragraph{Rows at rest.} For a single hadron at rest, each component is one row of the irrep: rows 1,
+2, 3 of $T_1$ are $x$, $y$, $z$; rows 1, 2 of $G_1$ are $m=+\tfrac12,-\tfrac12$; rows 1 to 4 of $H$ are
+$m=+\tfrac32,+\tfrac12,-\tfrac12,-\tfrac32$. The same holds if a pion at rest is added. So row 1 of
+$\rho\pi$ in \code{"T1g"} with both hadrons at rest is $\rho_x\,\pi$, with the label \code{:x}, and row 1 of $\pi\Delta$ in \code{"Hu"} is
+$\pi\,\Delta(m=+\tfrac32)$, with the label \code{32}.
+
 % ============================================================================
 \section{Building operators}
 \subsection{All operators of an irrep: \code{AllOperators}}
@@ -317,7 +365,8 @@ Use it as \code{N\_pi\_Hg\_000.mom\_N[2]} or \code{length(N\_pi\_Hg\_000.factor)
   \item \textbf{Momenta} of every hadron (in a three-hadron operator no single momentum is the
         obvious one to leave out).
   \item \textbf{Spins} of every hadron with spin, coded as in the production files: \code{12} $=+\tfrac12$,
-        \code{-12} $=-\tfrac12$, \code{32} $=+\tfrac32$; never confused with an integer $m$.
+        \code{-12} $=-\tfrac12$, \code{32} $=+\tfrac32$; never confused with an integer $m$. Vector
+        hadrons have \code{:x}, \code{:y}, \code{:z} (section~\ref{sec:spinlabels}).
   \item \textbf{Factors} as Julia literals: \code{Complex\{Int\}[...]} if all are Gaussian integers,
         otherwise \code{ComplexF64[...]} with exact expressions such as \code{1/sqrt(2)*im}.
 \end{itemize}
