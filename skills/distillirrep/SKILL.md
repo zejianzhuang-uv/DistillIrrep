@@ -211,18 +211,19 @@ operator numbers from OpTion-based analyses stay valid. This is tested, not assu
 | single projections from random seeds, `ProjectionOperatorN` | 20 | identical |
 | one hadron with up to two derivatives, `OneHadronOperatorAll` | 18 | identical |
 | partial-wave operators at rest, `PartialWaveOperatorProjected` | 11 | identical |
+| every row of every irrep: the calls above completed for Nπ, ππ, ρπ, πππ, Nππ, one hadron, partial waves | 180 | identical |
 | irrep matrices, lattice Wigner D (`MyD`, `MyDD`), subduction | all 14 groups | identical |
 
-Beyond OpTion (it has no spin 3/2), πΔ and the moving-frame πN operators agree with the
-independent program mhi (Detmold et al.) as operator spaces, and the three-pion and πN
+Beyond OpTion (it has no spin 3/2), πN, ππ, ρπ and Δπ operators agree with the
+independent program mhi (Detmold et al.) as operator spaces, row by row, and the three-pion and πN
 partial-wave content agrees with Hansen–Romero-López–Sharpe (arXiv:2003.10974, Table 5) and
 Bulava et al. (arXiv:2208.03867, Table 1). Fast mode gives the same space and counts per
-shell as Compatible mode (28/28 cases), in another basis.
+shell as Compatible mode (175/175 cases), in another basis.
 
 **Reproduce the checks.** OpTion's own output is stored in `baseline/data/*.wl` (one record
 per case: `<|"Name", "Function", "Args", "Seconds", "Raw", "Terms"|>`, `"Raw"` is OpTion's
-output in InputForm). `./run_tests.sh` compares DistillIrrep against all of it (82 tests;
-last line `82 of 82 tests passed.`). To regenerate the reference from OpTion itself, clone
+output in InputForm). `./run_tests.sh` compares DistillIrrep against all of it (88 tests;
+last line `88 of 88 tests passed.`). To regenerate the reference from OpTion itself, clone
 github.com/wittscien/OpTion into `baseline/OpTion_ref/` and run
 `baseline/make_baseline.wl` (cases listed in `baseline/inputs.wl`; see `baseline/README.md`).
 

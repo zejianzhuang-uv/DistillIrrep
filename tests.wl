@@ -1304,6 +1304,92 @@ addTest[VerificationTest[
 
 
 (* -------------------------------------------------------------------------- *)
+(*  Every row of every irrep, against OpTion and mhi                          *)
+(* -------------------------------------------------------------------------- *)
+
+rowsRecords[file_String] := Get[FileNameJoin[{dataDir, file <> ".wl"}]];
+
+(* names of the records for which the check gives False *)
+failedNames[check_, records_List] := Select[records,
+  Function[r, ! TrueQ[check[r]]]][[All, "Name"]];
+
+addTest[VerificationTest[
+  failedNames[
+    Function[r, sameListQ[Apply[AllOperators, allOperatorsArgs[r]], r["Terms"]]],
+    Join[rowsRecords["rows_two"], rowsRecords["rows_three"]]],
+  {},
+  TestID -> "rows-all-vs-baseline"]];
+
+addTest[VerificationTest[
+  failedNames[
+    Function[r,
+      Module[{args, ops},
+        args = r["Args"];
+        ops = OneHadronOperators[args[[1]], oursIrrep[args[[2]]], args[[3]], args[[4]]];
+        Table[OperatorTerms[op], {op, ops}] === oneHadronBaseline[r]]],
+    rowsRecords["rows_one"]],
+  {},
+  TestID -> "rows-onehadron-vs-baseline"]];
+
+addTest[VerificationTest[
+  failedNames[
+    Function[r, SameOperatorQ[partialWaveCall[r["Args"]], r["Terms"]]],
+    rowsRecords["rows_partial_wave"]],
+  {},
+  TestID -> "rows-partial-wave-vs-baseline"]];
+
+(* control: our row 2 must not match OpTion's row 3 *)
+addTest[VerificationTest[
+  Table[
+    sameListQ[AllOperators[{0, 0, 0}, "Hg", 2, 4, nPi],
+      baselineRecord["rows_two_000_H+_" <> ToString[row] <> "_2_N_P"]["Terms"]],
+    {row, {2, 3}}],
+  {True, False},
+  TestID -> "rows-control"]];
+
+(* mhi's operators, one row at a time (data in baseline/mhi_rows.wl, in our spin and  *)
+(* row bases): our operators of each row span the same space as mhi's of that row     *)
+mhiRows = Get[FileNameJoin[{baselineDir, "mhi_rows.wl"}]];
+
+(* system in the data file -> {hadrons, MaxMomSq} *)
+mhiSystems = <|"piN" -> {nPi, 4}, "pipi" -> {piPi, 4}, "rhopi" -> {rhoPi, 2},
+  "Deltapi" -> {{{"Delta", "3/2+"}, {"pi", "0-"}}, 2}|>;
+
+(* our operators of one row as {p_1, p_2, spin component of hadron 1} -> coefficient *)
+ourRowVectors[{system_, ptot_, irrep_, row_}] := Module[{hadrons, maxMomSq},
+  {hadrons, maxMomSq} = mhiSystems[system];
+  Table[
+    Association[Table[
+      {term[[1, 1, 1]], term[[1, 2, 1]], term[[1, 1, 2]]} -> term[[2]],
+      {term, Normal[OperatorTerms[op]]}]],
+    {op, AllOperators[ptot, irrep, row, maxMomSq, hadrons]}]
+];
+
+(* ranks of our operators, of mhi's, and of both together *)
+rowRanks[ours_List, theirs_List] := Module[{keys},
+  keys = Union[Flatten[Map[Keys, Join[ours, theirs]], 1]];
+  {unitRank[ours, keys], unitRank[theirs, keys], unitRank[Join[ours, theirs], keys]}
+];
+
+addTest[VerificationTest[
+  Select[Keys[mhiRows],
+    Function[key,
+      Module[{ours, n},
+        ours = ourRowVectors[key];
+        n = Length[ours];
+        rowRanks[ours, mhiRows[key]] =!= {n, n, n}]]],
+  {},
+  TestID -> "rows-mhi-span"]];
+
+(* control: different rows are independent, so the joint rank is the sum *)
+addTest[VerificationTest[
+  rowRanks[ourRowVectors[{"piN", {0, 0, 0}, "Hg", 2}],
+    mhiRows[{"piN", {0, 0, 0}, "Hg", 3}]],
+  {5, 5, 10},
+  TestID -> "rows-mhi-control"]];
+
+
+(* -------------------------------------------------------------------------- *)
 (*  Loader                                                                    *)
 (* -------------------------------------------------------------------------- *)
 

@@ -186,5 +186,78 @@ casesPartialWave = KeyValueMap[
   partialWaveArgs];
 
 
-baselineCases = Join[casesRestTwo, casesMovingTwo, casesNHadron, casesSingle,
+(* -------------------------------------------------------------------------- *)
+(*  Every row of every irrep (added 2026-12-27)                               *)
+(* -------------------------------------------------------------------------- *)
+
+withParity[irreps_List] := Flatten[Table[{i <> "+", i <> "-"}, {i, irreps}]];
+
+(* {total momentum, irreps for integer spin, irreps for half-integer spin} *)
+rowFrames = {
+  {{0, 0, 0}, withParity[{"A1", "A2", "E", "T1", "T2"}], withParity[{"G1", "G2", "H"}]},
+  {{0, 0, 1}, {"A1", "A2", "B1", "B2", "E2"}, {"G1", "G2"}},
+  {{0, 1, 1}, {"A1", "A2", "B1", "B2"},       {"G1"}},
+  {{1, 1, 1}, {"A1", "A2", "E2"},             {"G1", "K1", "K2"}},
+  {{1, 2, 0}, {"A", "B"},                     {"K1", "K2"}},
+  {{1, 1, 2}, {"A", "B"},                     {"K1", "K2"}},
+  {{1, 2, 3}, {"A"},                          {"K"}}
+};
+
+(* one case; the name lists the arguments after the total momentum *)
+rowCase[file_, function_, ptot_, args_List] := <|
+  "Name" -> StringRiffle[
+    Join[{file, momentumLabel[ptot]}, Map[ToString, Flatten[args]]], "_"],
+  "File" -> file, "Function" -> function, "Args" -> Join[{ptot}, args]|>;
+
+casesRowsTwo = Flatten[Table[
+  Module[{ptot, integer, half, maxV},
+    {ptot, integer, half} = frame;
+    (* V P at rest has many operators: MaxMom 1 there *)
+    maxV = If[ptot === {0, 0, 0}, 1, 2];
+    {
+      Table[rowCase["rows_two", "TwoHadronOperatorAll", ptot, {irrep, row, 2, "N", "P"}],
+        {irrep, half}, {row, irrepDimension[irrep]}],
+      Table[rowCase["rows_two", "TwoHadronOperatorAll", ptot, {irrep, row, 2, "P", "P"}],
+        {irrep, integer}, {row, irrepDimension[irrep]}],
+      Table[rowCase["rows_two", "TwoHadronOperatorAll", ptot, {irrep, row, maxV, "V", "P"}],
+        {irrep, integer}, {row, irrepDimension[irrep]}]
+    }],
+  {frame, rowFrames}]];
+
+casesRowsThree = Flatten[Table[
+  {
+    Table[rowCase["rows_three", "NHadronOperatorAll", frame[[1]],
+        {irrep, row, 1, {"P", "P", "P"}}],
+      {irrep, frame[[2]]}, {row, irrepDimension[irrep]}],
+    Table[rowCase["rows_three", "NHadronOperatorAll", frame[[1]],
+        {irrep, row, 1, {"N", "P", "P"}}],
+      {irrep, frame[[3]]}, {row, irrepDimension[irrep]}]
+  },
+  {frame, rowFrames[[1 ;; 4]]}]];
+
+casesRowsOne = Flatten[Table[
+  rowCase["rows_one", "OneHadronOperatorAll", frame[[1]],
+    {irrep, row, If[frame[[1]] === {0, 0, 0}, 2, 1]}],
+  {frame, rowFrames[[1 ;; 4]]}, {irrep, frame[[2]]}, {row, irrepDimension[irrep]}]];
+
+(* the partial waves above, in every row *)
+casesRowsPartialWave = Flatten[KeyValueMap[
+  Function[{name, args},
+    Table[
+      <|"Name" -> "rows_" <> StringDelete[name, "_row2"] <> "_row" <> ToString[row],
+        "File" -> "rows_partial_wave", "Function" -> "PartialWaveOperatorProjected",
+        "Args" -> ReplacePart[args, 2 -> row]|>,
+      {row, irrepDimension[args[[1]]]}]],
+  partialWaveArgs]];
+
+casesFirst = Join[casesRestTwo, casesMovingTwo, casesNHadron, casesSingle,
   casesOneHadron, casesPartialWave];
+
+(* leave out the calls that are already among the cases above *)
+casesRows = Module[{sameCallQ},
+  sameCallQ[c1_, c2_] := c1["Function"] === c2["Function"] && c1["Args"] === c2["Args"];
+  Select[Join[casesRowsTwo, casesRowsThree, casesRowsOne, casesRowsPartialWave],
+    Function[new, NoneTrue[casesFirst, Function[old, sameCallQ[old, new]]]]]];
+
+
+baselineCases = Join[casesFirst, casesRows];

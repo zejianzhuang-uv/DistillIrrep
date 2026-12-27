@@ -65,9 +65,10 @@ Times: Apple M4 Max, 14 parallel subkernels; serially, DistillIrrep needs 114 s 
   2.7 s for the same operator space.
 - **Scattering operators checked against other programs and papers.**
   - Two hadrons at rest and in 6 moving frames, N hadrons, one hadron: identical to
-    OpTion's own output, term by term, in all 66 reference cases.
-  - π N in all 6 moving frames, and π Δ (spin 3/2) at rest: the same operator space as
-    the independent program mhi (Detmold et al.).
+    OpTion's own output, term by term, in all 257 reference cases, in every
+    row of every irrep.
+  - π N, π π, ρ π and Δ π (spin 3/2), at rest and in moving frames: the same operator space
+    as the independent program mhi (Detmold et al.), row by row.
   - π π π: the same content as Hansen, Romero-López and Sharpe
     ([arXiv:2003.10974](https://arxiv.org/abs/2003.10974), Table 5) for all 8 momentum sets.
   - π N partial waves per irrep in the moving frames: identical to Bulava et al.

@@ -63,7 +63,7 @@ physics (group tables, phase conventions, the projection formula) and extends it
         transition-operator method of mhi \cite{mhi}) solves one small linear-algebra problem
         per momentum orbit;
   \item no NCAlgebra, no global side effects;
-  \item 82 automatic tests, most of them against OpTion's own output.
+  \item 88 automatic tests, most of them against OpTion's own output.
 \end{itemize}
 The result for the case above: 14\,s instead of 783\,s with the same 42 operators, term by
 term; 2.7\,s in fast mode.
@@ -71,15 +71,16 @@ term; 2.7\,s in fast mode.
 \medskip
 \noindent What has been checked:
 \begin{itemize}
-  \item compatibility mode equals OpTion term by term, in the same order, for all 66 stored
+  \item compatibility mode equals OpTion term by term, in the same order, for all 257 stored
         OpTion cases: two hadrons at rest and in six moving frames, $N$ hadrons, 20 random
-        single projections and 18 one-hadron cases;
+        single projections, one hadron and partial waves, in every row of every irrep
+        (section~\ref{sec:rows});
   \item the group data (irrep matrices, lattice Wigner $D$, subduction) equal OpTion's; the
         homomorphism property and the character orthogonality hold for all 14 groups;
   \item the exported $\pi N$ files are identical to the files used in the production
         (\code{piN\_operators.jl}, \code{piN\_operators\_G2g\_000.jl});
   \item fast mode gives the same span and the same number of operators per momentum shell as
-        compatibility mode for all 28 two- and $N$-hadron cases, and the three-pion content of
+        compatibility mode for all 175 two- and $N$-hadron cases, and the three-pion content of
         Hansen, Romero-L\'opez and Sharpe \cite{hansen2020} (Table 5) for all 8 momentum sets;
   \item $\pi N$ in the moving frames against mhi \cite{mhi}, an independent program with a
         different algorithm, operator by operator: after matching the group elements and the
@@ -89,11 +90,50 @@ term; 2.7\,s in fast mode.
         $(1,1,1)$ $G_1$ (20) and $K_1$ (4); $(1,2,0)$ $K_1$ (8); $(1,1,2)$ $K_1$ (6). mhi calls
         $G_1$ of $C_{2v}$, $C_{3v}$ ``$G$'' and $K_1$ ``$F_1$''. Irreps paired wrongly on purpose are
         found different. OpTion checks that nothing was copied wrongly; mhi checks OpTion;
+  \item the same comparison with mhi for one row at a time, at rest and in the moving frames, for
+        $\pi N$, $\pi\pi$, $\rho\pi$ and $\Delta\pi$ (section~\ref{sec:rows});
   \item parallel and serial runs give identical operators;
   \item spin $\tfrac32$ (not in OpTion): the numbers of $\pi\Delta$ operators per irrep and
         momentum shell agree with the character formula and with mhi \cite{mhi}, at rest and
         in the moving frame $\vec P=(0,0,1)$, and operator by operator (section~\ref{sec:spin32}).
 \end{itemize}
+
+\subsection{Every row of every irrep}\label{sec:rows}
+An irrep of dimension $d$ has $d$ rows, and a correlator matrix may use any of them (or average over
+them). So the operators of every row are compared, not only those of row 1:
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Operators & Frames & Bound \\
+\midrule
+OpTion & $N\pi$, $\pi\pi$ & rest and six moving frames & $|\vec p\,|\le2$ \\
+       & $\rho\pi$ & rest; six moving frames & $|\vec p\,|\le1$; $|\vec p\,|\le2$ \\
+       & $\pi\pi\pi$, $N\pi\pi$ & rest, $(0,0,1)$, $(0,1,1)$, $(1,1,1)$ & $|\vec p\,|\le1$ \\
+       & one meson & the same four & 2 derivatives at rest, else 1 \\
+       & partial waves & rest & the 11 waves of \code{inputs.wl} \\
+\midrule
+mhi    & $\pi N$, $\pi\pi$ & rest and six moving frames & $|\vec p\,|^2\le4$ \\
+       & $\rho\pi$ & rest and six moving frames & $|\vec p\,|^2\le2$ \\
+       & $\Delta\pi$ & rest, $(0,0,1)$, $(0,1,1)$, $(1,1,1)$ & $|\vec p\,|^2\le2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+All irreps of these groups are included, also those without operators (both programs then give none).
+
+\paragraph{OpTion:} the same operators, in the same order, with the same exact coefficients, in every
+row. The control compares our row 2 of $H_g$ ($N\pi$ at rest) with OpTion's row 3, which must fail.
+
+\paragraph{mhi:} it chooses its own basis inside an irrep, both for the copies $\kappa$ and for the rows,
+so the coefficients cannot be compared one by one. For each total momentum and irrep one unitary matrix
+$V$ relates the two row bases: our row $\mu$ is the combination $\sum_\nu V_{\mu\nu}$ of mhi's rows
+$\nu$. $V$ is fixed on one momentum shell; with this same $V$, our operators of row $\mu$ and mhi's
+span the same space on all other shells and for the other hadron pairs. So the rows of different
+momenta, and of different hadron pairs, belong together, as a correlator matrix needs. In total
+these are 604 operators. The control pairs row 2 with row 3 of $H_g$: the two spaces are independent (joint
+dimension $5+5=10$).
+
+The tests are \code{rows-*}; the data are in \code{baseline/data/rows\_*.wl} (OpTion) and
+\code{baseline/mhi\_rows.wl} (mhi).
 
 % ============================================================================
 \section{Files and running}
@@ -111,8 +151,8 @@ File & Content \\
 \code{examples/*.wl} & one file per system (\code{piN}, \code{pipiN}, \code{piDelta}, \code{pipi}, \dots) and
   partial waves \\
 \code{examples/output/*.jl} & exported Julia files \\
-\code{tests.wl}, \code{run\_tests.sh} & 82 automatic tests \\
-\code{baseline/} & OpTion's own output for 66 cases, the reference of the tests \\
+\code{tests.wl}, \code{run\_tests.sh} & 88 automatic tests \\
+\code{baseline/} & OpTion's own output for 257 cases and mhi's operators, the reference of the tests \\
 \code{README.md}, \code{CLAUDE.md} & short manual; notes for further development \\
 \code{docs/} & this tutorial (PDF) \\
 \bottomrule
@@ -132,7 +172,7 @@ Without installing, load the file directly:
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}
 Nothing else is needed (Mathematica 13.3 or Wolfram 15.0; OpTion is not loaded). The tests run with
-\code{./run\_tests.sh}; the last line must be \code{82 of 82 tests passed.}
+\code{./run\_tests.sh}; the last line must be \code{88 of 88 tests passed.}
 
 % ============================================================================
 \section{Conventions}
@@ -854,7 +894,7 @@ Parallel & no & yes, identical results \\
 Basis choice & projection, one seed at a time & same, or fast mode (one orbit at a time) \\
 Hadron spins & $0$, $\tfrac12$, $1$ & $0$, $\tfrac12$, $1$, $\tfrac32$ \\
 Momentum cut & $|\vec p\,|\le$ \code{MaxMom} & $|\vec p\,|^2\le$ \code{MaxMomSq} \\
-Tests & notebooks & 82 automatic tests, OpTion's output as reference \\
+Tests & notebooks & 88 automatic tests, OpTion's output as reference \\
 Link to the contractions & none & momentum index $y$, $z$ of DistillWick (\code{"General"}) \\
 \bottomrule
 \end{tabularx}

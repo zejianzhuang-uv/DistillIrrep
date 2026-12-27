@@ -264,7 +264,7 @@ window.MathJax = {
   </div>
   <div class="badges">
     <span class="tag">Wolfram 15.0 · Mathematica 13.3</span>
-    <span class="tag g">82 automatic tests</span>
+    <span class="tag g">88 automatic tests</span>
     <span class="tag o">MIT license · based on OpTion</span>
   </div>
   </div>
@@ -275,7 +275,7 @@ window.MathJax = {
   </figure></div>
   <div class="stats">
     <div class="stat"><b>56×</b><span>faster than OpTion on 14 subkernels, identical operators (Nπ, H<sub>g</sub>, 42 operators)</span></div>
-    <div class="stat"><b>66 / 66</b><span>reference cases identical to OpTion, term by term and in the same order</span></div>
+    <div class="stat"><b>257 / 257</b><span>reference cases identical to OpTion, term by term and in the same order</span></div>
     <div class="stat"><b>spin 3/2</b><span>πΔ operators, checked against the independent program mhi</span></div>
     <div class="stat"><b>byte for byte</b><span>exported Julia files equal to the production files</span></div>
   </div>
@@ -358,7 +358,7 @@ non-commutative. DistillIrrep keeps OpTion's physics and extends the rest:</p>
 <tr><td>Export to Julia</td><td>separate script</td><td><code>WriteJulia</code>, three formats</td></tr>
 <tr><td>Side effects</td><td>NCAlgebra (<code>a</code>, <code>b</code>, … non-commutative)</td><td>none</td></tr>
 <tr><td>Hadron spins</td><td>0, 1/2, 1</td><td>0, 1/2, 1, <span class="g">3/2</span></td></tr>
-<tr><td>Tests</td><td>—</td><td>82 automatic tests</td></tr>
+<tr><td>Tests</td><td>—</td><td>88 automatic tests</td></tr>
 </table>
 <p class="foot">Times: Apple M4 Max, 14 parallel subkernels; serially, DistillIrrep needs 114 s
 (fast mode 5.5 s).</p>
@@ -653,8 +653,10 @@ below</b>, at the level given in the column “Compared”.</p>
 <tr><td>OpTion</td><td>single projections from random seeds</td><td>the same</td><td><span class="ok">20/20 identical</span></td></tr>
 <tr><td>OpTion</td><td>one hadron with up to two derivatives</td><td>the same</td><td><span class="ok">18/18 identical</span></td></tr>
 <tr><td>OpTion</td><td>partial-wave operators at rest (Nπ, ππ, ρπ; ℓ ≤ 4)</td><td>the same</td><td><span class="ok">11/11 identical</span></td></tr>
+<tr><td>OpTion</td><td>every row of every irrep: the calls above completed for Nπ, ππ, ρπ, πππ, Nππ, one hadron and partial waves</td><td>the same</td><td><span class="ok">180/180 identical</span></td></tr>
 <tr><td>OpTion</td><td>irrep matrices, lattice Wigner D, subduction</td><td>every matrix</td><td><span class="ok">identical, all 14 groups</span></td></tr>
 <tr><td>mhi (Detmold et al.)</td><td>πN in the 6 moving frames, |p|² ≤ 4</td><td>operator space of every irrep</td><td><span class="ok">same space</span></td></tr>
+<tr><td>mhi</td><td>πN, ππ, ρπ, Δπ at rest and in moving frames (Δπ: up to P = (1,1,1))</td><td>operator space of every irrep, row by row</td><td><span class="ok">same space</span></td></tr>
 <tr><td>mhi</td><td>πΔ (spin 3/2) at rest, |p|² = 1, 2</td><td>operator space of every irrep and row</td><td><span class="ok">same space</span></td></tr>
 <tr><td>mhi, character formula</td><td>πΔ at rest and at P = (0,0,1)</td><td>operators per momentum shell</td><td><span class="ok">same numbers</span></td></tr>
 <tr><td>Hansen, Romero-López, Sharpe (<a href="https://arxiv.org/abs/2003.10974">arXiv:2003.10974</a>, Table 5)</td><td>πππ, trivial S₃</td><td>irreps in each momentum set</td><td><span class="ok">8/8 sets identical</span></td></tr>
@@ -672,15 +674,15 @@ together is compared (all three equal). mhi's spin-3/2 basis is first mapped to 
 box-matrix labels that ignore the intrinsic parities; with the parities of N and π the irreps
 are H<sub>u</sub> and G<sub>2u</sub>, which is what <code>PartialWaves</code> gives.</li>
 <li>Also checked internally: the fast mode spans the same space with the same counts per shell
-as the compatible mode (28/28 cases).</li>
-<li><span class="pend">Not yet checked against any reference:</span> πΔ operators in moving frames
-beyond the counts; partial-wave operators exist only at rest.</li>
+as the compatible mode (175/175 cases).</li>
+<li><span class="pend">Not yet checked against any reference:</span> πΔ operators at
+P = (1,2,0), (1,1,2), (1,2,3); partial-wave operators exist only at rest.</li>
 </ul>
 
 <!-- ============================= Tests ============================= -->
 <h2 id="tests">Tests and repository layout</h2>
 
-<div class="codebox"><div class="bar">Shell<button>Copy</button></div><pre><code class="language-bash">./run_tests.sh            # all tests (about 6 minutes; starts parallel subkernels)
+<div class="codebox"><div class="bar">Shell<button>Copy</button></div><pre><code class="language-bash">./run_tests.sh            # all tests (about 9 minutes; starts parallel subkernels)
 ./run_tests.sh export     # only TestIDs starting with "export"</code></pre></div>
 
 <p>The last line must be <code>N of N tests passed.</code> Set <code>WOLFRAMSCRIPT</code> if

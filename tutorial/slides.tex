@@ -247,25 +247,26 @@ ops.mom_N[2], ops.spin_N[2], ops.factor[2]  # operator 2
     Side effects & NCAlgebra (all $a$--$z$ non-commutative) & none \\
     Parallel & no & yes, identical results \\
     Spins & $0,\tfrac12,1$ & $0,\tfrac12,1,\tfrac32$ \\
-    Tests & notebooks & 82 automatic \\
+    Tests & notebooks & 88 automatic \\
     \bottomrule
   \end{tabular}
 \end{frame}
 
 \begin{frame}{Validation}
   \begin{itemize}\small
-    \item Compatible mode $=$ OpTion, term by term and in order: \textbf{66 cases}
-          (two hadrons at rest and in 6 frames, $N$ hadrons, 20 random projections, 18 one-hadron).
+    \item Compatible mode $=$ OpTion, term by term and in order: \textbf{257 cases}
+          (two and $N$ hadrons, one hadron, partial waves; at rest and in 6 frames; every row).
     \item Group data $=$ OpTion's; homomorphism and character orthogonality for all 14 groups.
     \item Exported $\pi N$ files $=$ production files.
-    \item $\pi N$ in all 6 moving frames: same operator space as mhi (independent program).
-    \item Fast mode: same span and counts in all 28 multi-hadron cases;
+    \item mhi (independent program): same operator space, row by row, for $\pi N$, $\pi\pi$,
+          $\rho\pi$, $\Delta\pi$ at rest and in moving frames.
+    \item Fast mode: same span and counts in all 175 multi-hadron cases;
           three pions $=$ Hansen, Romero-L\'opez, Sharpe (Table 5), 8 momentum sets.
     \item Spin $\tfrac32$: characters and mhi.
     \item Parallel $=$ serial; subkernels reload a changed package.
   \end{itemize}
   \vspace{4pt}
-  \centering\small 82 automatic tests, \texttt{./run\_tests.sh}: all passed.
+  \centering\small 88 automatic tests, \texttt{./run\_tests.sh}: all passed.
 \end{frame}
 
 % ============================================================================

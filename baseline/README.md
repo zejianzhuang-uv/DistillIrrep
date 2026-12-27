@@ -21,6 +21,7 @@ loaded by the package or the tests.
 | `single.wl` | 20 random `NHadronOperator` calls (`SeedRandom[2026]`) |
 | `partial_wave.wl` | `PartialWaveOperatorProjected` at P = 0 (N P, P P, V P; 11 cases) |
 | `one_hadron.wl` | `OneHadronOperatorAll`, raw OpTion output only (converted in Task 6) |
+| `rows_two.wl`, `rows_three.wl`, `rows_one.wl`, `rows_partial_wave.wl` | the calls that complete every row of every irrep (180 cases, 2026-12-27) |
 | `groupdata.wl` | `Oh`, `OhD`, `Gele`, every `Representation` matrix, `MyD` and `MyDD` for j <= 4, `subduction` |
 
 Each record: `<|"Name", "Function", "Args", "Seconds", "Raw", "Terms"|>`. `"Terms"` is the term
@@ -39,7 +40,8 @@ number m for spin 1/2, `"x"`, `"y"`, `"z"` for vectors), or a list of them.
 | all other cases | < 30 each |
 
 Total wall time 783 s: the single H+ case sets it, the other 65 cases finish in parallel
-beside it.
+beside it. The rows cases (`rows_*.wl`) were run later: 231 calls (51 of them already in the
+other files, not stored twice) in 315 s on 12 subkernels.
 
 ## DistillIrrep compared with OpTion
 
@@ -57,9 +59,9 @@ Same machine, same 42 operators, identical term by term (`AllOperators`, compati
 | DistillIrrep, `"Mode" -> "Fast"`, `"Parallel" -> True` | 2.7 |
 
 Fast mode gives the same span and the same number of operators per momentum shell
-(checked for all 28 two- and N-hadron baseline cases), but a different basis.
+(checked for all 175 two- and N-hadron baseline cases), but a different basis.
 
-All 28 `...All` baseline cases together take about 40 s with DistillIrrep in parallel.
+The first 28 `...All` baseline cases together take about 40 s with DistillIrrep in parallel.
 
 | One hadron, T1+, P = 0, MaxND 2 (8 operators) | Seconds |
 |---|---|
@@ -69,6 +71,6 @@ All 28 `...All` baseline cases together take about 40 s with DistillIrrep in par
 
 ## mhi data
 
-`mhi_pidelta_p1.wl` and `mhi_piN_moving.wl` are not OpTion output: they hold operators
-made once with mhi (Detmold et al.) for the independent checks, changed to our spin basis.
+`mhi_pidelta_p1.wl`, `mhi_piN_moving.wl` and `mhi_rows.wl` (every row) are not OpTion output:
+they hold operators made once with mhi (Detmold et al.) for the independent checks, changed to our spin basis.
 How they were made is in `../CLAUDE.md` ("Independent checks with mhi"). Do not edit them.
