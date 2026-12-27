@@ -103,7 +103,7 @@ term; 2.7\,s in fast mode.
 File & Content \\
 \midrule
 \code{DistillIrrep.wl} & the loader; reads the parts in \code{Kernel/} \\
-\code{install.m}, \code{Kernel/init.m} & installer; loader for \code{<<DistillIrrep`} \\
+\code{install.m}, \code{Kernel/init.m} & installer; loader for \code{<{}<DistillIrrep\textasciigrave} \\
 \code{Kernel/*.wl} & groups, irreps, operators, projection, search, fast mode, export, display
   (about 2000 lines) \\
 \code{examples/piN\_operators.wl} & the $\pi N$ operators of the $\Delta$ production
@@ -120,9 +120,12 @@ Install the package (again: a new installation replaces the old one) and load it
 \begin{lstlisting}[style=wl]
 Import["https://raw.githubusercontent.com/zejianzhuang-uv/DistillIrrep/main/install.m"];
 InstallDistillIrrep[]
-<<DistillIrrep`
+<<DistillIrrep`                (* or: Needs["DistillIrrep`"] *)
 \end{lstlisting}
-or, without installing,
+Both ways of loading can be evaluated again in the same kernel: \code{<{}<} reads the package again and
+\code{Needs} skips a package that is already loaded; results computed before are kept. After installing a new
+version, restart the kernel.
+Without installing, load the file directly:
 \begin{lstlisting}[style=wl]
 Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"];
 \end{lstlisting}

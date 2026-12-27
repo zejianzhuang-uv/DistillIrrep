@@ -99,12 +99,15 @@ again installs the latest version and deletes the old one first. Then load the p
 any session with
 
 ```wolfram
-<<DistillIrrep`
+<<DistillIrrep`                (* or: Needs["DistillIrrep`"] *)
 ```
 
 (start a new kernel session if an older version was already loaded). Without installing,
 load the file directly:
 `Get["/path/to/DistillIrrep/DistillIrrep.wl", CharacterEncoding -> "UTF8"]`.
+
+Both can be evaluated again in the same kernel: `<<` reads the package again, `Needs` skips a package that is
+already loaded. Results computed before are kept.
 
 Loading prints a short message with the documentation link and the citation. To turn it off, set
 `$DistillIrrepStartupMessages = False` before loading.
